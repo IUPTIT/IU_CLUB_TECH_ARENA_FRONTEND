@@ -18,16 +18,16 @@
 .u260-k {
   margin: 0;
   font-size: 1rem;
-  font-weight: 700;
-  color: var(--crimson);
+  font-weight: 600;
+  color: var(--ux-accent);
 }
 .u260-p {
   margin: 18px 0 0;
-  max-width: 22ch;
-  font-size: clamp(1.75rem, 4.6vw, 4.5rem);
-  line-height: 1.22;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  max-width: 30ch;
+  font-size: clamp(1.4rem, 2.7vw, 2.6rem);
+  line-height: 1.4;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 .u260-w {
   color: color-mix(in oklab, var(--ux-ink) calc(var(--f, 0) * 100%), var(--ux-line-2));

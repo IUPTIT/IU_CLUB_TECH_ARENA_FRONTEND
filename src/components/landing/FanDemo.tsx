@@ -28,7 +28,7 @@ function expected(t: number): Cmd {
 }
 
 const selectClass =
-  "h-9 rounded-md border-0 bg-white/95 px-2 font-mono text-sm font-semibold text-navy";
+  "h-9 rounded-md border-0 bg-white/95 px-2 font-mono text-sm font-semibold text-[#0F2942]";
 
 export function FanDemo() {
   const [op, setOp] = useState<Op>(">");
@@ -135,13 +135,13 @@ else:
               className={`h-16 w-16 shrink-0 ${fanOn ? "motion-safe:animate-[spin_0.9s_linear_infinite]" : ""}`}
               aria-hidden="true"
             >
-              <g fill={fanOn ? "#0F766E" : "#94A3B8"}>
+              <g fill={fanOn ? "#2DD4BF" : "#7C89B5"}>
                 <path d="M32 30C26 18 30 6 38 6s8 12-2 24z" />
                 <path d="M34 32c12-6 24-2 24 6s-12 8-24-2z" />
                 <path d="M32 34c6 12 2 24-6 24s-8-12 2-24z" />
                 <path d="M30 32C18 38 6 34 6 26s12-8 24 2z" />
               </g>
-              <circle cx="32" cy="32" r="5" fill="#0F2942" />
+              <circle cx="32" cy="32" r="5" fill="#F3F6FF" />
             </svg>
             <div>
               <p className="text-lg font-bold">Quạt lớp 10A1 {fanOn ? "đang chạy" : "đang tắt"}</p>
@@ -160,7 +160,7 @@ else:
             max={42}
             value={temp}
             onChange={(e) => setTemp(Number(e.target.value))}
-            className="mt-2 w-full accent-[#0F766E]"
+            className="mt-2 w-full accent-[#2DD4BF]"
           />
           <div className="num flex justify-between text-xs text-muted">
             <span>20°C</span>

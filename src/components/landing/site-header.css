@@ -43,7 +43,7 @@
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: var(--crimson);
+  background: var(--hot);
   color: #fff;
   font-size: 11px;
   font-style: normal;
@@ -59,7 +59,7 @@
 .u212-cta {
   padding: 9px 16px;
   border-radius: 999px;
-  background: var(--crimson);
+  background: var(--hot);
   color: #fff !important;
   font-size: 14px;
   font-weight: 700;
@@ -75,7 +75,7 @@
 }
 .u212-hd.is-solid {
   height: 56px;
-  background: color-mix(in srgb, var(--ux-surface) 90%, transparent);
+  background: color-mix(in srgb, var(--ux-page) 82%, transparent);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow:
