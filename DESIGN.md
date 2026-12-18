@@ -1,0 +1,62 @@
+# DESIGN.md — RIPT Tech Arena (frontend)
+
+Nguồn: bản demo AI Studio (`demo.zip`) làm design ref, bộ tài liệu bàn giao Baseline 1.0 làm yêu cầu chức năng.
+
+## Brief
+Website cuộc thi lập trình trực tuyến cho học sinh lớp 10–12. Người dùng chính là học sinh 15–18 tuổi,
+phần lớn mới học lập trình; người dùng thứ hai là Ban Tổ chức (điều phối, giám khảo, quản trị).
+Giọng: nói với học sinh bằng "bạn", câu ngắn, tiếng Việt thường ngày.
+
+## Bộ mặt
+- Sáng, nổi nhẹ, không dark mode (đổi từ phẳng theo yêu cầu "hiện đại hơn, có hiệu ứng"). Nền trang `#F7F8FA` có lưới chấm 24px; card trắng viền 1px `slate-200`, bo 16px, bóng rất mềm (`.arena-card`); đầu trang là một thẻ lớn có hai quầng màu UDU/AIoT trôi chậm.
+- Màu: navy `#0F2942` (chữ, nút chính), đỏ `#C8102E` (một việc quan trọng nhất của màn), UDU `#1D4ED8`, AIoT `#0F766E`, nền code `#111827`.
+- Font: Be Vietnam Pro; JetBrains Mono chỉ cho số và mã nguồn (`font-mono tabular-nums`).
+- Icon: lucide-react, `strokeWidth={1.75}`. Không emoji.
+
+## Nguyên tố (ráp từ `src/arena/ui.tsx`, không tự nặn biến thể)
+| Nguyên tố | Dùng |
+| --- | --- |
+| Khung trang | `<Page>` + `<PageHeader title description actions>`; tên trang `text-xl sm:text-2xl` |
+| Card | `<Card>` + `<CardTitle icon hint>`; tối đa 2 tầng lồng |
+| Nút | `<Button variant>`: `outline` (mặc định), `primary` navy, `accent` đỏ (mỗi màn tối đa một), `ghost`, `danger`; cỡ `md` 40px, `sm` 32px |
+| Badge | `<Badge tone>`; nhánh dùng `<TrackBadge>`; trạng thái: success / warn / danger / neutral |
+| Ô nhập | `inputClass` + `<Field label required hint error>`; cao 44px màn hẹp, 40px từ `md` |
+| Chuyển chế độ, tab | `<Segmented>` |
+| Thông báo trong trang | `<Notice tone>` |
+| Số liệu | `<Stat>` |
+| Rỗng | `<EmptyState>` |
+| Hộp thoại | `<Modal>`; nút bên phải, việc chính nằm cuối |
+
+## Chữ trên giao diện
+- Không chữ in hoa kiểu nhãn kỹ thuật, không dòng "eyebrow" phía trên tiêu đề.
+- Không thuật ngữ nội bộ: "Luồng 1", "Edge Case #2", "FR-xx", "SOP", "RBAC", mã trạng thái kiểu `PENDING_PARENT_CONSENT`,
+  mã HTTP. Viết điều người dùng cần biết bằng lời thường.
+- Không nhắc "demo", "test" trong chữ người dùng thấy. Số liệu giả gắn nhãn "Dữ liệu mẫu"; bước đang giả lập vì chưa có máy chủ (mã Zalo, phụ huynh xác nhận) ghi rõ một câu bắt đầu bằng "Bản dựng thử".
+- Số liệu cuộc thi lấy đúng tài liệu; không bịa tính năng, cam kết, con số.
+
+## Màn đã dựng
+| Route | File | Ghi chú |
+| --- | --- | --- |
+| `/` | `src/app/page.tsx` | Landing, có chuyển động theo cuộn |
+| `/dang-ky` | `src/arena/pages/HomeRegisterPage.tsx` | Hồ sơ và đăng ký |
+| `/ban-do` | `src/arena/pages/CampusMapPage.tsx` | Bản đồ 10 khu, manh mối, truyện tranh |
+| `/vong-1` | `src/arena/pages/Round1StudioPage.tsx` | Blockly, bố cục 68/32 |
+| `/vong-2` | `src/arena/pages/Round2DebugPage.tsx` | Gỡ lỗi, điền khuyết |
+| `/vong-3` | `src/arena/pages/Round3ArenaPage.tsx` | Tự viết chương trình |
+| `/bang-xep-hang` | `src/arena/pages/RankingsAdminPage.tsx` | Bảng xếp hạng, lan tỏa, khiếu nại, tra cứu chứng nhận |
+| `/quan-tri` | `src/arena/pages/AdminConsolePage.tsx` | Ban Tổ chức |
+
+## Chưa có máy chủ
+Toàn bộ dữ liệu nằm ở `localStorage` (khóa `ript_tech_arena_2026_state_v2`), trạng thái chung ở `src/arena/context/ArenaContext.tsx`.
+Chấm bài, đồng hồ thi, gửi mã Zalo, duyệt phụ huynh, bảng xếp hạng đều là giả lập phía trình duyệt.
+
+## Chuyển động (Lucian UX/UI, file ở `src/arena/motion/`)
+| Chỗ dùng | Phần tử | File |
+| --- | --- | --- |
+| Mở trang: khung chờ đúng bố cục rồi nội dung hiện dần từng khối | #439 | `Gate.tsx`, `skeletons.tsx`, `skeleton.css` |
+| Mở phòng làm bài Vòng 1–3: vòng quay quỹ đạo | #080 | `OrbitLoader.tsx`, `orbit.css` |
+| Mọi tab phân đoạn: con trượt kiểu thạch | #416 | `ui.tsx` (`Segmented`), `segmented.css` |
+| Nút lưu hồ sơ: co thành vòng xoay rồi vẽ dấu tích | #438 | `LoadingButton.tsx`, `loading-button.css` |
+
+Khung chờ ở lại tối thiểu 600ms (phòng làm bài 900ms) để không chớp; `prefers-reduced-motion` thì bỏ qua thời gian chờ và mọi chuyển động.
+Số trong `<Stat>` chạy từ 0 lên; nút nhún khi bấm; hộp thoại bật lên; mục điều hướng đang mở có gạch chân đỏ vẽ ra.

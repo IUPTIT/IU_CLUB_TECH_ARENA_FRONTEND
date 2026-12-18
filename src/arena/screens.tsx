@@ -1,0 +1,14 @@
+'use client';
+
+// Mỗi màn nạp riêng ở trình duyệt (dữ liệu lưu trên máy, Blockly) sau một cổng mở trang:
+// màn nhẹ dùng khung chờ đúng bố cục, phòng làm bài dùng vòng quay.
+import { lazy } from 'react';
+import { useOpenTour } from './ArenaShell';
+import { Gate } from './motion/Gate';
+import {
+  AdminSkeleton,
+  FormSkeleton,
+  MapSkeleton,
+  TableSkeleton,
+  WorkspaceLoader,
+} from './motion/skeletons';

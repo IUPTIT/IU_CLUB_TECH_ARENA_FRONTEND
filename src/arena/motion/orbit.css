@@ -1,0 +1,44 @@
+/* Lucian UX/UI Prompt #080 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#080 */
+/* Vòng quay quỹ đạo: ba quỹ đạo nghiêng, lõi thở nhẹ. Dùng khi mở phòng làm bài. */
+.u080 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 26px 24px 22px;
+}
+.u080-sys { position: relative; width: 230px; height: 200px; flex: none; }
+.u080-o {
+  position: absolute; left: 50%; top: 50%;
+  width: var(--d); height: var(--d);
+  margin: calc(var(--d) / -2) 0 0 calc(var(--d) / -2);
+  transform: rotate(var(--t)) scaleY(0.38);
+  transition: transform 0.7s var(--ux-ease), opacity 0.5s;
+}
+.u080-o::before {
+  content: ""; position: absolute; inset: 0; border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--ux-ink) 14%, transparent);
+}
+.u080-p {
+  position: absolute; left: 0; top: 0;
+  width: var(--s); height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%; background: var(--c); box-shadow: 0 0 12px var(--c);
+  transition: opacity 0.4s;
+}
+.u080-core {
+  position: absolute; z-index: 1; left: 50%; top: 50%;
+  width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 32%, #fff, #9db4d6 40%, var(--navy));
+  box-shadow: 0 0 30px color-mix(in srgb, var(--navy) 45%, transparent);
+  animation: u080-breath 2.2s ease-in-out infinite;
+}
+@keyframes u080-breath {
+  50% { transform: scale(1.08); box-shadow: 0 0 44px color-mix(in srgb, var(--navy) 55%, transparent); }
+}
+.u080-msg { width: 100%; text-align: center; }
+.u080-t { margin-top: 14px; font-size: 18px; font-weight: 800; letter-spacing: -0.03em; color: var(--ux-ink); }
+.u080-sub { margin: 4px 0 0; font-size: 13px; font-weight: 600; color: var(--ux-ink-3); }
+@media (prefers-reduced-motion: reduce) {
+  .u080-core { animation: none; }
+}
