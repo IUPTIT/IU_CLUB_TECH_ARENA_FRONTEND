@@ -14,6 +14,7 @@ import { PrizeStats } from "@/components/landing/PrizeStats";
 import { RoundRoute } from "@/components/landing/RoundRoute";
 import { SiteHeader } from "@/components/landing/SiteHeader";
 import { StorySentence } from "@/components/landing/StorySentence";
+import { StructuredData } from "@/components/landing/StructuredData";
 import {
   ARENA,
   COMPANIONS,
@@ -77,6 +78,7 @@ function PrizeTable({ caption, rows }: { caption: string; rows: Prize[] }) {
 export default function HomePage() {
   return (
     <div className="landing">
+      <StructuredData />
       <PointerFx />
       <Scene3D stages={SECTIONS} className="fx-backdrop" />
       <SectionRail items={SECTIONS.map(({ at, label }) => ({ at, label }))} />
