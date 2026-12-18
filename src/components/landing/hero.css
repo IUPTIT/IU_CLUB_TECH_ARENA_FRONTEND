@@ -188,3 +188,10 @@
     opacity: 0.4;
   }
 }
+
+/* Chiều sâu: ngôi trường, Byte và tiêu đề trôi lệch nhau theo con trỏ như ba lớp ở xa gần khác nhau. */
+@media (prefers-reduced-motion: no-preference) {
+  .ts-peek > .other { transform: translate3d(calc(var(--px, 0) * -34px), calc(var(--py, 0) * -22px), 0); transition: transform 0.4s ease-out; }
+  .ts-peek > .work { transform: translate3d(calc(var(--px, 0) * 44px), calc(var(--py, 0) * 26px), 0); transition: transform 0.4s ease-out; }
+  .ts-peek > .title { transform: perspective(900px) rotateY(calc(var(--px, 0) * 7deg)) rotateX(calc(var(--py, 0) * -6deg)); transition: transform 0.4s ease-out; }
+}

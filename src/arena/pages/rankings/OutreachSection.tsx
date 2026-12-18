@@ -6,6 +6,7 @@ import { useArena } from '../../context/ArenaContext';
 import type { RoundNumber } from '../../types';
 import { Button, Card, CardTitle, EmptyState, Field, Notice, buttonClass, cx, inputClass } from '../../ui';
 import { OUTREACH_TYPE_LABEL, OutreachStatusBadge, ROUNDS, ROUND_NAME, textareaClass } from './parts';
+import { Select } from '@/components/Select';
 
 export const OutreachSection: React.FC = () => {
   const { state, submitOutreach, currentUserShareScoreByRound } = useArena();
@@ -64,7 +65,7 @@ export const OutreachSection: React.FC = () => {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Vòng thi" htmlFor="out-round">
-              <select
+              <Select
                 id="out-round"
                 value={outRound}
                 onChange={(e) => setOutRound(Number(e.target.value) as RoundNumber)}
@@ -75,10 +76,10 @@ export const OutreachSection: React.FC = () => {
                     {ROUND_NAME[r]}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field label="Loại bài" htmlFor="out-type">
-              <select
+              <Select
                 id="out-type"
                 value={outType}
                 onChange={(e) => setOutType(e.target.value as 'SHARE_5' | 'VIEWPOINT_10')}
@@ -86,7 +87,7 @@ export const OutreachSection: React.FC = () => {
               >
                 <option value="SHARE_5">Chia sẻ bài chính thức kèm mã dự thi (5 điểm)</option>
                 <option value="VIEWPOINT_10">Bài “Góc nhìn của tôi” (10 điểm)</option>
-              </select>
+              </Select>
             </Field>
           </div>
 

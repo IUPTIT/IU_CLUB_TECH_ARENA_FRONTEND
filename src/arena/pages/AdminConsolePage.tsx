@@ -49,6 +49,7 @@ import {
   textareaClass,
   thClass,
 } from './rankings/parts';
+import { Select } from '@/components/Select';
 
 /** Thể lệ: mọi thao tác đổi điểm hoặc không hoàn tác được phải ghi lý do, ít nhất 20 ký tự. */
 const MIN_REASON = 20;
@@ -520,7 +521,7 @@ export const AdminConsolePage: React.FC = () => {
               </>
             }
           >
-            <select
+            <Select
               value={extraMinutes}
               onChange={(e) => setExtraMinutes(Number(e.target.value))}
               aria-label="Số phút bù"
@@ -531,7 +532,7 @@ export const AdminConsolePage: React.FC = () => {
                   {m} phút
                 </option>
               ))}
-            </select>
+            </Select>
             <Button
               data-testid="admin-extra-time-btn"
               onClick={() =>
@@ -811,7 +812,7 @@ export const AdminConsolePage: React.FC = () => {
                 </div>
                 {state.profile.unverifiedSchool && (
                   <div className="flex flex-col gap-2 sm:flex-row">
-                    <select
+                    <Select
                       value={normalizeSchoolId}
                       onChange={(e) => setNormalizeSchoolId(e.target.value)}
                       aria-label="Trường trong danh mục chuẩn"
@@ -822,7 +823,7 @@ export const AdminConsolePage: React.FC = () => {
                           {s.name} ({s.province})
                         </option>
                       ))}
-                    </select>
+                    </Select>
                     <Button
                       variant="primary"
                       className="shrink-0"

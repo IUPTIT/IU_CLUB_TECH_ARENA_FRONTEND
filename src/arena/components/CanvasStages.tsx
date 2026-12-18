@@ -29,6 +29,7 @@ import {
   type TurtlePresetId,
 } from '../engines/turtle/turtleEngine';
 import { buttonClass, cx } from '../ui';
+import { Select } from '@/components/Select';
 
 /** Nút chạy/chấm của sân khấu: màn nào coi đây là việc chính thì truyền 'accent'. */
 type RunVariant = 'primary' | 'accent';
@@ -789,7 +790,7 @@ export const TurtleStage: React.FC<TurtleStageProps> = ({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {showPresetSwitcher && onPresetChange && (
-            <select
+            <Select
               aria-label="Chọn hình mẫu Turtle"
               value={presetId}
               onChange={(e) => onPresetChange(e.target.value as TurtlePresetId)}
@@ -798,7 +799,7 @@ export const TurtleStage: React.FC<TurtleStageProps> = ({
               <option value="square">Hình vuông (4×100, 90°)</option>
               <option value="hexagon">Lục giác (6×75, 60°)</option>
               <option value="star">Ngôi sao 5 cánh (5×120, 144°)</option>
-            </select>
+            </Select>
           )}
           <button
             type="button"

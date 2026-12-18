@@ -34,6 +34,8 @@ import {
   cx,
   inputClass,
 } from '../ui';
+import { DatePicker } from '@/components/DatePicker';
+import { Select } from '@/components/Select';
 
 const OTP_LENGTH = 6;
 const OTP_TTL_SECONDS = 300;
@@ -82,7 +84,7 @@ type Errors = Partial<
 >;
 
 /** Đổi hồ sơ máy chủ trả về sang dạng app đang dùng. */
-function fromServer(c: ServerContestant): Partial<ContestantProfile> {
+export function fromServer(c: ServerContestant): Partial<ContestantProfile> {
   return {
     fullName: c.fullName,
     nickname: c.nickname || c.fullName.split(' ').pop() || 'Thí sinh',
@@ -485,10 +487,17 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
   const sendsLeft = OTP_MAX_SENDS - otpSends;
 
   return (
-    <Page>
+    <Page className="fx-rise">
       <PageHeader
         title={registered ? 'Hồ sơ của bạn' : 'Đăng ký dự thi'}
         description="Miễn phí cho học sinh lớp 10–12 trên cả nước. Số Zalo, email và ngày sinh của bạn không bao giờ hiện trên bảng xếp hạng."
+        actions={
+          !registered ? (
+            <Link href="/dang-nhap" className={buttonClass('outline', 'sm')}>
+              Đã có hồ sơ? Đăng nhập
+            </Link>
+          ) : undefined
+        }
       />
 
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
@@ -528,16 +537,17 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
                 />
               </Field>
               <Field label="Ngày sinh" htmlFor={id('dob')} required error={errors.dob}>
-                <input
+                <DatePicker
                   id={id('dob')}
                   disabled={locked}
-                  type="date"
+                  data-testid="dob-picker"
                   className={cx(inputClass, 'font-mono tabular-nums')}
                   value={dob}
                   min="2005-01-01"
                   max="2013-12-31"
-                  onChange={(e) => {
-                    setDob(e.target.value);
+                  placeholder="Chọn ngày sinh"
+                  onChange={(v) => {
+                    setDob(v);
                     touch('dob');
                   }}
                 />
@@ -626,7 +636,7 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
             </CardTitle>
             <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Tỉnh, thành phố" htmlFor={id('province')} required>
-                <select
+                <Select
                   id={id('province')}
                   disabled={locked}
                   className={inputClass}
@@ -643,7 +653,7 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
                       {p.name}
                     </option>
                   ))}
-                </select>
+                </Select>
               </Field>
 
               <Field
@@ -751,7 +761,7 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
               )}
 
               <Field label="Khối" htmlFor={id('grade')} required>
-                <select
+                <Select
                   id={id('grade')}
                   disabled={locked}
                   className={inputClass}
@@ -764,7 +774,7 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
                   <option value="10">Khối 10</option>
                   <option value="11">Khối 11</option>
                   <option value="12">Khối 12</option>
-                </select>
+                </Select>
               </Field>
               <Field label="Lớp" htmlFor={id('class')} required error={errors.className}>
                 <input
@@ -940,13 +950,13 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
                       setSaved(false);
                     }}
                     className={cx(
-                      'flex items-start gap-3 rounded-xl border p-3 text-left',
+                      'flex items-center gap-3.5 rounded-2xl border p-3.5 text-left',
                       selected
                         ? 'border-[#0F2942] bg-slate-50 shadow-[inset_0_0_0_1px_#0F2942]'
                         : 'border-slate-200 bg-white hover:bg-slate-50',
                     )}
                   >
-                    <CompanionAvatar companion={c.id} size={44} className="shrink-0" />
+                    <CompanionAvatar companion={c.id} size={48} className="shrink-0" />
                     <span className="min-w-0">
                       <span className="block text-sm font-bold text-[#0F2942]">
                         {c.name}{' '}
@@ -976,8 +986,7 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
               />
               <span>
                 Tôi đã đọc và đồng ý với Thể lệ cuộc thi, và đồng ý để Ban Tổ chức dùng thông tin
-                trên cho việc tổ chức cuộc thi.
-                <span className="text-rose-600"> *</span>
+                trên cho việc tổ chức cuộc&nbsp;thi.<span className="text-rose-600">&nbsp;*</span>
               </span>
             </label>
             {errors.terms && (
@@ -1015,7 +1024,7 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
                 >
                   {(apiEnabled ? profile.consentStatus === 'pending' : under16 && !profile.parentConsentApproved)
                     ? 'Đã lưu hồ sơ. Tài khoản chờ phụ huynh xác nhận.'
-                    : 'Đã lưu hồ sơ. Bạn có thể vào Bản đồ để bắt đầu luyện tập.'}
+                    : 'Đã lưu hồ sơ. Bạn vào Tổng quan để xem lịch mở của từng vòng.'}
                 </Notice>
               </div>
             )}
@@ -1027,8 +1036,8 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
                 </Button>
               )}
               {registered && (
-                <Link href="/ban-do" className={buttonClass('outline')}>
-                  Mở bản đồ
+                <Link href="/tong-quan" className={buttonClass('outline')}>
+                  Về Tổng quan
                 </Link>
               )}
               <LoadingButton

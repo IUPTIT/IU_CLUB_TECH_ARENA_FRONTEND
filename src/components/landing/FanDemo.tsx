@@ -1,6 +1,9 @@
 "use client";
 
+import type React from "react";
+
 import { useState } from "react";
+import { Select } from "@/components/Select";
 
 type Op = ">" | ">=" | "<" | "<=";
 type Cmd = "BAT_QUAT" | "TAT_QUAT";
@@ -28,7 +31,7 @@ function expected(t: number): Cmd {
 }
 
 const selectClass =
-  "h-9 rounded-md border-0 bg-white/95 px-2 font-mono text-sm font-semibold text-[#0F2942]";
+  "h-9 rounded-lg border border-white/15 bg-[#1f2026] px-2.5 font-mono text-sm font-semibold text-white hover:border-white/30";
 
 export function FanDemo() {
   const [op, setOp] = useState<Op>(">");
@@ -57,19 +60,19 @@ export function FanDemo() {
           <span className="num">30</span> độ trở lên thì bật quạt, còn lại thì tắt.
         </p>
         <div className="mt-6 flex flex-col items-start text-[15px] font-semibold text-white">
-          <div className="rounded-t-2xl rounded-br-md bg-[#b45309] px-4 py-2.5">
+          <div className="fan-block rounded-t-2xl rounded-br-md px-4 py-2.5" style={{ "--blk": "255, 194, 51" } as React.CSSProperties}>
             Khi chương trình chạy
           </div>
-          <div className="rounded-r-md bg-[#b91c1c] px-4 py-2.5">
+          <div className="fan-block rounded-r-md px-4 py-2.5" style={{ "--blk": "255, 107, 129" } as React.CSSProperties}>
             cho <span className="num">t</span> bằng{" "}
-            <span className="rounded bg-white/20 px-2 py-1">đọc cảm biến nhiệt độ</span>
+            <span className="rounded bg-white/10 px-2 py-1">đọc cảm biến nhiệt độ</span>
           </div>
-          <div className="w-full max-w-md rounded-r-md rounded-bl-md bg-[#c2410c]">
+          <div className="fan-block w-full max-w-md rounded-r-md rounded-bl-md" style={{ "--blk": "92, 200, 255" } as React.CSSProperties}>
             <div className="flex flex-wrap items-center gap-2 px-4 py-2.5">
               <label htmlFor="fan-op">
                 nếu <span className="num">t</span>
               </label>
-              <select
+              <Select
                 id="fan-op"
                 aria-label="Phép so sánh"
                 className={selectClass}
@@ -81,13 +84,13 @@ export function FanDemo() {
                     {o.label}
                   </option>
                 ))}
-              </select>
-              <span className="num rounded bg-white/20 px-2 py-1">{LIMIT}</span>
+              </Select>
+              <span className="num rounded bg-white/10 px-2 py-1">{LIMIT}</span>
               <span>thì</span>
             </div>
-            <div className="ml-5 flex flex-wrap items-center gap-2 rounded-l-md bg-[#b45309] px-4 py-2.5">
+            <div className="fan-block ml-5 flex flex-wrap items-center gap-2 rounded-l-md px-4 py-2.5" style={{ "--blk": "45, 212, 191" } as React.CSSProperties}>
               <label htmlFor="fan-then">xuất lệnh</label>
-              <select
+              <Select
                 id="fan-then"
                 className={selectClass}
                 value={thenCmd}
@@ -96,12 +99,12 @@ export function FanDemo() {
                 {CMDS.map((c) => (
                   <option key={c}>{c}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="px-4 py-2">nếu không</div>
-            <div className="ml-5 flex flex-wrap items-center gap-2 rounded-l-md bg-[#b45309] px-4 py-2.5">
+            <div className="fan-block ml-5 flex flex-wrap items-center gap-2 rounded-l-md px-4 py-2.5" style={{ "--blk": "45, 212, 191" } as React.CSSProperties}>
               <label htmlFor="fan-else">xuất lệnh</label>
-              <select
+              <Select
                 id="fan-else"
                 className={selectClass}
                 value={elseCmd}
@@ -110,7 +113,7 @@ export function FanDemo() {
                 {CMDS.map((c) => (
                   <option key={c}>{c}</option>
                 ))}
-              </select>
+              </Select>
             </div>
             <div className="h-3" />
           </div>

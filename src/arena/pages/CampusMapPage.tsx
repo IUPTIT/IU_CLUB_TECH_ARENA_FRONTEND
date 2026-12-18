@@ -178,7 +178,7 @@ export const CampusMapPage: React.FC<CampusMapPageProps> = ({ onOpenTour }) => {
   const cipherSolved = state.solvedCiphers.includes(activeComic.round);
 
   return (
-    <Page>
+    <Page className="fx-rise">
       <PageHeader
         title="Bản đồ Trường Thông Minh"
         description="Mỗi vòng có 10 bài, mỗi bài gắn với một khu trong trường: 5 khu UDU (50 điểm) và 5 khu AIoT (50 điểm), tổng 100 điểm mỗi vòng. Bạn giải đúng bài ở khu nào thì khu đó sáng lên."

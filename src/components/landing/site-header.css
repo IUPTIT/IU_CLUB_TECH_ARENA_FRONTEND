@@ -123,3 +123,9 @@
     transition: none;
   }
 }
+
+.u212-login {
+  padding: 9px 6px;
+  font-size: 14px;
+  white-space: nowrap;
+}

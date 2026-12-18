@@ -64,13 +64,15 @@ export default function HomePage() {
   return (
     <div className="landing">
       <PointerFx />
+      <Net3D variant="field" count={280} className="fx-backdrop" />
       <SiteHeader />
       <main>
         <Hero />
         <StorySentence />
 
         {/* Làm thử một bài */}
-        <section id="thu" className={`${wrap} py-24 lg:py-32`}>
+        <section id="thu" className={`${wrap} relative isolate py-24 lg:py-32`}>
+          <Net3D variant="ico" className="sec-3d is-right" />
           <Reveal>
             <h2 className={h2}>Sửa thử chiếc quạt lớp 10A1</h2>
             <p className={lead}>
@@ -86,7 +88,8 @@ export default function HomePage() {
         <CampusMap />
 
         {/* Lịch thi */}
-        <section id="lich" className={`${wrap} py-24 lg:py-32`}>
+        <section id="lich" className={`${wrap} relative isolate py-24 lg:py-32`}>
+          <Net3D variant="ring" count={180} color="45, 212, 191" className="sec-3d is-left is-wide" />
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
             <div className="lg:sticky lg:top-28 lg:self-start">
               <h2 className={h2}>Năm mốc từ nay đến tháng tư</h2>
@@ -142,7 +145,8 @@ export default function HomePage() {
         </section>
 
         {/* Một đêm thi */}
-        <section className="bg-tint">
+        <section className="bg-tint relative isolate overflow-hidden">
+          <Net3D variant="globe" count={200} className="sec-3d is-right is-wide" />
           <div className={`${wrap} py-24 lg:py-32`}>
             <Reveal>
               <h2 className={h2}>Một đêm thi: 10 bài, 90 phút, 100 điểm</h2>
@@ -197,7 +201,8 @@ export default function HomePage() {
         </section>
 
         {/* Giải thưởng */}
-        <section id="giai-thuong" className={`${wrap} py-24 lg:py-32`}>
+        <section id="giai-thuong" className={`${wrap} relative isolate py-24 lg:py-32`}>
+          <Net3D variant="octa" color="255, 194, 51" className="sec-3d is-right" />
           <div className="grid items-end gap-10 lg:grid-cols-2 lg:gap-16">
             <Reveal>
               <h2 className={h2}>92 giải, trao sau từng vòng và cuối mùa</h2>
@@ -221,7 +226,8 @@ export default function HomePage() {
         </section>
 
         {/* Nhân vật đồng hành */}
-        <section className="bg-tint">
+        <section className="bg-tint relative isolate overflow-hidden">
+          <Net3D variant="globe" count={160} color="45, 212, 191" className="sec-3d is-left is-wide" />
           <div className={`${wrap} py-24 lg:py-32`}>
             <Reveal>
               <h2 className={h2}>Chọn một bạn đồng hành</h2>
@@ -250,7 +256,8 @@ export default function HomePage() {
         </section>
 
         {/* Hỏi đáp */}
-        <section id="hoi-dap" className={`${wrap} py-24 lg:py-32`}>
+        <section id="hoi-dap" className={`${wrap} relative isolate py-24 lg:py-32`}>
+          <Net3D variant="cube" className="sec-3d is-left is-low" />
           <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16">
             <Reveal>
               <h2 className={h2}>Hỏi trước khi đăng ký</h2>
