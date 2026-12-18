@@ -14,6 +14,7 @@ import {
   ShieldAlert,
   X,
 } from 'lucide-react';
+import { apiEnabled } from '../api/client';
 import { useArena } from '../context/ArenaContext';
 import { HIGH_SCHOOLS } from '../data/schools';
 import { downloadCsvFile } from '../utils/csvExport';
@@ -406,13 +407,19 @@ export const AdminConsolePage: React.FC = () => {
           <EmptyState
             icon={<Lock className="h-6 w-6" strokeWidth={1.75} />}
             title="Trang này dành cho Ban Tổ chức"
-            description="Bạn đang xem với vai thí sinh nên không mở được phần điều hành, duyệt bài và nhật ký."
+            description="Bạn cần đăng nhập bằng tài khoản Ban Tổ chức để mở phần điều hành, duyệt bài và nhật ký."
             action={
               <div className="flex flex-wrap items-center justify-center gap-2">
-                <Button data-testid="enter-admin-rbac-btn" onClick={() => setRole('admin')}>
-                  Xem với vai Ban Tổ chức
-                </Button>
-                <Link href="/bang-xep-hang" className={buttonClass('primary')}>
+                {apiEnabled ? (
+                  <Link href="/dang-nhap" data-testid="admin-login-link" className={buttonClass('primary')}>
+                    Đăng nhập
+                  </Link>
+                ) : (
+                  <Button data-testid="enter-admin-rbac-btn" onClick={() => setRole('admin')}>
+                    Xem với vai Ban Tổ chức
+                  </Button>
+                )}
+                <Link href="/bang-xep-hang" className={buttonClass('outline')}>
                   Về bảng xếp hạng
                 </Link>
               </div>

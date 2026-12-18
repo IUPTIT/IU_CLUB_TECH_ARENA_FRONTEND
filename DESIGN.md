@@ -71,11 +71,12 @@ Số trong `<Stat>` chạy từ 0 lên; nút nhún khi bấm; hộp thoại bậ
 
 ## Luồng của thí sinh
 
-- Trang chủ → `/dang-ky` (lập hồ sơ) hoặc `/dang-nhap` (số Zalo và mã OTP) → `/tong-quan`.
+- Trang chủ → `/dang-ky` (lập hồ sơ, xác thực số Zalo bằng mã OTP, tạo mật khẩu) hoặc `/dang-nhap` → `/tong-quan`.
+- `/dang-nhap` là một form cho mọi người: số Zalo hoặc email, cùng mật khẩu. Máy chủ xem tài khoản thuộc vai nào rồi đưa thí sinh vào `/tong-quan`, Ban Tổ chức vào `/quan-tri`. Không có chỗ chọn vai. Quên mật khẩu: xác thực lại số Zalo bằng mã OTP rồi đặt mật khẩu mới.
 - Menu trong app chỉ có Tổng quan, Bản đồ, Xếp hạng. Ba vòng thi không nằm trên menu: đi vào từ thẻ vòng ở Tổng quan.
 - Lịch từng vòng ở `src/arena/data/schedule.ts`. `RoundGate` khóa phòng thi trước giờ mở và hiện đồng hồ đếm ngược; sau giờ kết thúc phòng vẫn mở để luyện tập. Nút "Xem trước" trên màn khóa chỉ dùng cho bản dựng thử.
 - Chưa có hồ sơ (hoặc chưa đăng nhập khi nối API) thì Tổng quan, Bản đồ và phòng thi mời đăng nhập.
-- Ban Tổ chức vào từ thẻ "Ban Tổ chức" của `/dang-nhap`. Máy chủ chưa có tài khoản Ban Tổ chức nên đây vẫn là chế độ xem thử.
+- Khi chưa nối máy chủ (không có `NEXT_PUBLIC_API_URL`), `/quan-tri` có nút xem thử với dữ liệu mẫu.
 
 ## Ô chọn và lịch
 
