@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useId, useMemo, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertTriangle,
@@ -13,12 +13,14 @@ import {
   ShieldCheck,
   UserRound,
 } from 'lucide-react';
+import { ApiError, api, apiEnabled, getSessionToken, setSessionToken, type ServerContestant } from '../api/client';
 import { useArena } from '../context/ArenaContext';
 import { COMPANIONS, HIGH_SCHOOLS, PROVINCES } from '../data/schools';
 import { evaluateAgeCompliance } from '../utils/compliance';
 import { CompanionAvatar } from '../components/CompanionAvatar';
-import type { CompanionId } from '../types';
+import type { CompanionId, ContestantProfile } from '../types';
 import { LoadingButton } from '../motion/LoadingButton';
+import { FormSkeleton } from '../motion/skeletons';
 import {
   Badge,
   Button,
@@ -79,8 +81,94 @@ type Errors = Partial<
   >
 >;
 
+/** Đổi hồ sơ máy chủ trả về sang dạng app đang dùng. */
+function fromServer(c: ServerContestant): Partial<ContestantProfile> {
+  return {
+    fullName: c.fullName,
+    nickname: c.nickname || c.fullName.split(' ').pop() || 'Thí sinh',
+    dob: c.birthDate,
+    province: c.province,
+    schoolId: c.school.id ?? 'unverified-server',
+    schoolName: c.school.name,
+    region: PROVINCES.find((p) => p.name === c.province)?.region ?? 'BAC',
+    unverifiedSchool: c.school.status === 'pending',
+    grade: String(c.grade) as '10' | '11' | '12',
+    className: c.className,
+    email: c.email,
+    zaloPhone: c.phone,
+    zaloVerified: true,
+    zaloVerificationMethod: 'OTP',
+    companion: c.companion,
+    guardianName: c.guardian?.name,
+    guardianPhone: c.guardian?.phone,
+    acceptedTerms: true,
+    parentConsentApproved: c.consentStatus === 'confirmed',
+    consentStatus: c.consentStatus,
+    shareCode: c.code,
+  };
+}
+
+const todayIso = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+
+/** Khi nối API: nạp hồ sơ từ máy chủ trước khi dựng form; chưa đăng nhập thì form trống. */
 export const HomeRegisterPage: React.FC = () => {
-  const { state, saveProfile, approveParentConsent } = useArena();
+  const { state, saveProfile, clearProfile } = useArena();
+  const [phase, setPhase] = useState<'loading' | 'ready' | 'offline'>(apiEnabled ? 'loading' : 'ready');
+  const [version, setVersion] = useState(0);
+  const registered = state.profile.isRegistered;
+
+  useEffect(() => {
+    if (!apiEnabled || phase !== 'loading') return;
+    let alive = true;
+    (async () => {
+      if (!getSessionToken()) {
+        if (registered) clearProfile();
+        if (alive) setPhase('ready');
+        return;
+      }
+      try {
+        const { contestant } = await api.me();
+        if (!alive) return;
+        saveProfile(fromServer(contestant));
+        setPhase('ready');
+      } catch (err) {
+        if (!alive) return;
+        if (err instanceof ApiError && err.status === 401) {
+          setSessionToken(null);
+          clearProfile();
+          setPhase('ready');
+        } else setPhase('offline');
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+    // Chỉ chạy lại khi bấm thử lại (phase quay về loading).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
+  if (phase === 'loading') return <FormSkeleton />;
+  if (phase === 'offline')
+    return (
+      <Page>
+        <PageHeader title="Hồ sơ của bạn" />
+        <Notice tone="danger" icon={<AlertTriangle className="h-4 w-4" strokeWidth={1.75} />} title="Không kết nối được máy chủ">
+          <p>Hồ sơ của bạn chưa tải được. Bạn kiểm tra mạng rồi thử lại.</p>
+          <Button size="sm" className="mt-2" onClick={() => setPhase('loading')}>
+            Thử lại
+          </Button>
+        </Notice>
+      </Page>
+    );
+  return <RegisterForm key={version} onAccountLoaded={() => setVersion((v) => v + 1)} />;
+};
+
+const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoaded }) => {
+  const { state, saveProfile, approveParentConsent, clearProfile } = useArena();
+  const phoneToken = useRef<string | null>(null);
+  const [locked, setLocked] = useState(() => apiEnabled && getSessionToken() !== null);
+  const [formError, setFormError] = useState('');
+  const [busy, setBusy] = useState(false);
   const profile = state.profile;
   const uid = useId();
   const id = (name: string) => `${uid}-${name}`;
@@ -131,7 +219,8 @@ export const HomeRegisterPage: React.FC = () => {
   }, [ticking]);
 
   const age = useMemo(
-    () => evaluateAgeCompliance(dob, '2027-01-01', profile.parentConsentApproved),
+    // Nối API thì tính tuổi theo hôm nay cho khớp máy chủ; chế độ mô phỏng dùng mốc mở đăng ký.
+    () => evaluateAgeCompliance(dob, apiEnabled ? todayIso() : '2027-01-01', profile.parentConsentApproved),
     [dob, profile.parentConsentApproved],
   );
   const dobValid = dob !== '' && !Number.isNaN(new Date(`${dob}T00:00:00Z`).getTime());
@@ -171,6 +260,28 @@ export const HomeRegisterPage: React.FC = () => {
       setErrors((e) => ({ ...e, zaloPhone: 'Số điện thoại cần 10 chữ số và bắt đầu bằng 0.' }));
       return;
     }
+    if (apiEnabled) {
+      if (busy || otpResendIn > 0) return;
+      setBusy(true);
+      api
+        .requestOtp(phone)
+        .then((t) => {
+          setOtpSent(true);
+          setOtpSends(OTP_MAX_SENDS - t.sendsLeftToday);
+          setOtpCode('');
+          setOtpExpiresIn(t.expiresIn);
+          setOtpResendIn(t.resendIn);
+          setErrors((e) => ({ ...e, zaloPhone: undefined, otp: undefined }));
+        })
+        .catch((err: ApiError) => {
+          const retryIn = (err.details as { retryIn?: number } | undefined)?.retryIn;
+          if (err.code === 'OTP_RESEND_WAIT' && retryIn) setOtpResendIn(retryIn);
+          if (err.code === 'OTP_DAILY_LIMIT') setOtpSends(OTP_MAX_SENDS);
+          setErrors((e) => ({ ...e, zaloPhone: err.message }));
+        })
+        .finally(() => setBusy(false));
+      return;
+    }
     if (phone === SAMPLE_TAKEN_PHONE) {
       setErrors((e) => ({ ...e, zaloPhone: 'Số này đã được dùng để đăng ký một tài khoản khác.' }));
       return;
@@ -187,6 +298,36 @@ export const HomeRegisterPage: React.FC = () => {
   const verifyOtp = () => {
     if (otpExpiresIn <= 0) {
       setErrors((e) => ({ ...e, otp: 'Mã đã hết hạn. Bạn gửi lại mã mới nhé.' }));
+      return;
+    }
+    if (apiEnabled) {
+      if (busy) return;
+      const phone = zaloPhone.trim();
+      setBusy(true);
+      (async () => {
+        try {
+          const ticket = await api.verifyOtp(phone, otpCode);
+          phoneToken.current = ticket.phoneToken;
+          try {
+            // Số này đã có hồ sơ thì đăng nhập luôn và nạp hồ sơ đó.
+            const session = await api.login(ticket.phoneToken);
+            setSessionToken(session.sessionToken);
+            saveProfile(fromServer(session.contestant));
+            onAccountLoaded();
+            return;
+          } catch (err) {
+            if (!(err instanceof ApiError && err.code === 'NOT_REGISTERED')) throw err;
+          }
+          setVerifiedPhone(phone);
+          setZaloMethod('OTP');
+          setOtpSent(false);
+          setErrors((e) => ({ ...e, otp: undefined, zaloPhone: undefined }));
+        } catch (err) {
+          setErrors((e) => ({ ...e, otp: (err as ApiError).message }));
+        } finally {
+          setBusy(false);
+        }
+      })();
       return;
     }
     if (otpCode !== SAMPLE_OTP) {
@@ -206,8 +347,9 @@ export const HomeRegisterPage: React.FC = () => {
     setErrors((e) => ({ ...e, otp: undefined, zaloPhone: undefined }));
   };
 
-  const submit = (): boolean => {
+  const submit = async (): Promise<boolean> => {
     setSaved(false);
+    setFormError('');
     const next: Errors = {};
     const isOther = schoolId === OTHER_SCHOOL;
     const foundSchool = HIGH_SCHOOLS.find((s) => s.id === schoolId && s.province === province);
@@ -219,7 +361,7 @@ export const HomeRegisterPage: React.FC = () => {
       next.school = isOther ? 'Bạn nhập tên trường.' : 'Bạn chọn trường trong danh sách.';
     if (!className.trim()) next.className = 'Bạn nhập tên lớp, ví dụ 11A1.';
     if (!/^0\d{9}$/.test(zaloPhone.trim())) next.zaloPhone = 'Số điện thoại cần 10 chữ số và bắt đầu bằng 0.';
-    else if (zaloPhone.trim() === SAMPLE_TAKEN_PHONE)
+    else if (!apiEnabled && zaloPhone.trim() === SAMPLE_TAKEN_PHONE)
       next.zaloPhone = 'Số này đã được dùng để đăng ký một tài khoản khác.';
     else if (!zaloVerified) next.zaloPhone = 'Bạn cần xác thực số Zalo này trước khi đăng ký.';
     if (under16) {
@@ -233,6 +375,68 @@ export const HomeRegisterPage: React.FC = () => {
 
     setErrors(next);
     if (Object.keys(next).length > 0) return false;
+
+    if (apiEnabled) {
+      try {
+        if (locked) {
+          const { contestant } = await api.updateMe({ nickname: nickname.trim(), className: className.trim(), companion });
+          saveProfile(fromServer(contestant));
+        } else {
+          if (!phoneToken.current) {
+            setErrors({ zaloPhone: 'Bạn cần xác thực số Zalo này trước khi đăng ký.' });
+            return false;
+          }
+          const session = await api.register(phoneToken.current, {
+            fullName: fullName.trim(),
+            nickname: nickname.trim() || undefined,
+            birthDate: dob,
+            email: email.trim(),
+            province,
+            ...(isOther ? { customSchoolName: customSchoolName.trim() } : { schoolId: foundSchool!.id }),
+            grade: Number(grade),
+            className: className.trim(),
+            companion,
+            acceptedTerms: true,
+            ...(under16 ? { guardianName: guardianName.trim(), guardianPhone: guardianPhone.trim() } : {}),
+          });
+          setSessionToken(session.sessionToken);
+          saveProfile(fromServer(session.contestant));
+          setLocked(true);
+        }
+        setSaved(true);
+        return true;
+      } catch (err) {
+        const e = err as ApiError;
+        const byCode: Partial<Record<string, keyof Errors>> = {
+          PHONE_TAKEN: 'zaloPhone',
+          EMAIL_TAKEN: 'email',
+          GUARDIAN_REQUIRED: 'guardianName',
+          GUARDIAN_PHONE_SAME: 'guardianPhone',
+          SCHOOL_UNKNOWN: 'school',
+          BIRTHDATE_INVALID: 'dob',
+        };
+        const byField: Partial<Record<string, keyof Errors>> = {
+          fullName: 'fullName', birthDate: 'dob', email: 'email', schoolId: 'school', customSchoolName: 'school',
+          className: 'className', guardianName: 'guardianName', guardianPhone: 'guardianPhone', acceptedTerms: 'terms',
+        };
+        const mapped: Errors = {};
+        if (byCode[e.code]) mapped[byCode[e.code]!] = e.message;
+        if (e.code === 'VALIDATION' && Array.isArray(e.details)) {
+          for (const d of e.details as { field: string; message: string }[]) {
+            const key = byField[d.field];
+            if (key) mapped[key] = d.message;
+          }
+        }
+        if (e.code === 'UNAUTHENTICATED' || e.code === 'SESSION_REPLACED') {
+          setSessionToken(null);
+          phoneToken.current = null;
+          setVerifiedPhone('');
+        }
+        if (Object.keys(mapped).length > 0) setErrors(mapped);
+        else setFormError(e.message);
+        return false;
+      }
+    }
 
     const provObj = PROVINCES.find((p) => p.name === province);
     saveProfile({
@@ -269,7 +473,14 @@ export const HomeRegisterPage: React.FC = () => {
   };
 
   const registered = profile.isRegistered;
-  const waitingParent = registered && profile.ageStatus === 'PENDING_PARENT_CONSENT';
+  const waitingParent =
+    registered && (apiEnabled ? profile.consentStatus === 'pending' : profile.ageStatus === 'PENDING_PARENT_CONSENT');
+
+  const signOut = () => {
+    setSessionToken(null);
+    clearProfile();
+    onAccountLoaded();
+  };
   const errorCount = Object.values(errors).filter(Boolean).length;
   const sendsLeft = OTP_MAX_SENDS - otpSends;
 
@@ -290,6 +501,7 @@ export const HomeRegisterPage: React.FC = () => {
               <Field label="Họ và tên" htmlFor={id('name')} required error={errors.fullName}>
                 <input
                   id={id('name')}
+                  disabled={locked}
                   className={inputClass}
                   value={fullName}
                   autoComplete="name"
@@ -318,6 +530,7 @@ export const HomeRegisterPage: React.FC = () => {
               <Field label="Ngày sinh" htmlFor={id('dob')} required error={errors.dob}>
                 <input
                   id={id('dob')}
+                  disabled={locked}
                   type="date"
                   className={cx(inputClass, 'font-mono tabular-nums')}
                   value={dob}
@@ -332,6 +545,7 @@ export const HomeRegisterPage: React.FC = () => {
               <Field label="Email" htmlFor={id('email')} required error={errors.email}>
                 <input
                   id={id('email')}
+                  disabled={locked}
                   type="email"
                   className={inputClass}
                   value={email}
@@ -364,6 +578,7 @@ export const HomeRegisterPage: React.FC = () => {
                   >
                     <input
                       id={id('gname')}
+                      disabled={locked}
                       className={inputClass}
                       value={guardianName}
                       onChange={(e) => {
@@ -380,6 +595,7 @@ export const HomeRegisterPage: React.FC = () => {
                   >
                     <input
                       id={id('gphone')}
+                      disabled={locked}
                       inputMode="numeric"
                       className={cx(inputClass, 'font-mono tabular-nums')}
                       value={guardianPhone}
@@ -412,6 +628,7 @@ export const HomeRegisterPage: React.FC = () => {
               <Field label="Tỉnh, thành phố" htmlFor={id('province')} required>
                 <select
                   id={id('province')}
+                  disabled={locked}
                   className={inputClass}
                   value={province}
                   onChange={(e) => {
@@ -439,6 +656,7 @@ export const HomeRegisterPage: React.FC = () => {
                 <div className="relative">
                   <input
                     id={id('school')}
+                    disabled={locked}
                     role="combobox"
                     aria-expanded={schoolOpen}
                     aria-controls={id('school-list')}
@@ -519,6 +737,7 @@ export const HomeRegisterPage: React.FC = () => {
                   >
                     <input
                       id={id('custom-school')}
+                      disabled={locked}
                       className={inputClass}
                       data-testid="custom-school-input"
                       value={customSchoolName}
@@ -534,6 +753,7 @@ export const HomeRegisterPage: React.FC = () => {
               <Field label="Khối" htmlFor={id('grade')} required>
                 <select
                   id={id('grade')}
+                  disabled={locked}
                   className={inputClass}
                   value={grade}
                   onChange={(e) => {
@@ -590,6 +810,7 @@ export const HomeRegisterPage: React.FC = () => {
                 >
                   <input
                     id={id('zalo')}
+                    disabled={locked}
                     inputMode="numeric"
                     autoComplete="tel"
                     className={cx(inputClass, 'font-mono tabular-nums')}
@@ -669,11 +890,17 @@ export const HomeRegisterPage: React.FC = () => {
                     </Button>
                   </div>
                 </Field>
-                <p className="text-xs text-slate-500">
-                  Bản dựng thử chưa nối Zalo nên không có tin nhắn thật. Nhập{' '}
-                  <span className="font-mono font-semibold text-[#0F2942]">{SAMPLE_OTP}</span> để đi
-                  tiếp.
-                </p>
+                {apiEnabled ? (
+                  <p className="text-xs text-slate-500">
+                    Số đã có hồ sơ thì nhập mã xong sẽ vào thẳng hồ sơ đó.
+                  </p>
+                ) : (
+                  <p className="text-xs text-slate-500">
+                    Bản dựng thử chưa nối Zalo nên không có tin nhắn thật. Nhập{' '}
+                    <span className="font-mono font-semibold text-[#0F2942]">{SAMPLE_OTP}</span> để đi
+                    tiếp.
+                  </p>
+                )}
               </div>
             )}
 
@@ -687,9 +914,11 @@ export const HomeRegisterPage: React.FC = () => {
                 <p>
                   Nhắn tin cho Zalo OA chính thức của Ban Tổ chức để được xác minh thay cho mã.
                 </p>
-                <Button size="sm" className="mt-2" data-testid="zalo-oa-btn" onClick={verifyViaZaloOa}>
-                  Tôi đã nhắn Zalo OA
-                </Button>
+                {!apiEnabled && (
+                  <Button size="sm" className="mt-2" data-testid="zalo-oa-btn" onClick={verifyViaZaloOa}>
+                    Tôi đã nhắn Zalo OA
+                  </Button>
+                )}
               </Notice>
             )}
           </Card>
@@ -766,6 +995,17 @@ export const HomeRegisterPage: React.FC = () => {
                 Còn {errorCount} chỗ cần sửa ở phía trên.
               </Notice>
             )}
+            {formError && (
+              <Notice className="mt-4" tone="danger" icon={<AlertTriangle className="h-4 w-4" strokeWidth={1.75} />}>
+                {formError}
+              </Notice>
+            )}
+            {locked && (
+              <p className="mt-4 text-xs text-slate-500">
+                Họ tên, ngày sinh, email, trường và số Zalo đã chốt khi đăng ký. Bạn chỉ sửa được biệt danh, lớp và bạn
+                đồng hành; cần sửa mục khác thì liên hệ Ban Tổ chức.
+              </p>
+            )}
             {saved && (
               <div data-testid="save-notice">
                 <Notice
@@ -773,7 +1013,7 @@ export const HomeRegisterPage: React.FC = () => {
                   tone="success"
                   icon={<CheckCircle2 className="h-4 w-4" strokeWidth={1.75} />}
                 >
-                  {under16 && !profile.parentConsentApproved
+                  {(apiEnabled ? profile.consentStatus === 'pending' : under16 && !profile.parentConsentApproved)
                     ? 'Đã lưu hồ sơ. Tài khoản chờ phụ huynh xác nhận.'
                     : 'Đã lưu hồ sơ. Bạn có thể vào Bản đồ để bắt đầu luyện tập.'}
                 </Notice>
@@ -781,6 +1021,11 @@ export const HomeRegisterPage: React.FC = () => {
             )}
 
             <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+              {locked && (
+                <Button data-testid="sign-out-btn" onClick={signOut}>
+                  Đăng xuất
+                </Button>
+              )}
               {registered && (
                 <Link href="/ban-do" className={buttonClass('outline')}>
                   Mở bản đồ
@@ -823,7 +1068,7 @@ export const HomeRegisterPage: React.FC = () => {
                 )}
               </StatusRow>
               <StatusRow label="Quyền vào thi">
-                {profile.ageStatus === 'PENDING_PARENT_CONSENT' ? (
+                {waitingParent || (!apiEnabled && profile.ageStatus === 'PENDING_PARENT_CONSENT') ? (
                   <Badge tone="danger">Chờ phụ huynh xác nhận</Badge>
                 ) : (
                   <Badge tone="success">Được vào thi</Badge>
@@ -831,7 +1076,12 @@ export const HomeRegisterPage: React.FC = () => {
               </StatusRow>
             </dl>
 
-            {waitingParent && (
+            {waitingParent && apiEnabled && (
+              <p className="mt-4 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+                Đường dẫn xác nhận đã được gửi tới số của phụ huynh. Hồ sơ chưa được xác nhận sau 7 ngày sẽ bị xóa.
+              </p>
+            )}
+            {waitingParent && !apiEnabled && (
               <div className="mt-4 space-y-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
                 <p>
                   Bản dựng thử chưa gửi được lời mời cho phụ huynh. Bấm nút dưới để xem tài khoản sau
