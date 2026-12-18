@@ -1,0 +1,117 @@
+/* Lucian UX/UI Prompt #212 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#212 */
+/* Chuyển từ khung cuộn trong thẻ sang cuộn cả trang; giữ nguyên thời lượng và đường cong chuyển động. */
+.u212-hd {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 28px);
+  height: 72px;
+  padding: 0 clamp(16px, 3.8vw, 96px);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ux-ink-2);
+  transition:
+    transform 0.38s cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 0.3s,
+    background-color 0.3s,
+    box-shadow 0.3s,
+    backdrop-filter 0.3s;
+}
+.u212-hd a {
+  color: inherit;
+  text-decoration: none;
+}
+.u212-hd a:hover {
+  color: var(--ux-ink);
+}
+.u212-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--ux-ink) !important;
+}
+.u212-brand i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--crimson);
+  color: #fff;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0;
+}
+.u212-links {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 28px);
+  margin-right: auto;
+}
+.u212-cta {
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--crimson);
+  color: #fff !important;
+  font-size: 14px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* Đầu trang nằm trên nền đêm: chữ sáng cho tới khi thanh chuyển sang nền trắng. */
+.u212-hd:not(.is-solid) {
+  color: rgba(255, 255, 255, 0.86);
+}
+.u212-hd:not(.is-solid) a:hover,
+.u212-hd:not(.is-solid) .u212-brand {
+  color: #fff !important;
+}
+.u212-hd.is-solid {
+  height: 56px;
+  background: color-mix(in srgb, var(--ux-surface) 90%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow:
+    0 1px 0 var(--ux-line),
+    0 8px 20px -14px var(--ux-shadow-strong);
+}
+.u212-hd.is-hide {
+  transform: translateY(-110%);
+}
+/* Bàn phím vào tới menu thì header phải hiện lại. */
+.u212-hd.is-hide:focus-within {
+  transform: none;
+}
+.u212-pg {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 0;
+  background: var(--ux-accent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.u212-hd.is-solid .u212-pg {
+  opacity: 1;
+}
+@media (max-width: 760px) {
+  .u212-links {
+    display: none;
+  }
+  .u212-brand {
+    margin-right: auto;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .u212-hd {
+    transition: none;
+  }
+}

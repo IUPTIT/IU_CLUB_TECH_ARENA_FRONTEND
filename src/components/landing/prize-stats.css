@@ -1,0 +1,80 @@
+/* Lucian UX/UI Prompt #426 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#426 */
+/* Bỏ khung 340 × 300 bao ngoài; thẻ số liệu giãn theo cột, chữ số phóng lên cho trang chủ. Thời lượng và đường cong giữ nguyên. */
+.u426 {
+  --h: clamp(34px, 5vw, 60px);
+  position: relative;
+  color: var(--ux-ink);
+}
+.u426-cd {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: 100%;
+  margin: 0;
+  padding: 26px 6px;
+  border-radius: 22px;
+  background: var(--ux-surface);
+  box-shadow:
+    0 0 0 1px var(--ux-line),
+    0 1px 2px var(--ux-shadow),
+    0 20px 40px -26px var(--ux-shadow-strong);
+  list-style: none;
+}
+.u426-c {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+  cursor: default;
+}
+.u426-c + .u426-c::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  bottom: 4px;
+  width: 1px;
+  background: var(--ux-line-2);
+}
+.u426-n {
+  display: flex;
+  align-items: center;
+  height: var(--h);
+  font-family: var(--font-mono);
+  font-size: calc(var(--h) * 0.8);
+  line-height: var(--h);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--crimson);
+}
+.u426-col {
+  display: block;
+  height: var(--h);
+  overflow: hidden;
+}
+.u426-col span {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d, 0) * -1 * var(--h)));
+  transition: transform 1.3s cubic-bezier(0.25, 1.12, 0.4, 1);
+  transition-delay: calc(var(--k, 0) * 70ms);
+}
+.u426-col span b {
+  display: block;
+  height: var(--h);
+  padding: 0 0.5px;
+  font-weight: inherit;
+  text-align: center;
+}
+.u426-c small {
+  font-size: 14px;
+  color: var(--ux-ink-2);
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .u426-col span {
+    transition: none !important;
+  }
+}

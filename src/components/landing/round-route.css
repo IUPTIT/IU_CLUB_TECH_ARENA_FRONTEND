@@ -1,0 +1,90 @@
+/* Lucian UX/UI Prompt #318 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#318 */
+/* Bỏ khung thẻ tự cuộn, vẽ lộ trình theo cuộn trang; thẻ mốc rộng 150px thay vì 132px cho vừa chữ tiếng Việt. */
+.u318-map {
+  position: relative;
+  width: 300px;
+  max-width: 100%;
+  height: 1180px;
+  margin-inline: auto;
+}
+.u318-map svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.u318-guide {
+  fill: none;
+  stroke: var(--ux-line-2);
+  stroke-width: 3;
+  stroke-dasharray: 2 8;
+  stroke-linecap: round;
+}
+.u318-route {
+  fill: none;
+  stroke: var(--ux-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.u318-dot {
+  fill: var(--ux-surface);
+  stroke: var(--ux-line-2);
+  stroke-width: 3;
+  transition: stroke 0.3s;
+}
+.u318-dot.on {
+  stroke: var(--ux-accent);
+}
+.u318-dotc {
+  fill: var(--ux-accent);
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  transform: scale(0);
+  transition: transform 0.45s var(--ux-spring);
+}
+.u318-dotc.on {
+  transform: scale(1);
+}
+.u318-pl {
+  fill: var(--ux-ink);
+}
+.u318-card {
+  position: absolute;
+  width: 150px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--ux-surface);
+  box-shadow:
+    0 0 0 1px var(--ux-line),
+    0 12px 24px -14px var(--ux-shadow-strong);
+  opacity: 0;
+  transform: translateY(10px) scale(0.9);
+  transition:
+    opacity 0.35s,
+    transform 0.5s var(--ux-spring);
+}
+.u318-card.on {
+  opacity: 1;
+  transform: none;
+}
+.u318-card b {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.u318-card span {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ux-ink-3);
+}
+@media (prefers-reduced-motion: reduce) {
+  .u318-dotc,
+  .u318-card {
+    transition: none;
+  }
+}

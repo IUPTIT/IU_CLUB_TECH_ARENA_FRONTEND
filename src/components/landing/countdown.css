@@ -1,0 +1,142 @@
+/* Lucian UX/UI Prompt #100 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#100 */
+/* Chỉ dùng phần đồng hồ lật của bộ hẹn giờ: 8 thẻ số cho ngày, giờ, phút, giây. Bỏ các nút hẹn giờ. Thời lượng lật giữ nguyên. */
+.u100-clk {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+}
+.u100-clk.shake {
+  animation: u100-sh 0.5s var(--ux-ease);
+}
+@keyframes u100-sh {
+  20% { transform: translateX(-6px) rotate(-1deg); }
+  45% { transform: translateX(5px) rotate(1deg); }
+  70% { transform: translateX(-3px); }
+}
+.u100-grp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.u100-grp > div {
+  display: flex;
+  gap: 6px;
+}
+.u100-grp small {
+  font-size: 15px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.86);
+}
+.u100-fl {
+  position: relative;
+  width: 60px;
+  height: 88px;
+  border-radius: 12px;
+  font-family: var(--font-mono);
+  font-size: 62px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 88px;
+  text-align: center;
+  color: #ffffff;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.12),
+    0 10px 20px -12px rgba(0, 0, 0, 0.6);
+  font-variant-numeric: tabular-nums;
+}
+.u100.warn .u100-fl {
+  color: #ffc233;
+}
+.u100-fl > span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  background: #143059;
+}
+.u100-fl > span b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 88px;
+  font: inherit;
+  transition: color 0.3s;
+}
+.u100-t,
+.u100-ft {
+  top: 0;
+  border-radius: 12px 12px 0 0;
+  transform-origin: 50% 100%;
+  background: linear-gradient(#1c4079, #143059) !important;
+}
+.u100-b,
+.u100-fb {
+  bottom: 0;
+  border-radius: 0 0 12px 12px;
+  transform-origin: 50% 0;
+}
+.u100-b b,
+.u100-fb b {
+  top: -44px;
+}
+.u100-t b,
+.u100-ft b {
+  top: 0;
+}
+.u100-ft {
+  z-index: 2;
+  transform: perspective(320px) rotateX(-90deg);
+}
+.u100-fb {
+  z-index: 2;
+  transform: perspective(320px) rotateX(90deg);
+}
+.u100-fl::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  z-index: 3;
+  height: 2px;
+  margin-top: -1px;
+  background: rgba(0, 0, 0, 0.55);
+}
+.u100-co {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  height: 88px;
+  padding: 0 3px;
+}
+.u100-co i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+}
+.u100.run .u100-co i {
+  animation: u100-blink 1s steps(1) infinite;
+}
+@keyframes u100-blink {
+  50% { opacity: 0.25; }
+}
+/* Màn hình hẹp: thu cả cụm đồng hồ, tỉ lệ các thẻ không đổi. */
+@media (max-width: 680px) {
+  .u100-clk {
+    zoom: 0.52;
+  }
+  .u100-grp small {
+    font-size: 26px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .u100.run .u100-co i,
+  .u100-clk.shake {
+    animation: none;
+  }
+}
