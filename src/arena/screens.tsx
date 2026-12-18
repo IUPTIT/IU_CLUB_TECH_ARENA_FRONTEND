@@ -15,6 +15,7 @@ import {
 
 const Register = lazy(() => import('./pages/HomeRegisterPage').then((m) => ({ default: m.HomeRegisterPage })));
 const CampusMap = lazy(() => import('./pages/CampusMapPage').then((m) => ({ default: m.CampusMapPage })));
+const Round1 = lazy(() => import('./pages/Round1StudioPage').then((m) => ({ default: m.Round1StudioPage })));
 
 export function RegisterScreen() {
   return (
@@ -29,6 +30,14 @@ export function CampusMapScreen() {
   return (
     <Gate skeleton={<MapSkeleton />}>
       <CampusMap onOpenTour={openTour} />
+    </Gate>
+  );
+}
+
+export function Round1Screen() {
+  return (
+    <Gate minMs={900} skeleton={<WorkspaceLoader title="Đang mở xưởng khối lệnh" sub="Vòng 1 · Thắp Sáng Sân Trường" />}>
+      <Round1 />
     </Gate>
   );
 }
