@@ -1,8 +1,9 @@
 'use client';
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ShieldAlert, Smartphone } from 'lucide-react';
+import { ApiError, api, apiEnabled, getStaffToken, setStaffToken } from './api/client';
 import { ArenaProvider, useArena } from './context/ArenaContext';
 import { TopBar } from './components/TopBar';
 import { PointerFx } from '@/components/PointerFx';
@@ -17,6 +18,29 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { state, dismissSingleSessionAlert, setActiveTab, setRole } = useArena();
   const [tourOpen, setTourOpen] = useState(false);
   const openTour = () => setTourOpen(true);
+
+  // Khi nối API, vai Ban Tổ chức phải đi kèm một phiên đăng nhập còn hiệu lực trên máy chủ.
+  const role = state.role;
+  useEffect(() => {
+    if (!apiEnabled) return;
+    let alive = true;
+    if (!getStaffToken()) {
+      if (role === 'admin') setRole('student');
+      return;
+    }
+    api
+      .staffMe()
+      .then(() => alive && role !== 'admin' && setRole('admin'))
+      .catch((err) => {
+        if (!alive || !(err instanceof ApiError) || err.status !== 401) return;
+        setStaffToken(null);
+        setRole('student');
+      });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [role]);
 
   return (
     <TourContext.Provider value={openTour}>
@@ -35,9 +59,6 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               Viện.
             </div>
             <div className="flex items-center gap-4">
-              <Link href="/dang-nhap?vai=btc" className="font-medium text-slate-500 underline-offset-4 hover:text-[#0F2942] hover:underline">
-                Dành cho Ban Tổ chức
-              </Link>
               <span className="font-mono text-[11px] text-slate-500 tabular-nums">92 giải · 52.000.000 VNĐ</span>
             </div>
           </div>

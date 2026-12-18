@@ -16,6 +16,17 @@ export function setSessionToken(token: string | null) {
   window.dispatchEvent(new Event(SESSION_EVENT));
 }
 
+const STAFF_KEY = 'ript_tech_arena_staff_token';
+
+export const getStaffToken = (): string | null =>
+  typeof window === 'undefined' ? null : window.localStorage.getItem(STAFF_KEY);
+
+export function setStaffToken(token: string | null) {
+  if (token) window.localStorage.setItem(STAFF_KEY, token);
+  else window.localStorage.removeItem(STAFF_KEY);
+  window.dispatchEvent(new Event(SESSION_EVENT));
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -73,18 +84,35 @@ export interface OtpTicket {
   sendsLeftToday: number;
 }
 
+export interface StaffAccount {
+  email: string;
+  name: string;
+  role: 'admin';
+}
+
+export type LoginResult =
+  | { role: 'contestant'; contestant: ServerContestant; sessionToken: string }
+  | { role: 'admin'; staff: StaffAccount; staffToken: string };
+
 type WithSession = { contestant: ServerContestant; sessionToken: string };
 
 export const api = {
   requestOtp: (phone: string) => call<OtpTicket>('POST', '/auth/otp/request', { body: { phone } }),
   verifyOtp: (phone: string, code: string) =>
-    call<{ phoneToken: string }>('POST', '/auth/otp/verify', { body: { phone, code } }),
-  login: (phoneToken: string) => call<WithSession>('POST', '/auth/session', { token: phoneToken }),
+    call<{ phoneToken: string; registered: boolean }>('POST', '/auth/otp/verify', { body: { phone, code } }),
+  /** Một cửa đăng nhập: máy chủ xem tài khoản thuộc vai nào rồi trả phiên tương ứng. */
+  login: (account: string, password: string) =>
+    call<LoginResult>('POST', '/auth/login', { body: { account, password } }),
+  resetPassword: (phoneToken: string, password: string) =>
+    call<WithSession>('POST', '/auth/password/reset', { token: phoneToken, body: { password } }),
   register: (phoneToken: string, body: Record<string, unknown>) =>
     call<WithSession>('POST', '/contestants', { token: phoneToken, body }),
   me: () => call<{ contestant: ServerContestant }>('GET', '/me', { token: getSessionToken() }),
   updateMe: (body: Record<string, unknown>) =>
     call<{ contestant: ServerContestant }>('PATCH', '/me', { token: getSessionToken(), body }),
+  staffLogin: (email: string, password: string) =>
+    call<{ staff: StaffAccount; staffToken: string }>('POST', '/auth/staff/login', { body: { email, password } }),
+  staffMe: () => call<{ staff: StaffAccount }>('GET', '/staff/me', { token: getStaffToken() }),
   confirmConsent: (token: string) =>
     call<{ contestant: { fullName: string; consentStatus: string } }>('POST', '/consent/confirm', { body: { token } }),
 };

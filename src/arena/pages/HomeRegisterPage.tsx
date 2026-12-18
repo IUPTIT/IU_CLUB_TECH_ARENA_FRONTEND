@@ -72,6 +72,8 @@ type Errors = Partial<
     | 'fullName'
     | 'dob'
     | 'email'
+    | 'password'
+    | 'passwordAgain'
     | 'school'
     | 'className'
     | 'zaloPhone'
@@ -110,6 +112,7 @@ export function fromServer(c: ServerContestant): Partial<ContestantProfile> {
   };
 }
 
+const PASSWORD_MIN = 8;
 const todayIso = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
 
 /** Khi nối API: nạp hồ sơ từ máy chủ trước khi dựng form; chưa đăng nhập thì form trống. */
@@ -179,6 +182,8 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
   const [nickname, setNickname] = useState(profile.nickname);
   const [dob, setDob] = useState(profile.dob);
   const [email, setEmail] = useState(profile.email);
+  const [password, setPassword] = useState('');
+  const [passwordAgain, setPasswordAgain] = useState('');
   const [province, setProvince] = useState(profile.province);
   const [schoolId, setSchoolId] = useState(profile.unverifiedSchool ? OTHER_SCHOOL : profile.schoolId);
   const [schoolQuery, setSchoolQuery] = useState(profile.unverifiedSchool ? '' : profile.schoolName);
@@ -310,15 +315,11 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
         try {
           const ticket = await api.verifyOtp(phone, otpCode);
           phoneToken.current = ticket.phoneToken;
-          try {
-            // Số này đã có hồ sơ thì đăng nhập luôn và nạp hồ sơ đó.
-            const session = await api.login(ticket.phoneToken);
-            setSessionToken(session.sessionToken);
-            saveProfile(fromServer(session.contestant));
-            onAccountLoaded();
+          if (ticket.registered) {
+            phoneToken.current = null;
+            setOtpSent(false);
+            setErrors((e) => ({ ...e, otp: undefined, zaloPhone: 'Số Zalo này đã có hồ sơ. Bạn bấm Đăng nhập ở đầu trang để vào bằng số này.' }));
             return;
-          } catch (err) {
-            if (!(err instanceof ApiError && err.code === 'NOT_REGISTERED')) throw err;
           }
           setVerifiedPhone(phone);
           setZaloMethod('OTP');
@@ -359,6 +360,11 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
     if (fullName.trim().length < 2) next.fullName = 'Bạn nhập họ và tên như trên giấy tờ.';
     if (!dobValid) next.dob = 'Bạn chọn ngày sinh.';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = 'Email chưa đúng dạng ten@truong.edu.vn.';
+    if (!locked && !registered) {
+      if (password.length < PASSWORD_MIN) next.password = `Mật khẩu cần ít nhất ${PASSWORD_MIN} ký tự.`;
+      else if (password.length > 72) next.password = 'Mật khẩu dài tối đa 72 ký tự.';
+      if (passwordAgain !== password) next.passwordAgain = 'Hai lần nhập chưa giống nhau.';
+    }
     if (isOther ? customSchoolName.trim().length < 3 : !foundSchool)
       next.school = isOther ? 'Bạn nhập tên trường.' : 'Bạn chọn trường trong danh sách.';
     if (!className.trim()) next.className = 'Bạn nhập tên lớp, ví dụ 11A1.';
@@ -390,6 +396,7 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
           }
           const session = await api.register(phoneToken.current, {
             fullName: fullName.trim(),
+            password,
             nickname: nickname.trim() || undefined,
             birthDate: dob,
             email: email.trim(),
@@ -566,6 +573,44 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
                   }}
                 />
               </Field>
+              {!locked && !registered && (
+                <>
+                  <Field
+                    label="Mật khẩu"
+                    htmlFor={id('password')}
+                    required
+                    error={errors.password}
+                    hint={`Ít nhất ${PASSWORD_MIN} ký tự. Bạn dùng mật khẩu này cùng số Zalo để đăng nhập.`}
+                  >
+                    <input
+                      id={id('password')}
+                      data-testid="reg-password"
+                      type="password"
+                      className={inputClass}
+                      value={password}
+                      autoComplete="new-password"
+                      onChange={(e) => {
+                        setPassword(e.target.value);
+                        touch('password');
+                      }}
+                    />
+                  </Field>
+                  <Field label="Nhập lại mật khẩu" htmlFor={id('password-again')} required error={errors.passwordAgain}>
+                    <input
+                      id={id('password-again')}
+                      data-testid="reg-password-again"
+                      type="password"
+                      className={inputClass}
+                      value={passwordAgain}
+                      autoComplete="new-password"
+                      onChange={(e) => {
+                        setPasswordAgain(e.target.value);
+                        touch('passwordAgain');
+                      }}
+                    />
+                  </Field>
+                </>
+              )}
             </div>
 
             {under16 && (

@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { Compass, LogOut, Menu, User, X } from 'lucide-react';
 import { useArena } from '../context/ArenaContext';
 import { CompanionAvatar } from './CompanionAvatar';
+import { setStaffToken } from '../api/client';
 import { useSignedIn } from '../hooks/session';
 import { cx } from '../ui';
 
@@ -35,8 +36,9 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenTour }) => {
   const inRound = pathname.startsWith('/vong-');
 
   const leaveAdmin = () => {
+    setStaffToken(null);
     setRole('student');
-    if (pathname === ADMIN_ITEM.href) router.push('/bang-xep-hang');
+    if (pathname === ADMIN_ITEM.href) router.push('/dang-nhap');
   };
 
   return (
@@ -111,11 +113,11 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenTour }) => {
               className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 px-3 text-[13px] font-semibold whitespace-nowrap text-[#0F2942] hover:bg-slate-100"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.75} />
-              Thoát vai Ban Tổ chức
+              Đăng xuất
             </button>
           ) : (
             <>
-            {!signedIn && (
+            {!signedIn && pathname !== '/dang-nhap' && (
               <Link
                 href="/dang-nhap"
                 data-testid="login-link"
