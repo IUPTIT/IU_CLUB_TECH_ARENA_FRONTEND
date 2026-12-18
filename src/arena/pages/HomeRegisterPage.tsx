@@ -108,6 +108,7 @@ export function fromServer(c: ServerContestant): Partial<ContestantProfile> {
     acceptedTerms: true,
     parentConsentApproved: c.consentStatus === 'confirmed',
     consentStatus: c.consentStatus,
+    consentRejectionReason: c.consentRejectionReason ?? null,
     shareCode: c.code,
   };
 }

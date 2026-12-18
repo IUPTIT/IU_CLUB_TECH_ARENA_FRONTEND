@@ -3,6 +3,7 @@
 // Mỗi màn nạp riêng ở trình duyệt (dữ liệu lưu trên máy, Blockly) sau một cổng mở trang:
 // màn nhẹ dùng khung chờ đúng bố cục, phòng làm bài dùng vòng quay.
 import { lazy } from 'react';
+import { apiEnabled } from './api/client';
 import { useOpenTour } from './ArenaShell';
 import { Gate } from './motion/Gate';
 import { RequireContestant, RoundGate } from './components/RoundGate';
@@ -22,6 +23,8 @@ const Round2 = lazy(() => import('./pages/Round2DebugPage').then((m) => ({ defau
 const Round3 = lazy(() => import('./pages/Round3ArenaPage').then((m) => ({ default: m.Round3ArenaPage })));
 const Rankings = lazy(() => import('./pages/RankingsAdminPage').then((m) => ({ default: m.RankingsAdminPage })));
 const Admin = lazy(() => import('./pages/AdminConsolePage').then((m) => ({ default: m.AdminConsolePage })));
+// Có máy chủ thì dùng khu quản trị thật; không có thì giữ bản chạy thử trên trình duyệt.
+const StaffConsole = lazy(() => import('./pages/StaffConsolePage').then((m) => ({ default: m.StaffConsolePage })));
 
 export function RegisterScreen() {
   return (
@@ -99,7 +102,7 @@ export function RankingsScreen() {
 export function AdminScreen() {
   return (
     <Gate skeleton={<AdminSkeleton />}>
-      <Admin />
+      {apiEnabled ? <StaffConsole /> : <Admin />}
     </Gate>
   );
 }

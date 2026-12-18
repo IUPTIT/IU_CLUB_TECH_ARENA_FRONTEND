@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { CalendarClock, Lock } from 'lucide-react';
 import { Net3D } from '@/components/Net3D';
 import { useArena } from '../context/ArenaContext';
-import { type RoundNo, roundInfo, roundStatus, splitDuration } from '../data/schedule';
+import { type RoundNo, roundInfo, roundStatus, splitDuration, vnTimeLabel } from '../data/schedule';
 import { setRoundPreview, useNow, useRoundPreview, useSignedIn } from '../hooks/session';
 import { Badge, Card, EmptyState, Page, buttonClass } from '../ui';
 
@@ -78,7 +78,7 @@ export function RoundGate({ round, children }: { round: RoundNo; children: React
         </h1>
         <p className="mx-auto mt-3 flex max-w-xl items-center justify-center gap-2 text-sm text-slate-600 sm:text-base">
           <CalendarClock className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-          Phòng thi mở lúc 20:00 {info.dateLabel}, đóng nộp bài lúc 21:30.
+          Phòng thi mở lúc {vnTimeLabel(info.startMs)} {info.dateLabel}, đóng nộp bài lúc {vnTimeLabel(info.endMs)}.
         </p>
         <div className="mt-8 flex justify-center">
           <Countdown ms={info.startMs - now} rgb={info.rgb} />

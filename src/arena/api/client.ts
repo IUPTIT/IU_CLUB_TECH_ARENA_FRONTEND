@@ -73,7 +73,8 @@ export interface ServerContestant {
   className: string;
   companion: 'byte' | 'lua' | 'cu_dem' | 'mach';
   guardian: { name: string; phone: string } | null;
-  consentStatus: 'not_required' | 'pending' | 'confirmed';
+  consentStatus: 'not_required' | 'pending' | 'confirmed' | 'rejected';
+  consentRejectionReason?: string | null;
   representativeRequired: boolean;
   canCompete: boolean;
 }
@@ -84,10 +85,113 @@ export interface OtpTicket {
   sendsLeftToday: number;
 }
 
+/** Bốn vai nội bộ theo ma trận phân quyền của tài liệu bàn giao. */
+export type StaffRole = 'judge' | 'coordinator' | 'problem_admin' | 'sys_admin';
+
 export interface StaffAccount {
   email: string;
   name: string;
-  role: 'admin';
+  role: StaffRole;
+}
+
+export type ServerRoundStatus = 'UPCOMING' | 'OPEN' | 'LOCKED' | 'CLOSED';
+export interface ServerRound {
+  roundNo: 1 | 2 | 3;
+  startsAt: string;
+  endsAt: string;
+  scheduledEndsAt: string;
+  extraMinutes: number;
+  gateLocked: boolean;
+  usingBackup: boolean;
+  status: ServerRoundStatus;
+}
+
+export type RoundCommand =
+  | { action: 'EXTEND_TIME'; extraMinutes: number; reason: string }
+  | { action: 'LOCK_GATE' | 'OPEN_GATE' | 'SWITCH_BACKUP'; reason: string }
+  | { action: 'UPDATE_SCHEDULE'; startsAt: string; endsAt: string; reason: string };
+
+export interface AdminOverview {
+  contestants: number;
+  pendingConsents: number;
+  pendingSchools: number;
+  problems: number;
+  auditLogs: number;
+}
+
+export interface AdminContestant {
+  code: string;
+  fullName: string;
+  nickname: string;
+  birthDate: string;
+  age: number;
+  email: string;
+  phone: string;
+  province: string;
+  school: { id: string | null; name: string; status: 'listed' | 'pending' };
+  grade: 10 | 11 | 12;
+  className: string;
+  guardian: { name: string; phone: string } | null;
+  consentStatus: ServerContestant['consentStatus'];
+  consentDeadline: string | null;
+  consentRejectionReason: string | null;
+  representativeRequired: boolean;
+  registeredAt: string;
+}
+
+export interface PendingSchool {
+  name: string;
+  province: string;
+  contestants: number;
+}
+
+export type ProblemMode = 'LAB' | 'CONTEST' | 'BACKUP';
+export type ProblemTrack = 'UDU' | 'AIOT';
+export type ProblemDifficulty = 'INTRO' | 'BASIC' | 'CHALLENGE' | 'BOSS';
+export type InteractionType = 'PUZZLE' | 'MAZE' | 'BIRD' | 'TURTLE' | 'IFTTT' | 'UDU_APP' | 'DEBUG' | 'CODE';
+
+export interface ProblemInput {
+  roundNo: 1 | 2 | 3;
+  mode: ProblemMode;
+  order: number;
+  title: string;
+  statement: string;
+  track: ProblemTrack;
+  zoneCode: number;
+  difficulty: ProblemDifficulty;
+  points: 0 | 6 | 10 | 18;
+  interactionType: InteractionType;
+  maxBlocks: number | null;
+  codyProblemId: string;
+}
+
+export interface AdminProblem extends ProblemInput {
+  id: string;
+  verifiedAt: string | null;
+  verifiedBy: string;
+  isLocked: boolean;
+  updatedBy: string;
+  updatedAt: string;
+}
+
+export interface ProblemSetCheck {
+  total: number;
+  need: number;
+  issues: string[];
+  ready: boolean;
+}
+
+export interface AuditEntry {
+  id: string;
+  at: string;
+  actorEmail: string;
+  actorRole: string;
+  action: string;
+  targetType: string;
+  targetId: string;
+  reason: string;
+  before: unknown;
+  after: unknown;
 }
 
 export type LoginResult =
@@ -115,4 +219,41 @@ export const api = {
   staffMe: () => call<{ staff: StaffAccount }>('GET', '/staff/me', { token: getStaffToken() }),
   confirmConsent: (token: string) =>
     call<{ contestant: { fullName: string; consentStatus: string } }>('POST', '/consent/confirm', { body: { token } }),
+  rounds: () => call<{ serverTime: string; rounds: ServerRound[] }>('GET', '/rounds'),
+};
+
+const qs = (params: Record<string, string | number | undefined>) => {
+  const out = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '') out.set(k, String(v));
+  const text = out.toString();
+  return text ? `?${text}` : '';
+};
+const staff = <T,>(method: string, path: string, body?: unknown) => call<T>(method, path, { token: getStaffToken(), body });
+
+/** Các lệnh của khu quản trị. Máy chủ kiểm tra vai; thao tác nào cũng phải kèm lý do. */
+export const adminApi = {
+  overview: () => staff<AdminOverview>('GET', '/admin/overview'),
+  contestants: (params: { q?: string; consent?: string; school?: string; page?: number }) =>
+    staff<{ total: number; page: number; pageSize: number; contestants: AdminContestant[] }>(
+      'GET',
+      `/admin/contestants${qs(params)}`,
+    ),
+  reviewConsent: (code: string, action: 'APPROVE' | 'REJECT', reason: string) =>
+    staff<{ contestant: AdminContestant }>('POST', `/admin/contestants/${encodeURIComponent(code)}/consent`, { action, reason }),
+  pendingSchools: () => staff<{ schools: PendingSchool[] }>('GET', '/admin/schools/pending'),
+  searchSchools: (q: string) =>
+    staff<{ schools: { id: string; name: string; province: string }[] }>('GET', `/admin/schools/search${qs({ q })}`),
+  mergeSchool: (body: { sourceName: string; province: string; targetSchoolId: string; reason: string }) =>
+    staff<{ merged: number; target: { id: string; name: string } }>('POST', '/admin/schools/merge', body),
+  controlRound: (roundNo: number, command: RoundCommand) =>
+    staff<{ actionApplied: string; round: ServerRound }>('POST', `/admin/arena/${roundNo}/control`, command),
+  problems: (roundNo: number, mode: ProblemMode) =>
+    staff<{ problems: AdminProblem[]; check: ProblemSetCheck }>('GET', `/admin/problems${qs({ roundNo, mode })}`),
+  saveProblem: (input: ProblemInput, reason: string) =>
+    staff<{ problem: AdminProblem }>('PUT', '/admin/problems', { ...input, reason }),
+  verifyProblem: (id: string, reason: string) =>
+    staff<{ problem: AdminProblem }>('POST', `/admin/problems/${id}/verify`, { reason }),
+  deleteProblem: (id: string, reason: string) => staff<{ deleted: boolean }>('DELETE', `/admin/problems/${id}`, { reason }),
+  auditLogs: (params: { q?: string; action?: string; page?: number }) =>
+    staff<{ total: number; page: number; pageSize: number; logs: AuditEntry[] }>('GET', `/admin/audit-logs${qs(params)}`),
 };
