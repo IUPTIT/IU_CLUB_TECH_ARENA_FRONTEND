@@ -128,7 +128,7 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             </div>
           </div>
         )}
-        <QuickTourModal open={tourOpen} onClose={() => setTourOpen(false)} />
+        <QuickTourModal open={tourOpen && role !== 'admin'} onClose={() => setTourOpen(false)} />
       </div>
     </TourContext.Provider>
   );
