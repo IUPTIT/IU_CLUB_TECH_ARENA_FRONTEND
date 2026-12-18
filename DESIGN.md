@@ -81,3 +81,12 @@ Số trong `<Stat>` chạy từ 0 lên; nút nhún khi bấm; hộp thoại bậ
 ## Ô chọn và lịch
 
 - Mọi ô chọn dùng `src/components/Select.tsx` (Radix Select), ô ngày dùng `src/components/DatePicker.tsx` (react-day-picker trong Radix Popover). Không dùng `<select>` hay `<input type="date">` gốc của trình duyệt.
+
+## Cảnh 3D chuyển theo từng phần
+
+- `src/components/Scene3D.tsx` là một canvas phủ cả khung nhìn, nằm sau nội dung. Cả trang dùng chung một đám điểm; mỗi cảnh (`SceneStage`) cho biết hình (`field`, `globe`, `ring`, `helix`, `wave`, `cube`, `octa`, `ico`), vị trí, cỡ và màu.
+- Trang chủ: danh sách `SECTIONS` trong `src/app/page.tsx` gắn mỗi cảnh với một phần qua thuộc tính `data-scene`. Cuộn giữa hai phần thì đám điểm bay từ hình này sang hình kia.
+- Trong app: `ROUTE_SCENES` trong `src/arena/ArenaShell.tsx` gắn cảnh với đường dẫn; đổi trang thì đám điểm biến hình.
+- Thêm một phần mới vào trang chủ: đặt `data-scene` cho phần đó và thêm một dòng vào `SECTIONS`. Thanh mốc dọc bên trái (`SectionRail`) đọc cùng danh sách này.
+- `Net3D` vẫn dùng cho hình nhỏ gắn với một thẻ (thẻ vòng thi, đầu trang, hộp hướng dẫn).
+- Thanh điều hướng của trang chủ nằm cố định khi cuộn, không tự ẩn.

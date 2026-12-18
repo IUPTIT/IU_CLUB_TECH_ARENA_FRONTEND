@@ -1,14 +1,28 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { ShieldAlert, Smartphone } from 'lucide-react';
 import { ApiError, api, apiEnabled, getStaffToken, setStaffToken } from './api/client';
 import { ArenaProvider, useArena } from './context/ArenaContext';
 import { TopBar } from './components/TopBar';
 import { PointerFx } from '@/components/PointerFx';
-import { Net3D } from '@/components/Net3D';
+import { Scene3D, type SceneStage } from '@/components/Scene3D';
 import { QuickTourModal } from './components/QuickTourModal';
+
+// Mỗi trang trong app có một cảnh 3D riêng; đổi trang thì đám điểm bay từ hình cũ sang hình mới.
+const ROUTE_SCENES: [string, SceneStage][] = [
+  ['/tong-quan', { shape: 'globe', x: 0.72, y: -0.2, scale: 1.1 }],
+  ['/ban-do', { shape: 'ring', x: -0.74, y: 0.3, scale: 1.1, color: '45, 212, 191' }],
+  ['/vong-1', { shape: 'cube', x: 0.74, y: 0.2, scale: 0.85 }],
+  ['/vong-2', { shape: 'octa', x: -0.74, y: 0.15, scale: 0.95, color: '45, 212, 191' }],
+  ['/vong-3', { shape: 'ico', x: 0.74, y: 0.1, scale: 0.95, color: '255, 194, 51' }],
+  ['/bang-xep-hang', { shape: 'wave', x: 0, y: 0.55, scale: 1.7 }],
+  ['/dang-ky', { shape: 'helix', x: 0.8, y: 0, scale: 1.1 }],
+  ['/dang-nhap', { shape: 'ico', x: -0.5, y: 0.1, scale: 1.1 }],
+];
+const FALLBACK_SCENE: SceneStage = { shape: 'field', scale: 1.25 };
+const routeScene = (pathname: string) => ROUTE_SCENES.find(([path]) => pathname.startsWith(path))?.[1] ?? FALLBACK_SCENE;
 
 const TourContext = createContext<() => void>(() => {});
 /** Mở hướng dẫn nhanh từ bất kỳ màn nào trong khung app. */
@@ -18,6 +32,7 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { state, dismissSingleSessionAlert, setActiveTab, setRole } = useArena();
   const [tourOpen, setTourOpen] = useState(false);
   const openTour = () => setTourOpen(true);
+  const pathname = usePathname();
 
   // Khi nối API, vai Ban Tổ chức phải đi kèm một phiên đăng nhập còn hiệu lực trên máy chủ.
   const role = state.role;
@@ -46,7 +61,7 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     <TourContext.Provider value={openTour}>
       <div className="arena-shell night min-h-screen flex flex-col text-[#0F2942] overflow-x-hidden">
         <PointerFx />
-        <Net3D variant="field" count={220} className="fx-backdrop" />
+        <Scene3D stages={[routeScene(pathname)]} className="fx-backdrop" />
         <TopBar onOpenTour={openTour} />
 
         <main className="flex-1">{children}</main>

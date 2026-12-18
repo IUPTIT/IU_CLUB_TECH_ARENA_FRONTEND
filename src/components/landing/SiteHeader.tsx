@@ -20,18 +20,11 @@ export function SiteHeader() {
   useEffect(() => {
     const root = ref.current!;
     const bar = barRef.current!;
-    let last = window.scrollY;
-    let acc = 0;
 
+    // Thanh điều hướng luôn nằm cố định ở đầu trang khi cuộn, không tự ẩn.
     const onScroll = () => {
       const y = window.scrollY;
-      const d = y - last;
-      last = y;
-      acc = d > 0 === acc > 0 ? acc + d : d;
       root.classList.toggle("is-solid", y > 20);
-      if (y < 60) root.classList.remove("is-hide");
-      else if (acc > 8) root.classList.add("is-hide");
-      else if (acc < -6) root.classList.remove("is-hide");
       const max = document.documentElement.scrollHeight - window.innerHeight;
       bar.style.width = `${((y / Math.max(1, max)) * 100).toFixed(1)}%`;
     };

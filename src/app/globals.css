@@ -718,28 +718,6 @@ body {
   pointer-events: none;
 }
 .landing .bg-tint { background-color: rgba(255, 255, 255, 0.025); }
-/* Khối 3D đặt sau từng phần của trang chủ, lơ lửng nhẹ. */
-.sec-3d {
-  position: absolute;
-  z-index: -1;
-  inline-size: clamp(240px, 32vw, 500px);
-  aspect-ratio: 1;
-  opacity: 0.6;
-  pointer-events: none;
-}
-.sec-3d.is-wide { inline-size: clamp(320px, 46vw, 720px); opacity: 0.45; }
-.sec-3d.is-right { right: -4%; top: 3%; }
-.sec-3d.is-left { left: -8%; top: 8%; }
-.sec-3d.is-low { top: auto; bottom: 2%; }
-@media (max-width: 760px) { .sec-3d { opacity: 0.28; } }
-@media (prefers-reduced-motion: no-preference) {
-  .sec-3d { animation: sec-float 9s ease-in-out infinite alternate; }
-  .sec-3d.is-left { animation-duration: 11s; animation-delay: -4s; }
-}
-@keyframes sec-float {
-  from { translate: 0 -14px; }
-  to { translate: 0 18px; }
-}
 
 /* ───────── Hộp hướng dẫn nhanh ───────── */
 .arena-shell .tour-panel {
@@ -792,4 +770,89 @@ body {
 }
 @media (prefers-reduced-motion: no-preference) {
   .fx-rise-self { animation: fx-card-rise 0.7s var(--ux-ease) backwards; transform-origin: 50% 100%; }
+}
+
+/* Cảnh 3D chạy suốt trang: mờ hơn trên điện thoại để không chen vào chữ. */
+canvas.fx-backdrop { opacity: 0.75; }
+@media (max-width: 760px) { canvas.fx-backdrop { opacity: 0.4; } }
+
+/* ───────── Thanh mốc dọc của trang chủ ───────── */
+.rail { display: none; }
+@media (min-width: 1280px) {
+  .rail {
+    position: fixed;
+    left: 12px;
+    top: 50%;
+    z-index: 30;
+    display: block;
+    translate: 0 -50%;
+  }
+  .rail ol { position: relative; display: grid; gap: 20px; margin: 0; padding: 0; list-style: none; }
+  .rail ol::before,
+  .rail ol::after {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 5px;
+    inline-size: 1px;
+    block-size: calc(100% - 10px);
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .rail ol::after {
+    background: #5cc8ff;
+    box-shadow: 0 0 10px rgba(92, 200, 255, 0.8);
+    transform-origin: 50% 0;
+    scale: 1 var(--rail-fill);
+    transition: scale 0.5s var(--ux-ease);
+  }
+  .rail button {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #a1a1aa;
+    cursor: pointer;
+  }
+  .rail-dot {
+    inline-size: 9px;
+    block-size: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    background: #09090b;
+    transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s, scale 0.3s var(--ux-ease);
+  }
+  .rail li.is-past .rail-dot { border-color: rgba(92, 200, 255, 0.7); }
+  .rail li.is-active .rail-dot {
+    border-color: #5cc8ff;
+    background: #5cc8ff;
+    box-shadow: 0 0 0 3px rgba(92, 200, 255, 0.16), 0 0 10px rgba(92, 200, 255, 0.8);
+    scale: 1.15;
+  }
+  .rail-label {
+    padding: 2px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    background: rgba(9, 9, 11, 0.92);
+    font-size: 11.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    opacity: 0;
+    translate: -6px 0;
+    pointer-events: none;
+    transition: opacity 0.25s, translate 0.25s var(--ux-ease);
+  }
+  .rail button:hover .rail-label,
+  .rail button:focus-visible .rail-label { opacity: 1; translate: 0 0; }
+  .rail li.is-active .rail-label { color: #fafafa; }
+  /* Tên phần đang xem chỉ hiện sẵn khi lề trái đủ rộng; màn hẹp hơn thì rê chuột vào chấm mới hiện, để không đè lên nội dung. */
+  @media (min-width: 1640px) {
+    .rail { left: 28px; }
+    .rail li.is-active .rail-label { opacity: 1; translate: 0 0; }
+  }
+  .rail button:focus-visible { outline: none; }
+  .rail button:focus-visible .rail-dot { outline: 2px solid #5cc8ff; outline-offset: 3px; }
 }
