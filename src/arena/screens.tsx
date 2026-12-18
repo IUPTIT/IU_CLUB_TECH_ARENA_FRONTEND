@@ -19,6 +19,7 @@ const Round1 = lazy(() => import('./pages/Round1StudioPage').then((m) => ({ defa
 const Round2 = lazy(() => import('./pages/Round2DebugPage').then((m) => ({ default: m.Round2DebugPage })));
 const Round3 = lazy(() => import('./pages/Round3ArenaPage').then((m) => ({ default: m.Round3ArenaPage })));
 const Rankings = lazy(() => import('./pages/RankingsAdminPage').then((m) => ({ default: m.RankingsAdminPage })));
+const Admin = lazy(() => import('./pages/AdminConsolePage').then((m) => ({ default: m.AdminConsolePage })));
 
 export function RegisterScreen() {
   return (
@@ -65,6 +66,14 @@ export function RankingsScreen() {
   return (
     <Gate skeleton={<TableSkeleton />}>
       <Rankings />
+    </Gate>
+  );
+}
+
+export function AdminScreen() {
+  return (
+    <Gate skeleton={<AdminSkeleton />}>
+      <Admin />
     </Gate>
   );
 }
