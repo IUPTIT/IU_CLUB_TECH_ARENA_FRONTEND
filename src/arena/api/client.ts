@@ -4,6 +4,8 @@ const BASE = (process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/$/, '');
 export const apiEnabled = BASE !== '';
 
 const SESSION_KEY = 'ript_tech_arena_session_token';
+/** Phát ra mỗi khi phiên đăng nhập trên máy này đổi, để thanh điều hướng cập nhật ngay. */
+export const SESSION_EVENT = 'ript-session-change';
 
 export const getSessionToken = (): string | null =>
   typeof window === 'undefined' ? null : window.localStorage.getItem(SESSION_KEY);
@@ -11,6 +13,7 @@ export const getSessionToken = (): string | null =>
 export function setSessionToken(token: string | null) {
   if (token) window.localStorage.setItem(SESSION_KEY, token);
   else window.localStorage.removeItem(SESSION_KEY);
+  window.dispatchEvent(new Event(SESSION_EVENT));
 }
 
 export class ApiError extends Error {

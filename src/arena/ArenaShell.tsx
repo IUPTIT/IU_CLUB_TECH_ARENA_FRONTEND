@@ -1,10 +1,12 @@
 'use client';
 
 import React, { createContext, useContext, useState } from 'react';
+import Link from 'next/link';
 import { ShieldAlert, Smartphone } from 'lucide-react';
 import { ArenaProvider, useArena } from './context/ArenaContext';
 import { TopBar } from './components/TopBar';
 import { PointerFx } from '@/components/PointerFx';
+import { Net3D } from '@/components/Net3D';
 import { QuickTourModal } from './components/QuickTourModal';
 
 const TourContext = createContext<() => void>(() => {});
@@ -20,6 +22,7 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     <TourContext.Provider value={openTour}>
       <div className="arena-shell night min-h-screen flex flex-col text-[#0F2942] overflow-x-hidden">
         <PointerFx />
+        <Net3D variant="field" count={220} className="fx-backdrop" />
         <TopBar onOpenTour={openTour} />
 
         <main className="flex-1">{children}</main>
@@ -31,8 +34,11 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
               Thông Minh · Viện Khoa học Kỹ thuật Bưu điện (RIPT) – PTIT, IU CLUB &amp; Liên chi Đoàn
               Viện.
             </div>
-            <div className="font-mono text-[11px] text-slate-500 tabular-nums">
-              92 giải · 52.000.000 VNĐ
+            <div className="flex items-center gap-4">
+              <Link href="/dang-nhap?vai=btc" className="font-medium text-slate-500 underline-offset-4 hover:text-[#0F2942] hover:underline">
+                Dành cho Ban Tổ chức
+              </Link>
+              <span className="font-mono text-[11px] text-slate-500 tabular-nums">92 giải · 52.000.000 VNĐ</span>
             </div>
           </div>
         </footer>

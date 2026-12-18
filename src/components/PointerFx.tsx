@@ -2,8 +2,8 @@
 
 import { useEffect } from 'react';
 
-const CARD = '.arena-card, .landing .bg-surface.border';
-const TILT = '.arena-stat, .landing .bg-surface.border.rounded-2xl';
+const CARD = '.arena-card, .fx-tilt, .landing .bg-surface.border, .arena-shell [data-testid^="companion-"]';
+const TILT = '.arena-stat, .fx-tilt, .landing .bg-surface.border.rounded-2xl, .arena-shell [data-testid^="companion-"]';
 const MAX_TILT = 5;
 
 /**
@@ -29,6 +29,10 @@ export function PointerFx() {
     const apply = () => {
       frame = 0;
       if (!event) return;
+      // Vị trí con trỏ trên cả trang (-1..1) cho các lớp trôi theo chiều sâu.
+      const rootStyle = document.documentElement.style;
+      rootStyle.setProperty('--px', (event.clientX / window.innerWidth - 0.5).toFixed(3));
+      rootStyle.setProperty('--py', (event.clientY / window.innerHeight - 0.5).toFixed(3));
       const target = event.target instanceof Element ? (event.target.closest(CARD) as HTMLElement | null) : null;
       if (last && last !== target) clear(last);
       last = target;

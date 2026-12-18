@@ -2,7 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 
-type Variant = 'globe' | 'ridge' | 'ring';
+type Variant = 'globe' | 'ridge' | 'ring' | 'field' | 'cube' | 'octa' | 'ico';
+const SOLIDS: Variant[] = ['cube', 'octa', 'ico'];
 type Vec = [number, number, number];
 
 /** Tạo đám điểm trong không gian ba chiều cho từng kiểu hình. Số ngẫu nhiên có hạt giống để mỗi lần tải ra cùng một hình. */
@@ -21,6 +22,9 @@ function buildPoints(variant: Variant, count: number): Vec[] {
       const a = i * golden;
       pts.push([Math.cos(a) * r, y, Math.sin(a) * r]);
     }
+  } else if (variant === 'field') {
+    // Bụi sao: điểm rải trong một khối hộp rộng, dùng làm lớp nền cho cả trang.
+    for (let i = 0; i < count; i++) pts.push([(rnd() - 0.5) * 6.4, (rnd() - 0.5) * 4.2, (rnd() - 0.5) * 4.2]);
   } else if (variant === 'ring') {
     for (let i = 0; i < count; i++) {
       const a = rnd() * Math.PI * 2;
@@ -43,6 +47,35 @@ function buildPoints(variant: Variant, count: number): Vec[] {
     }
   }
   return pts;
+}
+
+/** Khối đa diện đều: một khối ngoài và một khối nhỏ lồng bên trong để thấy rõ chiều sâu khi xoay. */
+function buildSolid(variant: Variant): { pts: Vec[]; edges: [number, number][] } {
+  const phi = (1 + Math.sqrt(5)) / 2;
+  let base: Vec[];
+  if (variant === 'cube') {
+    base = [];
+    for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) base.push([x, y, z]);
+  } else if (variant === 'octa') {
+    base = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  } else {
+    base = [];
+    for (const a of [-1, 1]) for (const b of [-phi, phi]) base.push([0, a, b], [a, b, 0], [b, 0, a]);
+  }
+  const len = Math.hypot(...base[0]);
+  const outer = base.map(([x, y, z]) => [x / len, y / len, z / len] as Vec);
+  const inner = outer.map(([x, y, z]) => [x * 0.45, -y * 0.45, z * 0.45] as Vec);
+  const edges: [number, number][] = [];
+  const link = (group: Vec[], offset: number) => {
+    let min = Infinity;
+    const dist = (i: number, j: number) => Math.hypot(group[i][0] - group[j][0], group[i][1] - group[j][1], group[i][2] - group[j][2]);
+    for (let i = 0; i < group.length; i++) for (let j = i + 1; j < group.length; j++) min = Math.min(min, dist(i, j));
+    for (let i = 0; i < group.length; i++)
+      for (let j = i + 1; j < group.length; j++) if (dist(i, j) < min * 1.01) edges.push([i + offset, j + offset]);
+  };
+  link(outer, 0);
+  link(inner, outer.length);
+  return { pts: [...outer, ...inner], edges };
 }
 
 /** Nối mỗi điểm với vài điểm gần nhất, tính một lần lúc dựng. */
@@ -76,10 +109,13 @@ function buildEdges(pts: Vec[], perPoint: number): [number, number][] {
 export function Net3D({
   variant = 'globe',
   count = 220,
+  color = '92, 200, 255',
   className,
 }: {
   variant?: Variant;
   count?: number;
+  /** Màu nét vẽ, dạng "r, g, b". */
+  color?: string;
   className?: string;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -90,8 +126,15 @@ export function Net3D({
     if (!canvas || !ctx) return;
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const pts = buildPoints(variant, count);
-    const edges = buildEdges(pts, variant === 'ridge' ? 3 : 2);
+    const solid = SOLIDS.includes(variant);
+    const shape = solid ? buildSolid(variant) : null;
+    const pts = shape ? shape.pts : buildPoints(variant, count);
+    const field = variant === 'field';
+    const near = (a: number, b: number) => Math.hypot(pts[a][0] - pts[b][0], pts[a][1] - pts[b][1], pts[a][2] - pts[b][2]) < 0.3;
+    // Bụi sao chỉ nối những cặp điểm thật gần nhau, để không có đường dài cắt ngang nội dung.
+    const edges = shape
+      ? shape.edges
+      : buildEdges(pts, variant === 'ridge' ? 3 : field ? 1 : 2).filter(([a, b]) => !field || near(a, b));
     const proj = new Float32Array(pts.length * 3);
     let w = 0;
     let h = 0;
@@ -115,14 +158,26 @@ export function Net3D({
       const t = time / 1000;
       tiltX += (goalX - tiltX) * 0.05;
       tiltY += (goalY - tiltY) * 0.05;
-      const spin = variant === 'ridge' ? Math.sin(t * 0.18) * 0.35 + tiltX * 0.25 : t * 0.14 + tiltX * 0.5;
-      const pitch = (variant === 'ridge' ? 0.42 : variant === 'ring' ? 1.05 : 0.3) + tiltY * 0.22;
+      // Cuộn trang cũng làm hình xoay thêm, để cảnh 3D đi theo người đọc suốt chiều dài trang.
+      const scroll = window.scrollY;
+      const spin = field
+        ? t * 0.025 + scroll * 0.00045 + tiltX * 0.12
+        : solid
+        ? t * 0.42 + scroll * 0.0016 + tiltX * 0.6
+        : variant === 'ridge'
+          ? Math.sin(t * 0.18) * 0.35 + tiltX * 0.25
+          : t * 0.14 + scroll * 0.0009 + tiltX * 0.5;
+      const pitch = field
+        ? 0.12 + scroll * 0.0003 + tiltY * 0.08
+        : solid
+        ? 0.55 + Math.sin(t * 0.31) * 0.35 + tiltY * 0.3
+        : (variant === 'ridge' ? 0.42 : variant === 'ring' ? 1.05 : 0.3) + tiltY * 0.22;
       const cy = Math.cos(spin);
       const sy = Math.sin(spin);
       const cp = Math.cos(pitch);
       const sp = Math.sin(pitch);
-      const radius = variant === 'ridge' ? w * 0.24 : Math.min(w, h) * 0.4;
-      const camera = variant === 'ridge' ? 4.2 : 3.2;
+      const radius = field ? Math.max(w, h) * 0.3 : variant === 'ridge' ? w * 0.24 : Math.min(w, h) * 0.4;
+      const camera = field ? 5.4 : variant === 'ridge' ? 4.2 : 3.2;
 
       for (let i = 0; i < pts.length; i++) {
         const [x, y0, z] = pts[i];
@@ -139,12 +194,14 @@ export function Net3D({
       }
 
       ctx.clearRect(0, 0, w, h);
-      ctx.lineWidth = 1;
+      ctx.lineWidth = solid ? 1.3 : 1;
       for (const [a, b] of edges) {
         const depth = (proj[a * 3 + 2] + proj[b * 3 + 2]) / 2;
-        const alpha = Math.max(0, Math.min(0.42, (depth - 0.72) * 0.75));
+        const alpha = solid
+          ? Math.max(0.2, Math.min(0.95, (depth - 0.6) * 1.5))
+          : Math.max(0, Math.min(field ? 0.16 : 0.42, (depth - 0.72) * 0.75));
         if (alpha < 0.02) continue;
-        ctx.strokeStyle = `rgba(92, 200, 255, ${alpha})`;
+        ctx.strokeStyle = `rgba(${color}, ${alpha})`;
         ctx.beginPath();
         ctx.moveTo(proj[a * 3], proj[a * 3 + 1]);
         ctx.lineTo(proj[b * 3], proj[b * 3 + 1]);
@@ -152,10 +209,10 @@ export function Net3D({
       }
       for (let i = 0; i < pts.length; i++) {
         const s = proj[i * 3 + 2];
-        const alpha = Math.max(0.08, Math.min(0.95, (s - 0.7) * 1.6));
-        ctx.fillStyle = i % 9 === 0 ? `rgba(255, 255, 255, ${alpha})` : `rgba(92, 200, 255, ${alpha})`;
+        const alpha = Math.max(0.08, Math.min(field ? 0.6 : 0.95, (s - 0.7) * 1.6));
+        ctx.fillStyle = i % 9 === 0 || solid ? `rgba(255, 255, 255, ${alpha})` : `rgba(${color}, ${alpha})`;
         ctx.beginPath();
-        ctx.arc(proj[i * 3], proj[i * 3 + 1], Math.max(0.6, s * 1.5), 0, Math.PI * 2);
+        ctx.arc(proj[i * 3], proj[i * 3 + 1], Math.max(0.6, s * (solid ? 2.2 : 1.5)), 0, Math.PI * 2);
         ctx.fill();
       }
     };
@@ -195,7 +252,7 @@ export function Net3D({
       viewWatch.disconnect();
       window.removeEventListener('pointermove', onMove);
     };
-  }, [variant, count]);
+  }, [variant, count, color]);
 
   return <canvas ref={ref} aria-hidden="true" className={className} />;
 }

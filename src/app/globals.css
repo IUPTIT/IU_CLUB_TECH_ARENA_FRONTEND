@@ -488,8 +488,9 @@ body {
 .arena-shell .arena-stat:nth-child(4n + 4) { --glow: 255, 107, 129; }
 /* Nút chính: viên thuốc trắng chữ đen; nút quan trọng nhất của màn giữ dải đỏ cam. */
 .arena-shell .arena-btn { border-radius: 999px; }
-.arena-shell .arena-btn.bg-\[\#0F2942\] { background-color: #fafafa; color: #09090b; box-shadow: 0 0 28px -8px rgba(92, 200, 255, 0.7); }
-.arena-shell .arena-btn.bg-\[\#0F2942\]:hover { background-color: #e4e4e7; }
+.arena-shell :is(a, button).bg-\[\#0F2942\].text-white { border-radius: 999px; background-color: #fafafa; color: #09090b; box-shadow: 0 0 28px -8px rgba(92, 200, 255, 0.7); }
+.arena-shell :is(a, button).bg-\[\#0F2942\].text-white:hover { background-color: #e4e4e7; }
+.arena-shell :is(a, button).bg-\[\#C8102E\] { border-radius: 999px; }
 .arena-header-net {
   position: absolute;
   right: -30px;
@@ -560,4 +561,235 @@ body {
   &.ring-\[\#0F2942\]\/10, &.ring-\[\#0F2942\]\/20, &.focus\:ring-\[\#0F2942\]\/10:focus, &.focus\:ring-\[\#0F2942\]\/20:focus { --tw-ring-color: rgba(92, 200, 255, 0.3); }
   &.accent-\[\#0F2942\] { accent-color: #5cc8ff; }
   &.accent-\[\#0F766E\] { accent-color: #2dd4bf; }
+}
+
+/* ───────── Hiệu ứng 3D dùng chung ───────── */
+/* Thẻ nghiêng theo con trỏ; phần tử con gắn .fx-pop nổi lên phía người xem. */
+.fx-tilt {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.35s var(--ux-ease), border-color 0.3s, box-shadow 0.3s;
+}
+.fx-tilt .fx-pop { transform: translateZ(28px); }
+.fx-tilt .fx-pop-2 { transform: translateZ(54px); }
+.arena-shell .fx-tilt:hover { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 40px 60px -36px rgba(var(--glow, 92, 200, 255), 0.5); }
+.arena-shell .fx-tilt.is-live { border-color: rgba(var(--glow, 92, 200, 255), 0.6); }
+.arena-shell [data-testid^="companion-"] {
+  transform: perspective(700px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.3s var(--ux-ease), border-color 0.3s, background-color 0.3s;
+}
+/* Ô đếm ngược: bốn tấm kính nghiêng về phía người xem. */
+.fx-count { display: flex; gap: 10px; perspective: 700px; }
+.fx-count-tile {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  min-inline-size: 68px;
+  padding: 12px 10px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: linear-gradient(rgba(var(--glow, 92, 200, 255), 0.16), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 22px 30px -22px rgba(var(--glow, 92, 200, 255), 0.6);
+  transform: rotateX(14deg);
+  transform-origin: 50% 100%;
+}
+@media (min-width: 640px) { .fx-count-tile { min-inline-size: 92px; padding: 16px 14px 12px; } }
+.fx-next { border-color: rgba(var(--glow, 92, 200, 255), 0.3) !important; }
+.fx-lock-solid {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  inline-size: min(760px, 120%);
+  block-size: min(760px, 160%);
+  translate: -50% -50%;
+  opacity: 0.5;
+  pointer-events: none;
+}
+/* Thẻ dựng lên từ mặt phẳng khi trang mở. Không có khung "to" để thẻ về đúng trạng thái của chính nó. */
+@keyframes fx-card-rise {
+  from { opacity: 0; transform: perspective(900px) rotateX(14deg) translateY(26px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fx-rise .arena-card { animation: fx-card-rise 0.7s var(--ux-ease) backwards; transform-origin: 50% 100%; }
+  .fx-rise > :nth-child(2) .arena-card, .fx-rise > .arena-card:nth-child(2) { animation-delay: 0.06s; }
+  .fx-rise > :nth-child(3) .arena-card, .fx-rise > .arena-card:nth-child(3) { animation-delay: 0.12s; }
+  .fx-rise > :nth-child(4) .arena-card, .fx-rise > .arena-card:nth-child(4) { animation-delay: 0.18s; }
+  .fx-rise > :nth-child(n + 5) .arena-card, .fx-rise > .arena-card:nth-child(n + 5) { animation-delay: 0.24s; }
+  .fx-rise .arena-card:nth-child(2) { animation-delay: 0.1s; }
+  .fx-rise .arena-card:nth-child(3) { animation-delay: 0.2s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-tilt, .fx-count-tile, .arena-shell [data-testid^="companion-"] { transform: none; }
+}
+
+/* ───────── Ô chọn (Radix Select) và lịch (react-day-picker) ─────────
+   Khung nổi được gắn thẳng vào body nên tự mang màu của mình, không dựa vào .night hay .landing. */
+.rs-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  cursor: pointer;
+}
+.rs-trigger:disabled { cursor: not-allowed; }
+.rs-trigger[data-state="open"] { border-color: #5cc8ff; box-shadow: 0 0 0 3px rgba(92, 200, 255, 0.2); }
+.rs-trigger[data-placeholder] > span:first-child, .dp-placeholder { opacity: 0.55; }
+.rs-icon { flex: none; opacity: 0.7; transition: rotate 0.2s; }
+.rs-trigger[data-state="open"] > .rs-icon { rotate: 180deg; }
+.rs-content, .dp-content {
+  z-index: 80;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 14px;
+  background: #17181d;
+  color: #fafafa;
+  font-family: var(--font-sans);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 24px 48px -16px rgba(0, 0, 0, 0.85);
+  transform-origin: var(--radix-select-content-transform-origin, var(--radix-popover-content-transform-origin));
+  animation: rs-in 0.16s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rs-content {
+  overflow: hidden;
+  min-inline-size: max(var(--radix-select-trigger-width), 120px);
+  max-block-size: min(320px, var(--radix-select-content-available-height));
+}
+.rs-viewport { padding: 6px; }
+.rs-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px 8px 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.35;
+  outline: none;
+  cursor: pointer;
+  user-select: none;
+}
+.rs-item[data-highlighted] { background: rgba(92, 200, 255, 0.16); }
+.rs-item[data-state="checked"] { color: #5cc8ff; font-weight: 600; }
+.rs-item[data-disabled] { opacity: 0.4; cursor: not-allowed; }
+.rs-check { flex: none; display: inline-flex; }
+@keyframes rs-in {
+  from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+}
+.dp-content {
+  padding: 12px;
+  --rdp-accent-color: #5cc8ff;
+  --rdp-accent-background-color: rgba(92, 200, 255, 0.16);
+  --rdp-day-height: 38px;
+  --rdp-day-width: 38px;
+  --rdp-day_button-height: 36px;
+  --rdp-day_button-width: 36px;
+  --rdp-day_button-border-radius: 10px;
+  --rdp-today-color: #5cc8ff;
+  --rdp-disabled-opacity: 0.28;
+}
+.dp-content .rdp-root { font-size: 14px; }
+.dp-content .rdp-dropdowns { gap: 8px; }
+.dp-content .rdp-weekday { font-size: 12px; font-weight: 500; opacity: 0.6; }
+.dp-content .rdp-day_button:hover:not([disabled]) { background: rgba(255, 255, 255, 0.08); }
+.dp-content .rdp-selected .rdp-day_button { border-color: transparent; background: #5cc8ff; color: #09090b; font-size: inherit; font-weight: 700; }
+.dp-content .rdp-chevron { fill: #fafafa; }
+.dp-caption-select {
+  block-size: 34px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: #1f2026;
+  color: #fafafa;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) { .rs-content, .dp-content { animation: none; } }
+
+/* ───────── Cảnh 3D trải suốt trang ───────── */
+/* Lớp bụi sao cố định sau mọi nội dung của trang chủ và app; xoay chậm và xoay thêm khi cuộn. */
+.landing, .arena-shell { position: relative; isolation: isolate; }
+.landing { overflow-x: clip; }
+.fx-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+}
+.landing .bg-tint { background-color: rgba(255, 255, 255, 0.025); }
+/* Khối 3D đặt sau từng phần của trang chủ, lơ lửng nhẹ. */
+.sec-3d {
+  position: absolute;
+  z-index: -1;
+  inline-size: clamp(240px, 32vw, 500px);
+  aspect-ratio: 1;
+  opacity: 0.6;
+  pointer-events: none;
+}
+.sec-3d.is-wide { inline-size: clamp(320px, 46vw, 720px); opacity: 0.45; }
+.sec-3d.is-right { right: -4%; top: 3%; }
+.sec-3d.is-left { left: -8%; top: 8%; }
+.sec-3d.is-low { top: auto; bottom: 2%; }
+@media (max-width: 760px) { .sec-3d { opacity: 0.28; } }
+@media (prefers-reduced-motion: no-preference) {
+  .sec-3d { animation: sec-float 9s ease-in-out infinite alternate; }
+  .sec-3d.is-left { animation-duration: 11s; animation-delay: -4s; }
+}
+@keyframes sec-float {
+  from { translate: 0 -14px; }
+  to { translate: 0 18px; }
+}
+
+/* ───────── Hộp hướng dẫn nhanh ───────── */
+.arena-shell .tour-panel {
+  background-image:
+    radial-gradient(420px 260px at 100% 0%, rgba(var(--glow), 0.22), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 160px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 40px 80px -30px #000, 0 0 80px -30px rgba(var(--glow), 0.5);
+  transition: box-shadow 0.4s;
+}
+.tour-solid {
+  position: absolute;
+  right: -40px;
+  top: -30px;
+  z-index: -1;
+  inline-size: 260px;
+  block-size: 260px;
+  opacity: 0.75;
+  pointer-events: none;
+}
+.tour-seg { background: rgba(255, 255, 255, 0.12); transition: background-color 0.3s; }
+.tour-seg.is-on { background: rgb(var(--glow)); }
+.tour-icon { border: 1px solid rgba(var(--glow), 0.45); background: rgba(var(--glow), 0.14); color: rgb(var(--glow)); }
+.tour-dot { background: rgb(var(--glow)); }
+@keyframes tour-step-in {
+  from { opacity: 0; transform: perspective(800px) rotateY(-10deg) translateX(18px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tour-step { animation: tour-step-in 0.4s var(--ux-ease) backwards; transform-origin: 0 50%; }
+}
+.fx-lock-solid { opacity: 0.3; }
+
+/* Khối lệnh ở phần làm thử trên trang chủ: kính tối, mỗi loại khối một màu viền. */
+.fan-block {
+  border: 1px solid rgba(var(--blk), 0.45);
+  border-left: 3px solid rgb(var(--blk));
+  background: rgba(var(--blk), 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.fan-block + .fan-block { margin-top: -1px; }
+
+.login-solid {
+  position: absolute;
+  right: -70px;
+  top: -70px;
+  z-index: -1;
+  inline-size: 280px;
+  block-size: 280px;
+  opacity: 0.55;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fx-rise-self { animation: fx-card-rise 0.7s var(--ux-ease) backwards; transform-origin: 50% 100%; }
 }

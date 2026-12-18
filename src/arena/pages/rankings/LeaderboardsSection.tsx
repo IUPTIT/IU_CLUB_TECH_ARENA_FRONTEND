@@ -16,6 +16,7 @@ import {
   tdClass,
   thClass,
 } from './parts';
+import { Select } from '@/components/Select';
 
 type BoardKind = 'round' | 'season' | 'school';
 
@@ -264,7 +265,7 @@ export const LeaderboardsSection: React.FC = () => {
             />
           </div>
 
-          <select
+          <Select
             data-testid="leaderboard-province-filter"
             value={filterProvince}
             onChange={(e) => {
@@ -280,9 +281,9 @@ export const LeaderboardsSection: React.FC = () => {
                 {p.name} ({REGION_LABEL[p.region]})
               </option>
             ))}
-          </select>
+          </Select>
 
-          <select
+          <Select
             data-testid="leaderboard-school-filter"
             value={filterSchool}
             onChange={(e) => setFilterSchool(e.target.value)}
@@ -295,9 +296,9 @@ export const LeaderboardsSection: React.FC = () => {
                 {name}
               </option>
             ))}
-          </select>
+          </Select>
 
-          <select
+          <Select
             data-testid="leaderboard-grade-filter"
             value={filterGrade}
             onChange={(e) => setFilterGrade(e.target.value as '' | '10' | '11' | '12')}
@@ -311,7 +312,7 @@ export const LeaderboardsSection: React.FC = () => {
             <option value="10">Khối 10</option>
             <option value="11">Khối 11</option>
             <option value="12">Khối 12</option>
-          </select>
+          </Select>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">

@@ -68,3 +68,15 @@ Số trong `<Stat>` chạy từ 0 lên; nút nhún khi bấm; hộp thoại bậ
 
 - Đặt `NEXT_PUBLIC_API_URL` (xem `.env.example`) thì màn Hồ sơ gọi backend thật: OTP, đăng ký, đăng nhập, sửa hồ sơ, và trang `/xac-nhan-phu-huynh` cho phụ huynh. Bỏ trống thì app chạy mô phỏng như trước.
 - Mã gọi API nằm ở `src/arena/api/client.ts`. Các màn còn lại (bản đồ, ba vòng, xếp hạng, quản trị) vẫn dùng dữ liệu trên trình duyệt.
+
+## Luồng của thí sinh
+
+- Trang chủ → `/dang-ky` (lập hồ sơ) hoặc `/dang-nhap` (số Zalo và mã OTP) → `/tong-quan`.
+- Menu trong app chỉ có Tổng quan, Bản đồ, Xếp hạng. Ba vòng thi không nằm trên menu: đi vào từ thẻ vòng ở Tổng quan.
+- Lịch từng vòng ở `src/arena/data/schedule.ts`. `RoundGate` khóa phòng thi trước giờ mở và hiện đồng hồ đếm ngược; sau giờ kết thúc phòng vẫn mở để luyện tập. Nút "Xem trước" trên màn khóa chỉ dùng cho bản dựng thử.
+- Chưa có hồ sơ (hoặc chưa đăng nhập khi nối API) thì Tổng quan, Bản đồ và phòng thi mời đăng nhập.
+- Ban Tổ chức vào từ thẻ "Ban Tổ chức" của `/dang-nhap`. Máy chủ chưa có tài khoản Ban Tổ chức nên đây vẫn là chế độ xem thử.
+
+## Ô chọn và lịch
+
+- Mọi ô chọn dùng `src/components/Select.tsx` (Radix Select), ô ngày dùng `src/components/DatePicker.tsx` (react-day-picker trong Radix Popover). Không dùng `<select>` hay `<input type="date">` gốc của trình duyệt.

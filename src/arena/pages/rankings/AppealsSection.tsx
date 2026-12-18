@@ -6,6 +6,7 @@ import { useArena } from '../../context/ArenaContext';
 import type { AppealTicket, RoundNumber } from '../../types';
 import { Button, Card, CardTitle, EmptyState, Field, Notice, inputClass } from '../../ui';
 import { APPEAL_CATEGORY_LABEL, AppealStatusBadge, ROUNDS, textareaClass } from './parts';
+import { Select } from '@/components/Select';
 
 export const AppealsSection: React.FC = () => {
   const { state, submitAppeal } = useArena();
@@ -37,7 +38,7 @@ export const AppealsSection: React.FC = () => {
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Vòng thi" htmlFor="appeal-round">
-              <select
+              <Select
                 id="appeal-round"
                 value={appealRound}
                 onChange={(e) => setAppealRound(Number(e.target.value) as RoundNumber)}
@@ -48,10 +49,10 @@ export const AppealsSection: React.FC = () => {
                     Vòng {r}
                   </option>
                 ))}
-              </select>
+              </Select>
             </Field>
             <Field label="Khiếu nại về" htmlFor="appeal-category">
-              <select
+              <Select
                 id="appeal-category"
                 value={appealCategory}
                 onChange={(e) => setAppealCategory(e.target.value as AppealTicket['category'])}
@@ -60,7 +61,7 @@ export const AppealsSection: React.FC = () => {
                 <option value="SCORE">Điểm bài thi, bộ test</option>
                 <option value="OUTREACH">Điểm lan tỏa, kết quả duyệt bài</option>
                 <option value="TECHNICAL">Sự cố kỹ thuật khi thi</option>
-              </select>
+              </Select>
             </Field>
           </div>
 

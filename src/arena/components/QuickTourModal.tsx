@@ -1,19 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Compass,
-  Cpu,
-  FlaskConical,
-  Map,
-  Trophy,
-  X,
-} from 'lucide-react';
-import { useArena } from '../context/ArenaContext';
-import type { AppTab } from '../types';
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { ArrowRight, ChevronLeft, ChevronRight, LayoutDashboard, Map, Timer, Trophy, X } from 'lucide-react';
+import { Net3D } from '@/components/Net3D';
+import { buttonClass, cx } from '../ui';
 
 interface QuickTourModalProps {
   open: boolean;
@@ -21,187 +12,191 @@ interface QuickTourModalProps {
 }
 
 const TOUR_STEPS: {
-  badge: string;
   title: string;
   summary: string;
   bullets: string[];
-  targetTab: AppTab;
-  targetLabel: string;
+  href: string;
+  linkLabel: string;
   icon: React.FC<{ className?: string; strokeWidth?: number }>;
+  solid: 'cube' | 'octa' | 'ico' | 'globe';
+  rgb: string;
 }[] = [
   {
-    badge: 'BƯỚC 1 / 4 · 08 GIÂY',
-    title: 'Khám phá Bản đồ 10 Khu vực Trường Thông Minh',
-    summary:
-      'Mỗi vòng thi (Vòng 1, 2, 3) đều gắn chặt với đúng 10 khu vực cố định: 5 khu UDU (50đ) và 5 khu AIoT (50đ) = 100 điểm Code/vòng.',
+    title: 'Tổng quan: ba vòng, ba tối Chủ nhật',
+    summary: 'Trang Tổng quan cho biết vòng nào sắp mở và còn bao lâu. Tới giờ của vòng nào thì phòng thi của vòng đó mới mở.',
     bullets: [
-      'Nhấp trực tiếp vào bất kỳ khu vực nào trên bản đồ SVG để nhảy thẳng vào bài tập.',
-      'Giải bài mở khóa 15 mảnh manh mối, giải mật mã truyện tranh (+10 XP phụ kiện) và tải Thẻ thành tích PNG.',
+      'Vòng 1 ngày 17/01, Vòng 2 ngày 31/01, Vòng 3 ngày 28/02/2027, đều từ 20:00 đến 21:30.',
+      'Lỡ một vòng bạn vẫn thi được các vòng sau. Không ai bị loại sau mỗi vòng.',
     ],
-    targetTab: 'map',
-    targetLabel: 'Mở Bản đồ Trường Thông Minh',
+    href: '/tong-quan',
+    linkLabel: 'Mở Tổng quan',
+    icon: LayoutDashboard,
+    solid: 'cube',
+    rgb: '92, 200, 255',
+  },
+  {
+    title: 'Bản đồ: 10 khu của Trường Thông Minh',
+    summary: 'Mỗi vòng có 10 bài, mỗi bài gắn với một khu: 5 khu nhánh UDU và 5 khu nhánh AIoT. Giải đúng bài ở khu nào thì khu đó sáng lên.',
+    bullets: [
+      'Bấm vào một khu trên bản đồ để mở bài của khu đó.',
+      'Mỗi bài mới giải đúng cho bạn một mảnh manh mối. Đủ 15 mảnh thì xem được đoạn kết.',
+    ],
+    href: '/ban-do',
+    linkLabel: 'Mở Bản đồ',
     icon: Map,
+    solid: 'globe',
+    rgb: '45, 212, 191',
   },
   {
-    badge: 'BƯỚC 2 / 4 · 08 GIÂY',
-    title: 'Vòng 1: Kéo-Thả Google Blockly sinh mã Python 3 thật',
-    summary:
-      'Thí sinh lớp 10 làm quen ngay với 4 dạng tương tác: Puzzle ghép cặp 30 giây, Mê cung Robot Byte (giới hạn 6 khối · 4 bản đồ chống hardcode), Drone Cú Đêm 2D và vẽ hình Turtle khớp bóng mờ ≥ 95%.',
+    title: 'Phòng thi: 90 phút, một đồng hồ chung',
+    summary: 'Cả nước thi cùng lúc. Mỗi vòng 100 điểm: 4 bài 6 điểm, 4 bài 10 điểm và 2 bài 18 điểm. Bạn giải theo thứ tự nào cũng được.',
     bullets: [
-      'Mã Python 3 sinh trực tiếp theo thời gian thực ngay bên dưới vùng kéo-thả.',
-      'Có nút Nạp đáp án mẫu giúp Ban Tổ chức kiểm chứng nhanh từng dạng bài.',
+      'Một bài chỉ có điểm khi đúng hết các bộ kiểm thử. Bài làm tự lưu mỗi 30 giây.',
+      'Trong giờ thi mỗi tài khoản chỉ mở được một phiên. Đăng nhập ở máy khác thì phiên cũ bị thoát.',
     ],
-    targetTab: 'round1',
-    targetLabel: 'Thử ngay Phòng thi Vòng 1',
-    icon: Cpu,
+    href: '/tong-quan',
+    linkLabel: 'Xem lịch mở phòng thi',
+    icon: Timer,
+    solid: 'octa',
+    rgb: '255, 107, 129',
   },
   {
-    badge: 'BƯỚC 3 / 4 · 07 GIÂY',
-    title: 'Phòng Lab Ôn tập (15 bài) tách biệt Đêm Đấu trường 90 phút',
-    summary:
-      'Vòng 2 (Săn Bóng Ma 0 Giờ) và Vòng 3 (Đại Chiến Bộ Não) hỗ trợ tô màu cú pháp cho Python 3, C và C++17 cùng hộp Chạy thử Custom Input không tính phạt.',
+    title: 'Xếp hạng và 92 giải thưởng',
+    summary: 'Có bảng của từng vòng, bảng toàn mùa cộng điểm ba vòng, và bảng trường. Tổng giải thưởng 52.000.000 VNĐ.',
     bullets: [
-      'Hoàn thành ≥ 5 bài Phòng Lab mỗi vòng để đủ điều kiện Giải Chuyên cần Lab & Lan tỏa.',
-      'Đêm Đấu trường Vòng 3 có đủ 3 chế độ NTP (Trước 20:00 / Đang thi / Grace 5s), Tự lưu 30s và cảnh báo Single Session.',
+      'Bảng chỉ hiện họ tên, biệt danh, trường và khối lớp. Số điện thoại, email và ngày sinh không hiện.',
+      'Bằng điểm thì ai có thời gian phạt ít hơn xếp trên.',
     ],
-    targetTab: 'round3',
-    targetLabel: 'Xem Đêm Đấu trường Vòng 3',
-    icon: FlaskConical,
-  },
-  {
-    badge: 'BƯỚC 4 / 4 · 07 GIÂY',
-    title: '3 Bảng xếp hạng minh bạch, Cert_ID & Cổng BTC (RBAC)',
-    summary:
-      'Tách bạch hoàn toàn BXH Vòng (Ri = Code + Share ≤ 110đ), BXH Toàn mùa Top 11 (T ≤ 300đ · thuần Code) và Giải Tập thể Trường THPT (điểm S).',
-    bullets: [
-      'Lọc nhanh theo Tỉnh/TP, Trường THPT, Khối lớp; tuyệt đối ẩn SĐT, Email, Ngày sinh theo Luật 91/2025/QH15.',
-      'Ban Tổ chức có đủ 3 nút duyệt/hủy điểm Lan tỏa, Điều 4 (+6đ), Audit Log và xuất file CSV mở ngay bằng Excel.',
-    ],
-    targetTab: 'rankings',
-    targetLabel: 'Mở BXH & Quản trị BTC',
+    href: '/bang-xep-hang',
+    linkLabel: 'Xem bảng xếp hạng',
     icon: Trophy,
+    solid: 'ico',
+    rgb: '255, 194, 51',
   },
 ];
 
 export const QuickTourModal: React.FC<QuickTourModalProps> = ({ open, onClose }) => {
-  const { setActiveTab } = useArena();
+  const router = useRouter();
   const [stepIdx, setStepIdx] = useState(0);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowRight') setStepIdx((s) => Math.min(TOUR_STEPS.length - 1, s + 1));
+      if (e.key === 'ArrowLeft') setStepIdx((s) => Math.max(0, s - 1));
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
 
   if (!open) return null;
 
   const step = TOUR_STEPS[stepIdx];
   const Icon = step.icon;
+  const last = stepIdx === TOUR_STEPS.length - 1;
 
   return (
     <div
       role="dialog"
       aria-modal="true"
+      aria-labelledby="quick-tour-title"
       data-testid="quick-tour-modal"
-      className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4"
+      className="arena-overlay fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
-      <div className="bg-white border border-slate-200 rounded-[14px] max-w-xl w-full overflow-hidden shadow-2xl">
-        {/* Top Progress Strip */}
-        <div className="bg-[#0F2942] text-white px-5 py-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-[8px] bg-teal-500/20 border border-teal-400/40 text-teal-300 flex items-center justify-center">
-              <Compass className="w-4 h-4" strokeWidth={1.75} />
-            </div>
-            <div>
-              <div className="text-[11px] font-mono text-teal-300 font-semibold">
-                HƯỚNG DẪN NHANH 30 GIÂY · RIPT TECH ARENA
-              </div>
-              <div className="text-xs text-slate-300">{step.badge}</div>
-            </div>
-          </div>
+      <div
+        className="tour-panel arena-dialog relative isolate w-full max-w-xl overflow-hidden rounded-3xl border border-slate-200 bg-white"
+        style={{ '--glow': step.rgb } as React.CSSProperties}
+      >
+        <Net3D key={step.solid} variant={step.solid} count={120} color={step.rgb} className="tour-solid" />
+
+        <div className="flex items-center justify-between gap-3 px-6 pt-5">
+          <p className="text-xs font-semibold text-slate-500">
+            Hướng dẫn nhanh · <span className="font-mono tabular-nums">{stepIdx + 1}/{TOUR_STEPS.length}</span>
+          </p>
           <button
             type="button"
             aria-label="Đóng hướng dẫn nhanh"
             data-testid="quick-tour-close"
             onClick={onClose}
-            className="w-8 h-8 rounded-[6px] hover:bg-white/10 flex items-center justify-center text-slate-300 hover:text-white"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-[#0F2942]"
           >
-            <X className="w-4 h-4" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
-        {/* Step Indicator Bar */}
-        <div className="grid grid-cols-4 gap-1 px-5 pt-4">
-          {TOUR_STEPS.map((_, i) => (
+        <div className="grid grid-cols-4 gap-1.5 px-6 pt-3">
+          {TOUR_STEPS.map((s, i) => (
             <button
-              key={i}
+              key={s.title}
               type="button"
-              aria-label={`Bước ${i + 1}`}
+              aria-label={`Bước ${i + 1}: ${s.title}`}
+              aria-current={i === stepIdx ? 'step' : undefined}
               onClick={() => setStepIdx(i)}
-              className={`h-1.5 rounded-full transition-colors ${
-                i <= stepIdx ? 'bg-[#0F766E]' : 'bg-slate-200'
-              }`}
+              className={cx('tour-seg h-1.5 rounded-full', i <= stepIdx && 'is-on')}
             />
           ))}
         </div>
 
-        {/* Step Content */}
-        <div className="p-5 space-y-4">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-[10px] bg-[#F0FDFA] border border-teal-200 text-[#0F766E] flex items-center justify-center shrink-0">
-              <Icon className="w-5 h-5" strokeWidth={1.75} />
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-[#0F2942] leading-snug">{step.title}</h3>
-              <p className="text-sm text-slate-600 mt-1 leading-relaxed">{step.summary}</p>
-            </div>
+        <div key={stepIdx} className="tour-step space-y-5 px-6 pb-6 pt-6">
+          <div className="tour-icon flex h-12 w-12 items-center justify-center rounded-2xl">
+            <Icon className="h-6 w-6" strokeWidth={1.75} />
+          </div>
+          <div>
+            <h3 id="quick-tour-title" className="max-w-[26ch] text-2xl font-extrabold leading-tight tracking-[-0.02em] text-[#0F2942]">
+              {step.title}
+            </h3>
+            <p className="mt-2 max-w-[52ch] text-sm leading-relaxed text-slate-600">{step.summary}</p>
           </div>
 
-          <div className="rounded-[10px] bg-slate-50 border border-slate-200 p-3.5 space-y-2">
-            {step.bullets.map((b, idx) => (
-              <div key={idx} className="flex items-start gap-2 text-xs text-slate-700 leading-relaxed">
-                <span className="w-5 h-5 rounded-full bg-[#0F2942] text-white font-mono text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
-                  {idx + 1}
-                </span>
+          <ul className="space-y-2.5">
+            {step.bullets.map((b) => (
+              <li key={b} className="flex items-start gap-3 text-sm leading-relaxed text-slate-700">
+                <span className="tour-dot mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full" aria-hidden="true" />
                 <span>{b}</span>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-5">
             <button
               type="button"
               onClick={() => {
-                setActiveTab(step.targetTab);
+                router.push(step.href);
                 onClose();
               }}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-[8px] border border-blue-200 bg-[#EFF6FF] hover:bg-blue-100 text-[#1D4ED8] text-xs font-semibold transition-colors"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F2942] underline-offset-4 hover:underline"
             >
-              {step.targetLabel}
-              <ArrowRight className="w-3.5 h-3.5" />
+              {step.linkLabel}
+              <ArrowRight className="h-4 w-4" />
             </button>
 
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={stepIdx === 0}
                 onClick={() => setStepIdx((s) => Math.max(0, s - 1))}
-                className="inline-flex items-center gap-1 h-9 px-3 rounded-[8px] border border-slate-200 bg-white hover:bg-slate-50 disabled:opacity-40 text-xs font-semibold text-[#0F2942]"
+                className={buttonClass('outline', 'sm')}
               >
-                <ChevronLeft className="w-3.5 h-3.5" />
+                <ChevronLeft className="h-4 w-4" />
                 Trước
               </button>
-              {stepIdx < TOUR_STEPS.length - 1 ? (
-                <button
-                  type="button"
-                  data-testid="quick-tour-next"
-                  onClick={() => setStepIdx((s) => Math.min(TOUR_STEPS.length - 1, s + 1))}
-                  className="inline-flex items-center gap-1 h-9 px-4 rounded-[8px] bg-[#0F2942] hover:bg-slate-800 text-white text-xs font-semibold"
-                >
-                  Tiếp theo
-                  <ChevronRight className="w-3.5 h-3.5" />
+              {last ? (
+                <button type="button" onClick={onClose} className={buttonClass('primary', 'sm')}>
+                  Bắt đầu
                 </button>
               ) : (
                 <button
                   type="button"
-                  onClick={onClose}
-                  className="inline-flex items-center gap-1 h-9 px-4 rounded-[8px] bg-[#C8102E] hover:bg-[#A60D25] text-white text-xs font-semibold"
+                  data-testid="quick-tour-next"
+                  onClick={() => setStepIdx((s) => s + 1)}
+                  className={buttonClass('primary', 'sm')}
                 >
-                  Bắt đầu trải nghiệm
+                  Tiếp theo
+                  <ChevronRight className="h-4 w-4" />
                 </button>
               )}
             </div>

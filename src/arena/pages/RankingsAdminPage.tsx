@@ -14,7 +14,7 @@ export const RankingsAdminPage: React.FC = () => {
   const [subTab, setSubTab] = useState<SubTab>('leaderboards');
 
   return (
-    <Page>
+    <Page className="fx-rise">
       <PageHeader
         title="Bảng xếp hạng"
         description="Bảng Vòng tính lại từ đầu sau mỗi vòng, Bảng Toàn mùa cộng điểm Code của cả ba đêm thi. Bảng chỉ hiện họ tên, biệt danh, trường và khối lớp; không hiện số điện thoại, email hay ngày sinh."

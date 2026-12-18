@@ -5,6 +5,7 @@
 import { lazy } from 'react';
 import { useOpenTour } from './ArenaShell';
 import { Gate } from './motion/Gate';
+import { RequireContestant, RoundGate } from './components/RoundGate';
 import {
   AdminSkeleton,
   FormSkeleton,
@@ -14,6 +15,7 @@ import {
 } from './motion/skeletons';
 
 const Register = lazy(() => import('./pages/HomeRegisterPage').then((m) => ({ default: m.HomeRegisterPage })));
+const Dashboard = lazy(() => import('./pages/DashboardPage').then((m) => ({ default: m.DashboardPage })));
 const CampusMap = lazy(() => import('./pages/CampusMapPage').then((m) => ({ default: m.CampusMapPage })));
 const Round1 = lazy(() => import('./pages/Round1StudioPage').then((m) => ({ default: m.Round1StudioPage })));
 const Round2 = lazy(() => import('./pages/Round2DebugPage').then((m) => ({ default: m.Round2DebugPage })));
@@ -29,11 +31,23 @@ export function RegisterScreen() {
   );
 }
 
+export function DashboardScreen() {
+  return (
+    <Gate skeleton={<MapSkeleton />}>
+      <RequireContestant>
+        <Dashboard />
+      </RequireContestant>
+    </Gate>
+  );
+}
+
 export function CampusMapScreen() {
   const openTour = useOpenTour();
   return (
     <Gate skeleton={<MapSkeleton />}>
-      <CampusMap onOpenTour={openTour} />
+      <RequireContestant>
+        <CampusMap onOpenTour={openTour} />
+      </RequireContestant>
     </Gate>
   );
 }
@@ -41,7 +55,11 @@ export function CampusMapScreen() {
 export function Round1Screen() {
   return (
     <Gate minMs={900} skeleton={<WorkspaceLoader title="Đang mở xưởng khối lệnh" sub="Vòng 1 · Thắp Sáng Sân Trường" />}>
-      <Round1 />
+      <RequireContestant>
+        <RoundGate round={1}>
+          <Round1 />
+        </RoundGate>
+      </RequireContestant>
     </Gate>
   );
 }
@@ -49,7 +67,11 @@ export function Round1Screen() {
 export function Round2Screen() {
   return (
     <Gate minMs={900} skeleton={<WorkspaceLoader title="Đang mở phòng gỡ lỗi" sub="Vòng 2 · Săn Bóng Ma 0 Giờ" />}>
-      <Round2 />
+      <RequireContestant>
+        <RoundGate round={2}>
+          <Round2 />
+        </RoundGate>
+      </RequireContestant>
     </Gate>
   );
 }
@@ -57,7 +79,11 @@ export function Round2Screen() {
 export function Round3Screen() {
   return (
     <Gate minMs={900} skeleton={<WorkspaceLoader title="Đang mở đấu trường" sub="Vòng 3 · Đại Chiến Bộ Não" />}>
-      <Round3 />
+      <RequireContestant>
+        <RoundGate round={3}>
+          <Round3 />
+        </RoundGate>
+      </RequireContestant>
     </Gate>
   );
 }

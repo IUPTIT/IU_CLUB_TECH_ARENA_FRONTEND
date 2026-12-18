@@ -54,6 +54,9 @@ export function SiteHeader() {
           </Link>
         ))}
       </nav>
+      <Link href="/dang-nhap" className="u212-login">
+        Đăng nhập
+      </Link>
       <Link href="/dang-ky" className="u212-cta">
         Đăng ký
       </Link>

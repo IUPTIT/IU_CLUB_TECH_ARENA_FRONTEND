@@ -3,19 +3,19 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Compass, Menu, ShieldCheck, User, X } from 'lucide-react';
+import { Compass, LogOut, Menu, User, X } from 'lucide-react';
 import { useArena } from '../context/ArenaContext';
 import { CompanionAvatar } from './CompanionAvatar';
+import { useSignedIn } from '../hooks/session';
 import { cx } from '../ui';
 
+// Các vòng thi không nằm trên menu: mỗi vòng mở vào một ngày riêng và đi vào từ trang Tổng quan.
 const NAV_ITEMS = [
-  { href: '/dang-ky', label: 'Hồ sơ' },
+  { href: '/tong-quan', label: 'Tổng quan' },
   { href: '/ban-do', label: 'Bản đồ' },
-  { href: '/vong-1', label: 'Vòng 1' },
-  { href: '/vong-2', label: 'Vòng 2' },
-  { href: '/vong-3', label: 'Vòng 3' },
   { href: '/bang-xep-hang', label: 'Xếp hạng' },
 ];
+const GUEST_ITEMS = [{ href: '/bang-xep-hang', label: 'Xếp hạng' }];
 const ADMIN_ITEM = { href: '/quan-tri', label: 'Quản trị' };
 
 interface TopBarProps {
@@ -29,13 +29,14 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenTour }) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const isAdmin = state.role === 'admin';
-  const items = isAdmin ? [...NAV_ITEMS, ADMIN_ITEM] : NAV_ITEMS;
+  const signedIn = useSignedIn();
+  const base = signedIn ? NAV_ITEMS : GUEST_ITEMS;
+  const items = isAdmin ? [...base, ADMIN_ITEM] : base;
+  const inRound = pathname.startsWith('/vong-');
 
-  const switchRole = () => {
-    const next = isAdmin ? 'student' : 'admin';
-    setRole(next);
-    if (next === 'admin') router.push(ADMIN_ITEM.href);
-    else if (pathname === ADMIN_ITEM.href) router.push('/bang-xep-hang');
+  const leaveAdmin = () => {
+    setRole('student');
+    if (pathname === ADMIN_ITEM.href) router.push('/bang-xep-hang');
   };
 
   return (
@@ -57,7 +58,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenTour }) => {
 
         <nav aria-label="Điều hướng chính" className="hidden items-center gap-1 md:flex">
           {items.map((item) => {
-            const active = pathname === item.href;
+            const active = pathname === item.href || (item.href === '/tong-quan' && inRound);
             return (
               <Link
                 key={item.href}
@@ -77,7 +78,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenTour }) => {
         </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
-          <div className="hidden items-center gap-2.5 pr-1 text-xs text-slate-600 xl:flex">
+          <div className={cx("hidden items-center gap-2.5 pr-1 text-xs text-slate-600", signedIn && "xl:flex")}>
             <CompanionAvatar companion={state.profile.companion} size={28} />
             <span className="max-w-[120px] truncate text-sm font-semibold text-[#0F2942]">
               {state.profile.nickname || state.profile.fullName}
@@ -102,26 +103,38 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenTour }) => {
             </button>
           )}
 
-          {/* Bản demo: đổi vai để xem màn của Ban Tổ chức. Bản thật lấy vai từ tài khoản đăng nhập. */}
-          <button
-            type="button"
-            onClick={switchRole}
-            data-testid="role-switch-btn"
-            className={cx(
-              'inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[13px] font-semibold whitespace-nowrap',
-              isAdmin
-                ? 'bg-[#0F2942] text-white hover:bg-[#173a5c]'
-                : 'border border-slate-200 text-[#0F2942] hover:bg-slate-100',
+          {isAdmin ? (
+            <button
+              type="button"
+              onClick={leaveAdmin}
+              data-testid="leave-admin-btn"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 px-3 text-[13px] font-semibold whitespace-nowrap text-[#0F2942] hover:bg-slate-100"
+            >
+              <LogOut className="h-4 w-4" strokeWidth={1.75} />
+              Thoát vai Ban Tổ chức
+            </button>
+          ) : (
+            <>
+            {!signedIn && (
+              <Link
+                href="/dang-nhap"
+                data-testid="login-link"
+                className="inline-flex h-9 items-center rounded-full px-3 text-[13px] font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100 hover:text-[#0F2942]"
+              >
+                Đăng nhập
+              </Link>
             )}
-            aria-label={isAdmin ? 'Đang xem với vai Ban Tổ chức, bấm để về vai thí sinh' : 'Đang xem với vai thí sinh, bấm để xem vai Ban Tổ chức'}
-          >
-            {isAdmin ? (
-              <ShieldCheck className="h-4 w-4" strokeWidth={1.75} />
-            ) : (
+            <Link
+              href="/dang-ky"
+              data-testid="profile-link"
+              aria-current={pathname === '/dang-ky' ? 'page' : undefined}
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 px-3 text-[13px] font-semibold whitespace-nowrap text-[#0F2942] hover:bg-slate-100"
+            >
               <User className="h-4 w-4" strokeWidth={1.75} />
-            )}
-            {isAdmin ? 'Ban Tổ chức' : 'Thí sinh'}
-          </button>
+              {signedIn ? 'Hồ sơ' : 'Đăng ký'}
+            </Link>
+            </>
+          )}
 
           <button
             type="button"
