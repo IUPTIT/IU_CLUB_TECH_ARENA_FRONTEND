@@ -23,6 +23,7 @@ import { CONTEST_PROBLEMS, LAB_PROBLEMS, getProblemByRoundAndZone } from '../dat
 import { CompanionAvatar } from '../components/CompanionAvatar';
 import { ComicFrameIllustration } from '../components/ComicIllustrations';
 import { downloadAchievementCardPng } from '../utils/achievementCard';
+import { BrandMark } from '@/components/BrandMark';
 import {
   Badge,
   Button,
@@ -683,35 +684,39 @@ export const CampusMapPage: React.FC<CampusMapPageProps> = ({ onOpenTour }) => {
           {/* Thẻ thành tích */}
           <Card className="space-y-3">
             <CardTitle
-              icon={<Award className="h-4 w-4 text-[#C8102E]" strokeWidth={1.75} />}
-              hint={<Badge tone="udu">{currentUserHonorRank}</Badge>}
+              icon={<Award className="h-4 w-4 text-[#ffc233]" strokeWidth={1.75} />}
+              hint={<Badge tone="warn">{currentUserHonorRank}</Badge>}
             >
               Thẻ thành tích
             </CardTitle>
 
-            <div className="space-y-3 rounded-xl bg-[#0F2942] p-4 text-white">
-              <div className="flex items-center gap-3">
-                <CompanionAvatar companion={state.profile.companion} size={44} />
+            <div className="ach-card" data-testid="achievement-card">
+              <BrandMark width={150} height={150} className="ach-card-mark" />
+              <div className="relative flex items-center gap-3">
+                <CompanionAvatar companion={state.profile.companion} size={48} />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-bold">{state.profile.fullName}</p>
-                  <p className="truncate text-xs text-slate-300">
+                  <p className="truncate text-base font-extrabold tracking-[-0.01em] text-white">
+                    {state.profile.fullName}
+                  </p>
+                  <p className="truncate text-xs text-zinc-300">
                     {state.profile.schoolName} · Khối {state.profile.grade}
                   </p>
                 </div>
               </div>
-              <div className="grid grid-cols-3 gap-2 border-t border-white/15 pt-3">
-                <div>
-                  <p className="text-[11px] text-slate-300">Khu sáng</p>
-                  <p className="font-mono text-sm font-bold tabular-nums">{litZones.length}/10</p>
-                </div>
-                <div>
-                  <p className="text-[11px] text-slate-300">Manh mối</p>
-                  <p className="font-mono text-sm font-bold tabular-nums">{cluesCount}/15</p>
-                </div>
-                <div>
-                  <p className="text-[11px] text-slate-300">Điểm toàn mùa</p>
-                  <p className="font-mono text-sm font-bold tabular-nums">{currentUserSeasonT}/300</p>
-                </div>
+              <div className="relative mt-4 grid grid-cols-3 gap-2">
+                {[
+                  { label: 'Khu sáng', value: litZones.length, total: 10, color: '#5cc8ff' },
+                  { label: 'Manh mối', value: cluesCount, total: 15, color: '#2dd4bf' },
+                  { label: 'Điểm mùa', value: currentUserSeasonT, total: 300, color: '#ffc233' },
+                ].map((m) => (
+                  <div key={m.label} className="ach-card-stat" style={{ '--tone': m.color } as React.CSSProperties}>
+                    <p className="text-[11px] text-zinc-400">{m.label}</p>
+                    <p className="mt-0.5 font-mono text-lg font-bold tabular-nums" style={{ color: m.color }}>
+                      {m.value}
+                      <span className="text-xs font-semibold text-zinc-500">/{m.total}</span>
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
 
