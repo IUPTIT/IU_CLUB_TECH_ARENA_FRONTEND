@@ -62,7 +62,7 @@ export function CampusMap() {
     <section
       ref={ref}
       id="ban-do"
-      className="relative h-[320vh] bg-[#0a1030] text-white motion-reduce:h-auto"
+      className="relative h-[320vh] bg-[#0c0c0f] text-white motion-reduce:h-auto"
     >
       <div className="sticky top-0 flex min-h-svh flex-col justify-center gap-8 px-5 py-20 motion-reduce:static sm:px-10 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,9fr)] lg:items-center lg:gap-10 lg:px-[clamp(2rem,5vw,6rem)]">
         <div>
@@ -127,7 +127,7 @@ export function CampusMap() {
                   cx={z.x}
                   cy={z.y}
                   r={r}
-                  fill={on ? TINT[z.track] : "#0a1030"}
+                  fill={on ? TINT[z.track] : "#0c0c0f"}
                   stroke={on ? TINT[z.track] : "#FFFFFF"}
                   strokeOpacity={on ? 1 : 0.35}
                   strokeWidth="2"
@@ -145,7 +145,7 @@ export function CampusMap() {
                   fontSize="13"
                   fontWeight="700"
                   fontFamily="var(--font-jetbrains), monospace"
-                  fill={on ? "#0a1030" : "#FFFFFF"}
+                  fill={on ? "#0c0c0f" : "#FFFFFF"}
                   fillOpacity={on ? 1 : 0.5}
                 >
                   {z.points}
@@ -154,7 +154,7 @@ export function CampusMap() {
                   x={z.x}
                   y={z.y + r + 24}
                   textAnchor="middle"
-                  fontSize="19" paintOrder="stroke" stroke="#0a1030" strokeWidth="5" strokeLinejoin="round"
+                  fontSize="19" paintOrder="stroke" stroke="#0c0c0f" strokeWidth="5" strokeLinejoin="round"
                   fontWeight="700"
                   fill="#FFFFFF"
                   fillOpacity={on ? 1 : 0.45}
@@ -166,7 +166,7 @@ export function CampusMap() {
                   x={z.x}
                   y={z.y + r + 44}
                   textAnchor="middle"
-                  fontSize="15" paintOrder="stroke" stroke="#0a1030" strokeWidth="5" strokeLinejoin="round"
+                  fontSize="15" paintOrder="stroke" stroke="#0c0c0f" strokeWidth="5" strokeLinejoin="round"
                   fill="#CBD5E1"
                   fillOpacity={on ? 1 : 0}
                   style={{ transition: "fill-opacity 0.4s" }}
@@ -189,7 +189,7 @@ export function CampusMap() {
                 style={{
                   borderColor: on ? TINT[z.track] : "rgba(255,255,255,.18)",
                   background: on ? TINT[z.track] : "transparent",
-                  color: on ? "#0a1030" : "rgba(255,255,255,.6)",
+                  color: on ? "#0c0c0f" : "rgba(255,255,255,.6)",
                 }}
               >
                 <span>{z.name}</span>

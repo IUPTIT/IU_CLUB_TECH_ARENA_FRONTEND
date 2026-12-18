@@ -2,15 +2,22 @@
 /* Chuyển từ khung cuộn trong thẻ sang cuộn cả trang; giữ nguyên thời lượng và đường cong chuyển động. */
 .u212-hd {
   position: fixed;
-  left: 0;
-  right: 0;
-  top: 0;
+  left: 50%;
+  top: 14px;
+  translate: -50% 0;
+  inline-size: min(1120px, calc(100% - 28px));
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(9, 9, 11, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   z-index: 40;
   display: flex;
   align-items: center;
   gap: clamp(14px, 2vw, 28px);
-  height: 72px;
-  padding: 0 clamp(16px, 3.8vw, 96px);
+  height: 58px;
+  padding: 0 8px 0 18px;
   font-size: 15px;
   font-weight: 600;
   color: var(--ux-ink-2);
@@ -43,8 +50,8 @@
   width: 30px;
   height: 30px;
   border-radius: 8px;
-  background: var(--hot);
-  color: #fff;
+  background: #5cc8ff;
+  color: #09090b;
   font-size: 11px;
   font-style: normal;
   font-weight: 800;
@@ -59,8 +66,9 @@
 .u212-cta {
   padding: 9px 16px;
   border-radius: 999px;
-  background: var(--hot);
-  color: #fff !important;
+  background: #fafafa;
+  color: #09090b !important;
+  box-shadow: 0 0 24px -6px rgba(92, 200, 255, 0.7);
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
@@ -74,8 +82,8 @@
   color: #fff !important;
 }
 .u212-hd.is-solid {
-  height: 56px;
-  background: color-mix(in srgb, var(--ux-page) 82%, transparent);
+  height: 52px;
+  background: rgba(9, 9, 11, 0.82);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   box-shadow:
@@ -83,7 +91,7 @@
     0 8px 20px -14px var(--ux-shadow-strong);
 }
 .u212-hd.is-hide {
-  transform: translateY(-110%);
+  transform: translateY(-160%);
 }
 /* Bàn phím vào tới menu thì header phải hiện lại. */
 .u212-hd.is-hide:focus-within {
