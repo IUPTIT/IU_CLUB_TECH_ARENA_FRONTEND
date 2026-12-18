@@ -143,6 +143,10 @@ export function Scene3D({ stages, className }: { stages: SceneStage[]; className
     let tiltY = 0;
     let goalTiltX = 0;
     let goalTiltY = 0;
+    // Năng lượng chuyển cảnh: 0 khi hình đã yên, tiến tới 1 khi đám điểm còn xa hình đích.
+    // Dùng để xoáy nhanh hơn, nở rộng, sáng lên và để lại vệt trong lúc biến hình.
+    let energy = 0;
+    let swirl = 0;
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -196,20 +200,28 @@ export function Scene3D({ stages, className }: { stages: SceneStage[]; className
       view.y += (ty - view.y) * ease;
       view.scale += (ts - view.scale) * ease;
       for (let k = 0; k < 3; k++) view.c[k] += (ca[k] + (cb[k] - ca[k]) * mix - view.c[k]) * ease;
+      let away = 0;
       for (let i = 0; i < n; i++) {
         const p = snap ? 1 : pace[i];
-        for (let k = 0; k < 3; k++) cur[i * 3 + k] += (goal[i * 3 + k] - cur[i * 3 + k]) * p;
+        for (let k = 0; k < 3; k++) {
+          const gap = goal[i * 3 + k] - cur[i * 3 + k];
+          cur[i * 3 + k] += gap * p;
+          away += Math.abs(gap) * (1 - p);
+        }
       }
+      const rawEnergy = Math.min(1, away / (n * 0.42));
+      energy = snap ? 0 : energy + (rawEnergy - energy) * 0.1;
+      swirl += energy * 0.03;
       tiltX += (goalTiltX - tiltX) * 0.05;
       tiltY += (goalTiltY - tiltY) * 0.05;
 
-      const spin = t * 0.16 + window.scrollY * 0.0011 + tiltX * 0.45;
+      const spin = t * 0.16 + window.scrollY * 0.0011 + tiltX * 0.45 + swirl;
       const pitch = 0.38 + Math.sin(t * 0.21) * 0.14 + tiltY * 0.25;
       const cy = Math.cos(spin);
       const sy = Math.sin(spin);
       const cp = Math.cos(pitch);
       const sp = Math.sin(pitch);
-      const radius = Math.min(w, h) * (small ? 0.3 : 0.34) * view.scale;
+      const radius = Math.min(w, h) * (small ? 0.3 : 0.34) * view.scale * (1 + energy * 0.16);
       const cx = w / 2 + (view.x * w) / 2;
       const cyy = h / 2 + (view.y * h) / 2;
       const camera = 4;
@@ -231,7 +243,16 @@ export function Scene3D({ stages, className }: { stages: SceneStage[]; className
       }
 
       const color = `${view.c[0] | 0}, ${view.c[1] | 0}, ${view.c[2] | 0}`;
-      ctx.clearRect(0, 0, w, h);
+      if (energy > 0.05) {
+        // Xóa mờ thay vì xóa sạch: các điểm đang bay để lại vệt sáng ngắn.
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.fillStyle = `rgba(0, 0, 0, ${0.62 - energy * 0.34})`;
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalCompositeOperation = 'source-over';
+      } else {
+        ctx.clearRect(0, 0, w, h);
+      }
+      const lift = 1 + energy * 0.7;
       ctx.lineWidth = 1;
       // Nối các điểm đang ở gần nhau. Tính lại mỗi khung hình nên đường nối tự đổi theo lúc đám điểm biến hình.
       for (let i = 0; i < n; i++) {
@@ -242,7 +263,7 @@ export function Scene3D({ stages, className }: { stages: SceneStage[]; className
           const d = dx * dx + dy * dy + dz * dz;
           if (d > reach) continue;
           const depth = (proj[i * 3 + 2] + proj[j * 3 + 2]) / 2;
-          const alpha = (1 - d / reach) * Math.max(0.1, Math.min(0.5, (depth - 0.62) * 0.9));
+          const alpha = (1 - d / reach) * Math.max(0.1, Math.min(0.5, (depth - 0.62) * 0.9)) * lift;
           if (alpha < 0.02) continue;
           ctx.strokeStyle = `rgba(${color}, ${alpha})`;
           ctx.beginPath();
@@ -253,10 +274,10 @@ export function Scene3D({ stages, className }: { stages: SceneStage[]; className
       }
       for (let i = 0; i < n; i++) {
         const s = proj[i * 3 + 2];
-        const alpha = Math.max(0.12, Math.min(0.9, (s - 0.66) * 1.5));
-        ctx.fillStyle = i % 9 === 0 ? `rgba(255, 255, 255, ${alpha})` : `rgba(${color}, ${alpha})`;
+        const alpha = Math.min(1, Math.max(0.12, Math.min(0.9, (s - 0.66) * 1.5)) * lift);
+        ctx.fillStyle = i % 9 === 0 || (energy > 0.3 && i % 4 === 0) ? `rgba(255, 255, 255, ${alpha})` : `rgba(${color}, ${alpha})`;
         ctx.beginPath();
-        ctx.arc(proj[i * 3], proj[i * 3 + 1], Math.max(0.6, s * 1.5), 0, Math.PI * 2);
+        ctx.arc(proj[i * 3], proj[i * 3 + 1], Math.max(0.6, s * 1.5) + energy * 0.9, 0, Math.PI * 2);
         ctx.fill();
       }
     };

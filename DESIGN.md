@@ -98,3 +98,11 @@ Số trong `<Stat>` chạy từ 0 lên; nút nhún khi bấm; hộp thoại bậ
 - Địa chỉ công khai đặt ở `NEXT_PUBLIC_SITE_URL`; đường dẫn chuẩn, `sitemap.xml`, `robots.txt` và ảnh chia sẻ đều lấy từ đó (`src/lib/site.ts`).
 - Trang cần đăng nhập gắn `PRIVATE_PAGE` (không lập chỉ mục) và có trong danh sách chặn của `src/app/robots.ts`. Thêm trang công khai mới thì thêm vào `src/app/sitemap.ts`.
 - Dữ liệu có cấu trúc (sự kiện, hỏi đáp) ở `src/components/landing/StructuredData.tsx`. Đổi lịch thi thì sửa cả ở đó.
+
+## Khu quản trị và chuyển cảnh 3D (19/12/2026)
+
+- Khu quản trị thật (`StaffConsolePage`) dùng khi có `NEXT_PUBLIC_API_URL`; bản chạy thử trên trình duyệt (`AdminConsolePage`) chỉ còn dùng khi không có API. Tab hiện theo vai: Đêm thi (mọi vai, chỉ Quản trị Hệ thống được điều khiển), Thí sinh (Điều phối), Ngân hàng đề (Quản trị Đề), Nhật ký (Quản trị Hệ thống).
+- Thao tác quản trị nào cũng đi qua hộp ghi lý do (ít nhất 20 ký tự); nút xác nhận khóa cho tới khi đủ.
+- Lịch vòng thi đọc từ `GET /rounds` mỗi phút (`applyServerRounds`), không viết cứng 20:00–21:30 trong giao diện.
+- Thẻ thành tích (`.ach-card`) và ảnh PNG tải về dùng cùng nền tối, viền sky → teal, ba chỉ số theo ba màu nhấn.
+- `Scene3D` có "năng lượng chuyển cảnh": trong lúc đám điểm còn xa hình đích thì xoáy nhanh hơn, nở rộng, sáng lên và để vệt ngắn; yên rồi thì trở lại nét mảnh. Bật `prefers-reduced-motion` thì không có hiệu ứng này.
