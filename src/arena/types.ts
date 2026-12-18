@@ -149,7 +149,9 @@ export interface ContestantProfile {
   /** Đã đồng ý Thể lệ và việc xử lý dữ liệu cá nhân. */
   acceptedTerms?: boolean;
   /** Trạng thái đồng ý của phụ huynh do máy chủ trả về (chỉ có khi nối API). */
-  consentStatus?: 'not_required' | 'pending' | 'confirmed';
+  consentStatus?: 'not_required' | 'pending' | 'confirmed' | 'rejected';
+  /** Lý do Ban Tổ chức từ chối phiếu đồng ý, nếu có. */
+  consentRejectionReason?: string | null;
 }
 
 export interface SubmissionProgress {

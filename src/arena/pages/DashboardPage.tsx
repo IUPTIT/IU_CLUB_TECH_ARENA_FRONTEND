@@ -6,7 +6,7 @@ import { ArrowRight, CalendarClock, Map as MapIcon, Trophy, UserRound } from 'lu
 import { Net3D } from '@/components/Net3D';
 import { useArena } from '../context/ArenaContext';
 import { Countdown } from '../components/RoundGate';
-import { ROUND_LIST, type RoundInfo, type RoundStatus, roundStatus, splitDuration } from '../data/schedule';
+import { ROUND_LIST, type RoundInfo, type RoundStatus, roundStatus, splitDuration, vnTimeLabel } from '../data/schedule';
 import { useNow } from '../hooks/session';
 import { Badge, Card, CardTitle, Notice, Page, PageHeader, Stat, buttonClass, cx } from '../ui';
 
@@ -43,7 +43,7 @@ function RoundCard({ info, now }: { info: RoundInfo; now: number }) {
       <p className="mt-1 text-sm text-slate-600">{info.kind} · 10 bài · 100 điểm</p>
       <p className="mt-3 flex items-center gap-2 text-sm text-slate-600">
         <CalendarClock className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-        20:00–21:30 {info.dateLabel}
+        {vnTimeLabel(info.startMs)}–{vnTimeLabel(info.endMs)} {info.dateLabel}
       </p>
       <div className="fx-pop mt-5 flex flex-1 items-end">
         {status === 'live' && (
@@ -72,7 +72,7 @@ export const DashboardPage: React.FC = () => {
   const now = useNow();
   const { profile } = state;
   const name = profile.nickname || profile.fullName.split(' ').pop() || 'bạn';
-  const waitingParent = profile.consentStatus === 'pending' || profile.ageStatus === 'PENDING_PARENT_CONSENT';
+  const waitingParent = profile.consentStatus === 'pending' || profile.consentStatus === 'rejected' || profile.ageStatus === 'PENDING_PARENT_CONSENT';
 
   const next = ROUND_LIST.find((r) => roundStatus(r, now) !== 'ended');
   const nextStatus = next ? roundStatus(next, now) : null;
@@ -108,8 +108,10 @@ export const DashboardPage: React.FC = () => {
               </h2>
               <p className="mt-2 text-sm text-slate-600">
                 {nextStatus === 'live'
-                  ? `Phòng thi đang mở, đóng nộp bài lúc 21:30 ${next.dateLabel}.`
-                  : `Phòng thi mở lúc 20:00 ${next.dateLabel}.`}
+                  ? next.gateLocked
+                    ? 'Ban Tổ chức đang tạm khóa cổng nộp bài. Bạn giữ nguyên trang và chờ thông báo.'
+                    : `Phòng thi đang mở, đóng nộp bài lúc ${vnTimeLabel(next.endMs)} ${next.dateLabel}.`
+                  : `Phòng thi mở lúc ${vnTimeLabel(next.startMs)} ${next.dateLabel}.`}
               </p>
               {nextStatus === 'live' && (
                 <Link href={next.href} className={cx(buttonClass('accent'), 'mt-4')}>

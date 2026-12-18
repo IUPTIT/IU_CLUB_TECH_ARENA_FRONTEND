@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { ShieldAlert, Smartphone } from 'lucide-react';
 import { ApiError, api, apiEnabled, getSessionToken, getStaffToken, setSessionToken, setStaffToken } from './api/client';
 import { fromServer } from './pages/HomeRegisterPage';
+import { applyServerRounds } from './data/schedule';
 import { ArenaProvider, useArena } from './context/ArenaContext';
 import { TopBar } from './components/TopBar';
 import { PointerFx } from '@/components/PointerFx';
@@ -51,6 +52,23 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [registered]);
+
+  // Lịch và trạng thái vòng thi lấy từ máy chủ, làm mới mỗi phút để theo kịp lệnh bù giờ hoặc khóa cổng.
+  useEffect(() => {
+    if (!apiEnabled) return;
+    let alive = true;
+    const pull = () =>
+      api
+        .rounds()
+        .then(({ rounds }) => alive && applyServerRounds(rounds))
+        .catch(() => undefined);
+    pull();
+    const timer = window.setInterval(pull, 60_000);
+    return () => {
+      alive = false;
+      window.clearInterval(timer);
+    };
+  }, []);
 
   // Khi nối API, vai Ban Tổ chức phải đi kèm một phiên đăng nhập còn hiệu lực trên máy chủ.
   const role = state.role;

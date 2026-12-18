@@ -13,6 +13,8 @@ export interface RoundInfo {
   /** Khối 3D và màu nhấn của vòng trên trang Tổng quan. */
   solid: 'cube' | 'octa' | 'ico';
   rgb: string;
+  /** Ban Tổ chức đang khóa cổng nộp bài của vòng này. */
+  gateLocked?: boolean;
 }
 
 const round = (
@@ -57,4 +59,38 @@ export function splitDuration(ms: number) {
     minutes: Math.floor((total % 3600) / 60),
     seconds: total % 60,
   };
+}
+
+const WEEKDAYS = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];
+const VN_OFFSET_MS = 7 * 60 * 60 * 1000;
+
+/** "Chủ nhật 17/01/2027" theo giờ Việt Nam. */
+export function vnDateLabel(ms: number): string {
+  const d = new Date(ms + VN_OFFSET_MS);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${WEEKDAYS[d.getUTCDay()]} ${pad(d.getUTCDate())}/${pad(d.getUTCMonth() + 1)}/${d.getUTCFullYear()}`;
+}
+
+/** "20:00" theo giờ Việt Nam. */
+export function vnTimeLabel(ms: number): string {
+  const d = new Date(ms + VN_OFFSET_MS);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+}
+
+/**
+ * Chép lịch thật từ máy chủ vào ROUND_LIST (giờ bắt đầu, giờ kết thúc đã cộng bù giờ, cổng khóa).
+ * Các màn đọc ROUND_LIST theo nhịp đồng hồ nên tự cập nhật ở nhịp kế tiếp.
+ */
+export function applyServerRounds(
+  rounds: { roundNo: number; startsAt: string; endsAt: string; gateLocked: boolean }[],
+): void {
+  for (const r of rounds) {
+    const info = ROUND_LIST[r.roundNo - 1];
+    if (!info) continue;
+    info.startMs = new Date(r.startsAt).getTime();
+    info.endMs = new Date(r.endsAt).getTime();
+    info.dateLabel = vnDateLabel(info.startMs);
+    info.gateLocked = r.gateLocked;
+  }
 }
