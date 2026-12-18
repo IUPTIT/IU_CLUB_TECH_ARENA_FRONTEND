@@ -22,18 +22,18 @@ import {
 } from "@/lib/arena";
 
 const wrap = "mx-auto w-full max-w-[1320px] px-5 sm:px-10 lg:px-16";
-const h2 = "text-[clamp(1.75rem,3.6vw,3.5rem)] leading-[1.08] font-bold tracking-[-0.02em] text-balance";
-const lead = "mt-5 max-w-[46ch] text-lg leading-relaxed text-muted";
+const h2 = "text-[clamp(1.6rem,2.6vw,2.75rem)] leading-[1.18] font-bold tracking-[-0.02em] text-balance";
+const lead = "mt-4 max-w-[52ch] text-[17px] leading-relaxed text-muted";
 
-const TIER_FILL = ["#BFDBFE", "#1D4ED8", "#C8102E"];
-const TIER_TEXT = ["#0F2942", "#FFFFFF", "#FFFFFF"];
+const TIER_FILL = ["#2DD4BF", "#6EA8FF", "#FF6B81"];
+const TIER_TEXT = ["#070B1F", "#070B1F", "#070B1F"];
 
 function PrizeTable({ caption, rows }: { caption: string; rows: Prize[] }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-line bg-surface">
       <table className="w-full min-w-[560px] text-left text-base">
         <caption className="px-5 pt-5 pb-4 text-left text-xl font-bold">{caption}</caption>
-        <thead className="bg-navy text-sm text-white">
+        <thead className="bg-[#1b2757] text-sm text-white">
           <tr>
             <th className="px-5 py-2.5 font-semibold">Giải</th>
             <th className="px-3 py-2 text-right font-semibold">Số giải</th>
@@ -48,7 +48,7 @@ function PrizeTable({ caption, rows }: { caption: string; rows: Prize[] }) {
                 {p.name}
               </th>
               <td className="num px-3 py-3 text-right">{p.count}</td>
-              <td className="num px-3 py-3 text-right font-bold text-crimson">{formatVnd(p.each)}</td>
+              <td className="num px-3 py-3 text-right font-bold text-sun">{formatVnd(p.each)}</td>
               <td className="px-5 py-3 text-muted">{p.rule}</td>
             </tr>
           ))}
@@ -60,9 +60,9 @@ function PrizeTable({ caption, rows }: { caption: string; rows: Prize[] }) {
 
 export default function HomePage() {
   return (
-    <>
+    <div className="landing">
       <SiteHeader />
-      <main className="bg-white">
+      <main>
         <Hero />
         <StorySentence />
 
@@ -97,7 +97,7 @@ export default function HomePage() {
           </div>
 
           <Reveal className="mt-20">
-            <h3 className="text-2xl font-bold tracking-[-0.01em]">Ba vòng, khó dần</h3>
+            <h3 className="text-xl font-bold tracking-[-0.01em]">Ba vòng, khó dần</h3>
             <div className="mt-6 overflow-x-auto rounded-xl border border-line bg-surface">
               <table className="w-full min-w-[720px] table-fixed text-left text-base">
                 <thead>
@@ -176,15 +176,15 @@ export default function HomePage() {
 
             <div className="mt-16 grid gap-10 md:grid-cols-2 lg:gap-16">
               <Reveal>
-                <h3 className="text-2xl font-bold tracking-[-0.01em]">Bảng Vòng</h3>
-                <p className="mt-3 max-w-[48ch] text-lg leading-relaxed text-muted">
+                <h3 className="text-xl font-bold tracking-[-0.01em]">Bảng Vòng</h3>
+                <p className="mt-3 max-w-[48ch] text-[17px] leading-relaxed text-muted">
                   Điểm code của đêm thi (tối đa 100) cộng điểm chia sẻ bài viết (tối đa 10). Bảng
                   này xét 26 giải của vòng rồi đặt lại từ đầu ở vòng sau.
                 </p>
               </Reveal>
               <Reveal delay={120}>
-                <h3 className="text-2xl font-bold tracking-[-0.01em]">Bảng Toàn mùa</h3>
-                <p className="mt-3 max-w-[48ch] text-lg leading-relaxed text-muted">
+                <h3 className="text-xl font-bold tracking-[-0.01em]">Bảng Toàn mùa</h3>
+                <p className="mt-3 max-w-[48ch] text-[17px] leading-relaxed text-muted">
                   Tổng điểm code của ba đêm (tối đa 300), không cộng điểm chia sẻ. Dự từ hai đêm trở
                   lên thì được xét giải cuối mùa.
                 </p>
@@ -227,13 +227,18 @@ export default function HomePage() {
                 thể hiện cá tính, không cộng sức mạnh.
               </p>
             </Reveal>
-            <ul className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
+            <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
               {COMPANIONS.map((c, i) => (
                 <li key={c.id}>
-                  <Reveal delay={i * 90}>
-                    <CompanionFigure id={c.id} size={132} className="h-auto w-[clamp(88px,14vw,132px)]" />
-                    <p className="mt-4 text-2xl font-bold tracking-[-0.01em]">{c.name}</p>
-                    <p className="text-base text-muted">{c.role}</p>
+                  <Reveal
+                    delay={i * 90}
+                    className="flex h-full flex-col items-center rounded-2xl border border-line bg-surface px-4 py-7 text-center"
+                  >
+                    <div className="grid h-28 w-28 place-items-center rounded-full bg-[#eaf0ff] sm:h-32 sm:w-32">
+                      <CompanionFigure id={c.id} size={96} className="h-20 w-20 sm:h-24 sm:w-24" />
+                    </div>
+                    <p className="mt-5 text-xl font-bold tracking-[-0.01em]">{c.name}</p>
+                    <p className="mt-1 text-base text-muted">{c.role}</p>
                   </Reveal>
                 </li>
               ))}
@@ -257,8 +262,8 @@ export default function HomePage() {
         <section className="cta-night text-white">
           <div className={`${wrap} flex flex-col items-center py-24 text-center lg:py-36`}>
             <Reveal>
-              <h2 className="text-[clamp(2rem,5vw,4.75rem)] leading-[1.08] font-bold tracking-[-0.01em] text-balance">
-                Ngôi trường đang chờ bạn <span className="text-sun">bật đèn</span>
+              <h2 className="text-[clamp(1.9rem,3.6vw,3.5rem)] leading-[1.15] font-bold tracking-[-0.01em] text-balance">
+                Ngôi trường đang chờ bạn <span className="grad-text">bật đèn</span>
               </h2>
             </Reveal>
             <Reveal className="mt-12" delay={120}>
@@ -291,6 +296,6 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

@@ -23,20 +23,20 @@
 .ts-peek > .title {
   grid-area: title;
   text-wrap: balance;
-  font-size: clamp(1.9rem, 4.7vw, 6rem);
+  font-size: clamp(1.9rem, 3.7vw, 4.25rem);
   font-weight: 700;
   letter-spacing: -0.02em;
-  line-height: 1.1;
+  line-height: 1.16;
   justify-self: center;
   text-align: center;
   align-self: end;
 }
 .ts-peek > .context {
   grid-area: context;
-  font-size: clamp(1.125rem, 1.56vw, 2rem);
+  font-size: clamp(1.05rem, 1.25vw, 1.4rem);
   max-inline-size: 41ch;
   line-height: 1.5;
-  color: #c7d4ea;
+  color: #b9c5e8;
   justify-self: center;
   text-align: center;
   align-self: start;
@@ -59,7 +59,7 @@
   display: block;
   margin-top: 0.9rem;
   font-size: 0.95rem;
-  color: #c7d4ea;
+  color: #b9c5e8;
 }
 .ts-peek > .other {
   grid-area: other;
@@ -76,7 +76,10 @@
 /* Ngôi trường mất điều khiển: cửa sổ chập chờn, cổng đóng. */
 .ts-peek > .title em {
   font-style: normal;
-  color: var(--sun);
+  background: linear-gradient(100deg, #7dd3fc, #5eead4 55%, #a7f3d0);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .school-win {
   fill: #ffc233;
@@ -137,7 +140,7 @@
     padding-top: calc(var(--space) + 72px);
   }
   .ts-peek > .title {
-    font-size: clamp(1.65rem, 9.7vw, 4rem);
+    font-size: clamp(1.65rem, 8vw, 3rem);
   }
   .ts-peek > .context {
     justify-self: start;
