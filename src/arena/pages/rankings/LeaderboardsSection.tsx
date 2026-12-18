@@ -205,8 +205,12 @@ export const LeaderboardsSection: React.FC = () => {
       <td colSpan={colSpan}>
         <EmptyState
           icon={<SearchX className="h-6 w-6" strokeWidth={1.75} />}
-          title={`Không có ${what} nào khớp bộ lọc`}
-          description="Thử bỏ bớt điều kiện hoặc tìm bằng từ khóa khác."
+          title={hasActiveFilters ? `Không có ${what} nào khớp bộ lọc` : "Chưa có kết quả"}
+          description={
+            hasActiveFilters
+              ? "Thử bỏ bớt điều kiện hoặc tìm bằng từ khóa khác."
+              : "Bảng xếp hạng hiện sau khi đêm thi kết thúc và bài đã được chấm. Đêm thi đầu tiên: 20:00 Chủ nhật 17/01/2027."
+          }
           action={
             hasActiveFilters ? (
               <Button size="sm" onClick={resetFilters}>

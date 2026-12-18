@@ -650,7 +650,6 @@ export const AdminConsolePage: React.FC = () => {
             <h2 className="text-base font-bold text-[#0F2942]">Duyệt minh chứng lan tỏa</h2>
             <span className="flex items-center gap-2 text-xs text-slate-500">
               <span className="font-mono tabular-nums">{state.outreachQueue.length} hồ sơ</span>
-              <Badge>Dữ liệu mẫu</Badge>
             </span>
           </div>
           <p className="max-w-[80ch] text-sm leading-relaxed text-slate-600">
@@ -773,6 +772,11 @@ export const AdminConsolePage: React.FC = () => {
         {/* Hồ sơ thí sinh */}
         <Card className="min-w-0">
           <CardTitle>Hồ sơ thí sinh</CardTitle>
+          {!state.profile.isRegistered ? (
+            <p className="mt-4 rounded-xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-600">
+              Chưa có hồ sơ nào cần xử lý. Phiếu đồng ý của phụ huynh và trường do thí sinh tự nhập sẽ hiện ở đây.
+            </p>
+          ) : (
           <div className="mt-4 divide-y divide-slate-100">
             <div className="space-y-2.5 pb-4">
               <p className="text-sm font-semibold text-[#0F2942]">Đồng ý của phụ huynh</p>
@@ -849,6 +853,7 @@ export const AdminConsolePage: React.FC = () => {
               </div>
             </div>
           </div>
+          )}
         </Card>
 
         {/* Khiếu nại */}
@@ -1029,14 +1034,13 @@ export const AdminConsolePage: React.FC = () => {
         </TableScroll>
       </TableCard>
 
-      {/* Khôi phục dữ liệu mẫu */}
+      {/* Xóa dữ liệu lưu trên trình duyệt */}
       <Card>
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
-            <h2 className="text-base font-bold text-[#0F2942]">Khôi phục dữ liệu mẫu</h2>
+            <h2 className="text-base font-bold text-[#0F2942]">Xóa dữ liệu trên trình duyệt này</h2>
             <p className="mt-1 max-w-[70ch] text-sm leading-relaxed text-slate-600">
-              Xóa mọi thay đổi trên trình duyệt này và đưa hồ sơ, điểm, hàng đợi, nhật ký về dữ liệu
-              mẫu ban đầu. Không hoàn tác được.
+              Xóa hồ sơ, điểm, hàng đợi và nhật ký đang lưu trên trình duyệt này, đưa app về trạng thái trống. Dữ liệu trên máy chủ không bị ảnh hưởng. Không hoàn tác được.
             </p>
           </div>
           <Button
@@ -1044,20 +1048,20 @@ export const AdminConsolePage: React.FC = () => {
             className="shrink-0"
             onClick={() =>
               openConfirm({
-                title: 'Khôi phục dữ liệu mẫu?',
-                body: 'Hồ sơ, bài đã nộp, minh chứng, khiếu nại và nhật ký trên trình duyệt này sẽ bị xóa và thay bằng dữ liệu mẫu ban đầu. Không hoàn tác được.',
-                confirmLabel: 'Khôi phục',
+                title: 'Xóa dữ liệu trên trình duyệt này?',
+                body: 'Hồ sơ, bài đã nộp, minh chứng, khiếu nại và nhật ký lưu trên trình duyệt này sẽ bị xóa. Dữ liệu trên máy chủ không bị ảnh hưởng.',
+                confirmLabel: 'Xóa',
                 danger: true,
-                auditTarget: 'Dữ liệu mẫu',
+                auditTarget: 'Dữ liệu trên trình duyệt',
                 run: () => {
                   resetDemoState();
-                  setAdminToast('Đã khôi phục toàn bộ dữ liệu về trạng thái mẫu ban đầu.');
+                  setAdminToast('Đã xóa dữ liệu lưu trên trình duyệt này.');
                 },
               })
             }
           >
             <RotateCcw className="h-4 w-4" strokeWidth={1.75} />
-            Khôi phục dữ liệu mẫu
+            Xóa dữ liệu trên máy này
           </Button>
         </div>
       </Card>

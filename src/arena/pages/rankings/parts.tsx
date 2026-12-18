@@ -100,7 +100,8 @@ export const numClass = 'whitespace-nowrap text-right font-mono tabular-nums';
 export const rowClass = (highlight?: boolean) =>
   cx('border-t border-slate-100', highlight ? 'bg-blue-50/60' : 'hover:bg-slate-50/70');
 
-export const SampleNote = () => <Badge>Dữ liệu mẫu</Badge>;
+/** Trước đây gắn nhãn "Dữ liệu mẫu" lên bảng. Bảng không còn dữ liệu mẫu nên không hiện gì. */
+export const SampleNote = () => null;
 
 /** Ô nhập nhiều dòng: như inputClass nhưng không khóa chiều cao. */
 export const textareaClass =

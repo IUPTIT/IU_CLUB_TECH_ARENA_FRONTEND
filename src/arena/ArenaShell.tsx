@@ -3,7 +3,8 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { ShieldAlert, Smartphone } from 'lucide-react';
-import { ApiError, api, apiEnabled, getStaffToken, setStaffToken } from './api/client';
+import { ApiError, api, apiEnabled, getSessionToken, getStaffToken, setSessionToken, setStaffToken } from './api/client';
+import { fromServer } from './pages/HomeRegisterPage';
 import { ArenaProvider, useArena } from './context/ArenaContext';
 import { TopBar } from './components/TopBar';
 import { PointerFx } from '@/components/PointerFx';
@@ -29,10 +30,27 @@ const TourContext = createContext<() => void>(() => {});
 export const useOpenTour = () => useContext(TourContext);
 
 const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { state, dismissSingleSessionAlert, setActiveTab, setRole } = useArena();
+  const { state, dismissSingleSessionAlert, setActiveTab, setRole, saveProfile } = useArena();
   const [tourOpen, setTourOpen] = useState(false);
   const openTour = () => setTourOpen(true);
   const pathname = usePathname();
+
+  // Có phiên thí sinh mà máy này chưa có hồ sơ (vừa xóa dữ liệu trình duyệt, hoặc bản lưu cũ bị bỏ): nạp lại hồ sơ từ máy chủ.
+  const registered = state.profile.isRegistered;
+  useEffect(() => {
+    if (!apiEnabled || registered || !getSessionToken()) return;
+    let alive = true;
+    api
+      .me()
+      .then(({ contestant }) => alive && saveProfile(fromServer(contestant)))
+      .catch((err) => {
+        if (alive && err instanceof ApiError && err.status === 401) setSessionToken(null);
+      });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [registered]);
 
   // Khi nối API, vai Ban Tổ chức phải đi kèm một phiên đăng nhập còn hiệu lực trên máy chủ.
   const role = state.role;
