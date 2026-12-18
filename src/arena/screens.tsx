@@ -12,3 +12,13 @@ import {
   TableSkeleton,
   WorkspaceLoader,
 } from './motion/skeletons';
+
+const Register = lazy(() => import('./pages/HomeRegisterPage').then((m) => ({ default: m.HomeRegisterPage })));
+
+export function RegisterScreen() {
+  return (
+    <Gate skeleton={<FormSkeleton />}>
+      <Register />
+    </Gate>
+  );
+}
