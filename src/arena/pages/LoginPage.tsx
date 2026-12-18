@@ -4,6 +4,7 @@ import React, { useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AlertTriangle } from 'lucide-react';
+import { BrandMark } from '@/components/BrandMark';
 import { Net3D } from '@/components/Net3D';
 import { ApiError, api, apiEnabled, setSessionToken, setStaffToken } from '../api/client';
 import { useArena } from '../context/ArenaContext';
@@ -136,6 +137,7 @@ export function LoginPage() {
     <Page>
       <section className="arena-card fx-rise-self relative isolate mx-auto mt-2 max-w-lg overflow-hidden rounded-3xl border border-slate-200 bg-white p-6 sm:p-8">
         <Net3D variant="ico" className="login-solid" />
+        <BrandMark className="mb-4 h-14 w-14" />
         <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-[#0F2942]">
           {resetting ? 'Đặt lại mật khẩu' : 'Đăng nhập'}
         </h1>

@@ -8,6 +8,7 @@ import { useArena } from '../context/ArenaContext';
 import { CompanionAvatar } from './CompanionAvatar';
 import { setStaffToken } from '../api/client';
 import { useSignedIn } from '../hooks/session';
+import { BrandMark } from '@/components/BrandMark';
 import { cx } from '../ui';
 
 // Các vòng thi không nằm trên menu: mỗi vòng mở vào một ngày riêng và đi vào từ trang Tổng quan.
@@ -50,9 +51,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenTour }) => {
           className="flex shrink-0 items-center gap-2.5 whitespace-nowrap"
           aria-label="Về trang chủ RIPT Tech Arena"
         >
-          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#0F2942] font-mono text-[11px] font-bold text-white">
-            RA
-          </span>
+          <BrandMark className="h-9 w-9 shrink-0" />
           <span className="hidden text-[15px] font-bold tracking-[-0.02em] text-[#0F2942] sm:inline">
             RIPT Tech Arena
           </span>

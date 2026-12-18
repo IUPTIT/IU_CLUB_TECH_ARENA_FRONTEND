@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { BrandMark } from "@/components/BrandMark";
 import "./site-header.css";
 
 const LINKS = [
@@ -37,7 +38,7 @@ export function SiteHeader() {
   return (
     <header ref={ref} className="ux u212-hd">
       <Link href="/" rel="home" className="u212-brand">
-        <i aria-hidden="true">RA</i>
+        <BrandMark className="u212-mark" />
         RIPT Tech Arena
       </Link>
       <nav className="u212-links" aria-label="Mục chính">
