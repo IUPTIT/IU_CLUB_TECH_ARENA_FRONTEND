@@ -184,6 +184,8 @@ export interface ArenaContextValue {
   // Profile & Registration
   saveProfile: (partial: Partial<ContestantProfile>) => void;
   approveParentConsent: () => void;
+  /** Đưa hồ sơ về trạng thái chưa đăng ký (dùng khi nối API mà chưa đăng nhập). */
+  clearProfile: () => void;
   verifySchoolInAdmin: (normalizedName: string, normalizedId: string) => void;
   // Solving & Drafts
   recordContestSubmission: (
@@ -522,6 +524,26 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         };
       });
     },
+
+    clearProfile: () =>
+      setState((prev) => ({
+        ...prev,
+        profile: {
+          ...DEFAULT_PROFILE,
+          fullName: '',
+          nickname: '',
+          dob: '',
+          schoolId: '',
+          schoolName: '',
+          className: '',
+          email: '',
+          zaloPhone: '',
+          zaloVerified: false,
+          zaloVerificationMethod: 'PENDING',
+          isRegistered: false,
+          consentStatus: undefined,
+        },
+      })),
 
     approveParentConsent: () => {
       setState((prev) => {

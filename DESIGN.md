@@ -61,3 +61,8 @@ Chấm bài, đồng hồ thi, gửi mã Zalo, duyệt phụ huynh, bảng xếp
 
 Khung chờ ở lại tối thiểu 600ms (phòng làm bài 900ms) để không chớp; `prefers-reduced-motion` thì bỏ qua thời gian chờ và mọi chuyển động.
 Số trong `<Stat>` chạy từ 0 lên; nút nhún khi bấm; hộp thoại bật lên; mục điều hướng đang mở có gạch chân đỏ vẽ ra.
+
+## Nối máy chủ
+
+- Đặt `NEXT_PUBLIC_API_URL` (xem `.env.example`) thì màn Hồ sơ gọi backend thật: OTP, đăng ký, đăng nhập, sửa hồ sơ, và trang `/xac-nhan-phu-huynh` cho phụ huynh. Bỏ trống thì app chạy mô phỏng như trước.
+- Mã gọi API nằm ở `src/arena/api/client.ts`. Các màn còn lại (bản đồ, ba vòng, xếp hạng, quản trị) vẫn dùng dữ liệu trên trình duyệt.
