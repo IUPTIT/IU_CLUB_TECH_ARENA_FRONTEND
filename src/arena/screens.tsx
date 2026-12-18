@@ -16,6 +16,7 @@ import {
 const Register = lazy(() => import('./pages/HomeRegisterPage').then((m) => ({ default: m.HomeRegisterPage })));
 const CampusMap = lazy(() => import('./pages/CampusMapPage').then((m) => ({ default: m.CampusMapPage })));
 const Round1 = lazy(() => import('./pages/Round1StudioPage').then((m) => ({ default: m.Round1StudioPage })));
+const Round2 = lazy(() => import('./pages/Round2DebugPage').then((m) => ({ default: m.Round2DebugPage })));
 
 export function RegisterScreen() {
   return (
@@ -38,6 +39,14 @@ export function Round1Screen() {
   return (
     <Gate minMs={900} skeleton={<WorkspaceLoader title="Đang mở xưởng khối lệnh" sub="Vòng 1 · Thắp Sáng Sân Trường" />}>
       <Round1 />
+    </Gate>
+  );
+}
+
+export function Round2Screen() {
+  return (
+    <Gate minMs={900} skeleton={<WorkspaceLoader title="Đang mở phòng gỡ lỗi" sub="Vòng 2 · Săn Bóng Ma 0 Giờ" />}>
+      <Round2 />
     </Gate>
   );
 }
