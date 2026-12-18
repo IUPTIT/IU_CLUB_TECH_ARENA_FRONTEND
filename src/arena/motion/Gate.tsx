@@ -48,7 +48,7 @@ export function Gate({
   return (
     <div
       className={
-        'ux u439' + (phase === 'loading' ? ' is-loading' : '') + (phase === 'settled' ? ' is-settled' : '')
+        'u439' + (phase === 'loading' ? ' is-loading' : '') + (phase === 'settled' ? ' is-settled' : '')
       }
       aria-busy={phase === 'loading'}
     >

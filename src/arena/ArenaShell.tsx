@@ -22,7 +22,7 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
         <main className="flex-1">{children}</main>
 
-        <footer className="mt-10 border-t border-slate-200 bg-white">
+        <footer className="night mt-10 border-t border-slate-200 bg-white">
           <div className="max-w-[1320px] mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500">
             <div>
               <strong className="text-[#0F2942]">RIPT Tech Arena 2026–2027</strong> · Giải cứu Trường

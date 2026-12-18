@@ -10,7 +10,7 @@ Giọng: nói với học sinh bằng "bạn", câu ngắn, tiếng Việt thư�
 ## Bộ mặt
 - Sáng, nổi nhẹ, không dark mode (đổi từ phẳng theo yêu cầu "hiện đại hơn, có hiệu ứng"). Nền trang `#F7F8FA` có lưới chấm 24px; card trắng viền 1px `slate-200`, bo 16px, bóng rất mềm (`.arena-card`); đầu trang là một thẻ lớn có hai quầng màu UDU/AIoT trôi chậm.
 - Màu: navy `#0F2942` (chữ, nút chính), đỏ `#C8102E` (một việc quan trọng nhất của màn), UDU `#1D4ED8`, AIoT `#0F766E`, nền code `#111827`.
-- Cả trang chủ và phần app dùng khung màu đêm: biến màu đổi nghĩa trong `.landing` và `.arena-shell` ở `globals.css`; các lớp màu sáng trong app (bg-white, text-slate-…) được đổi nghĩa tại đó. Vùng cần giữ nền sáng gắn lớp `.lit`.
+- Trang chủ dùng khung màu đêm (biến màu đổi nghĩa trong `.landing` ở `globals.css`). Phần app dùng nền sáng cho nội dung làm việc; thanh điều hướng, thẻ tiêu đề đầu trang và chân trang gắn lớp `.night` để giữ màu đêm của trang chủ. Trong `.night`, các lớp màu sáng (bg-white, text-slate-…) được đổi nghĩa; vùng cần giữ nền sáng bên trong gắn lớp `.lit`. Nút chính trong app màu xanh `#1D3FD0`, nút việc quan trọng nhất dùng dải `--hot`.
 - Font: Be Vietnam Pro; JetBrains Mono chỉ cho số và mã nguồn (`font-mono tabular-nums`).
 - Icon: lucide-react, `strokeWidth={1.75}`. Không emoji.
 

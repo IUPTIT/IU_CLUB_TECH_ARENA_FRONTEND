@@ -28,7 +28,7 @@ export function PageHeader({
   actions?: React.ReactNode;
 }) {
   return (
-    <header className="arena-header relative overflow-hidden rounded-3xl border border-slate-200 bg-white px-5 py-6 sm:px-8 sm:py-7">
+    <header className="night arena-header relative overflow-hidden rounded-3xl border border-slate-200 bg-white px-5 py-6 sm:px-8 sm:py-7">
       <div className="arena-header-glow" aria-hidden="true" />
       <div className="relative z-[1] flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">

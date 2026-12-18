@@ -39,7 +39,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenTour }) => {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
+    <header className="night sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-4 px-4 sm:px-6">
         <Link
           href="/"
