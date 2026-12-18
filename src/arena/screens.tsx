@@ -14,11 +14,21 @@ import {
 } from './motion/skeletons';
 
 const Register = lazy(() => import('./pages/HomeRegisterPage').then((m) => ({ default: m.HomeRegisterPage })));
+const CampusMap = lazy(() => import('./pages/CampusMapPage').then((m) => ({ default: m.CampusMapPage })));
 
 export function RegisterScreen() {
   return (
     <Gate skeleton={<FormSkeleton />}>
       <Register />
+    </Gate>
+  );
+}
+
+export function CampusMapScreen() {
+  const openTour = useOpenTour();
+  return (
+    <Gate skeleton={<MapSkeleton />}>
+      <CampusMap onOpenTour={openTour} />
     </Gate>
   );
 }
