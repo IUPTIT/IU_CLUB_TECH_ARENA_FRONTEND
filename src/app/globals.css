@@ -398,3 +398,101 @@ body {
 }
 .arena-nav.is-active::after { transform: scaleX(1); }
 .arena-nav.is-active { background: rgba(15, 41, 66, 0.05); }
+
+/* ───────── Phần app: khung màu đêm, cùng bộ màu với trang chủ ─────────
+   Các màn bên trong viết bằng lớp màu sáng (bg-white, text-slate-…). Khối dưới đây đổi nghĩa
+   những lớp đó trong phạm vi .arena-shell. Vùng nào cần giữ nền sáng (hình vẽ nét navy,
+   Blockly) thì gắn lớp .lit. */
+.arena-shell {
+  --paper: #070b1f;
+  --tint: #0d1436;
+  --surface: #121b42;
+  --line: rgba(255, 255, 255, 0.12);
+  --navy: #f3f6ff;
+  --muted: #aab6dc;
+  --crimson: #ff6b81;
+  --udu: #6ea8ff;
+  --aiot: #2dd4bf;
+  --hot: linear-gradient(120deg, #f0245f, #ff5a36);
+  --ux-page: var(--paper);
+  --ux-surface: var(--surface);
+  --ux-surface-2: #0d1436;
+  --ux-surface-3: #27356f;
+  --ux-ink: var(--navy);
+  --ux-ink-2: var(--muted);
+  --ux-ink-3: #8f9cc6;
+  --ux-line: rgba(255, 255, 255, 0.1);
+  --ux-line-2: rgba(255, 255, 255, 0.22);
+  --ux-accent: #f0245f;
+  --ux-accent-2: var(--udu);
+  --ux-accent-ink: #ffffff;
+  --ux-mint: #0f9f8f;
+  --ux-shadow: rgba(0, 0, 0, 0.4);
+  --ux-shadow-strong: rgba(0, 0, 0, 0.7);
+  color-scheme: dark;
+  color: var(--navy);
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(50% 420px at 88% 0%, rgba(59, 130, 246, 0.28), transparent 70%),
+    radial-gradient(40% 380px at 0% 0%, rgba(20, 184, 166, 0.16), transparent 72%),
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: auto, auto, 24px 24px;
+  background-repeat: no-repeat, no-repeat, repeat;
+}
+.arena-shell :focus-visible { outline-color: #5cc8ff; }
+.arena-shell .lit {
+  color-scheme: light;
+  color: #0f2942;
+}
+.arena-shell .u439-sk i { background-image: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.14) 50%, transparent 70%); }
+.arena-shell .u416-thumb { background: #27356f; }
+.arena-shell .arena-header { background-color: var(--surface); background-image: radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px); }
+.arena-shell .arena-header::after { background: linear-gradient(90deg, #121b42 35%, rgba(18, 27, 66, 0.4) 70%, rgba(18, 27, 66, 0)); }
+.arena-shell .arena-nav.is-active { background: rgba(255, 255, 255, 0.08); }
+.arena-shell .arena-nav::after { background: linear-gradient(90deg, #7dd3fc, #5eead4); }
+.arena-shell .arena-card { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 24px 48px -32px rgba(0, 0, 0, 0.8); }
+
+.arena-shell :not(.lit, .lit *) {
+  /* chữ */
+  &.text-\[\#0F2942\], &.text-slate-800, &.hover\:text-\[\#0F2942\]:hover, &.text-\[\#173a5c\], &.hover\:text-\[\#173a5c\]:hover { color: #f3f6ff; }
+  &.text-slate-700 { color: #dbe3fb; }
+  &.text-slate-600 { color: #b9c5e8; }
+  &.text-slate-500, &.disabled\:text-slate-500:disabled { color: #9aa7d1; }
+  &.text-slate-400 { color: #8391bd; }
+  &.placeholder\:text-slate-400::placeholder { color: #7381ad; }
+  &.text-\[\#1D4ED8\] { color: #6ea8ff; }
+  &.text-\[\#0F766E\] { color: #2dd4bf; }
+  &.text-\[\#C8102E\] { color: #ff6b81; }
+  &.text-rose-600, &.text-rose-700, &.text-rose-800, &.text-rose-900 { color: #ff9aa9; }
+  &.text-emerald-600, &.text-emerald-700, &.text-emerald-800, &.text-emerald-900 { color: #6ee7b7; }
+  &.text-amber-600, &.text-amber-800, &.text-amber-900 { color: #fcd34d; }
+  /* nền */
+  &.bg-white { background-color: #121b42; }
+  &.bg-white\/90 { background-color: rgba(18, 27, 66, 0.9); }
+  &.bg-slate-50, &.bg-slate-50\/70, &.bg-\[\#F7F8FA\], &.bg-\[\#F8FAFC\], &.disabled\:bg-slate-50:disabled { background-color: #0d1436; }
+  &.bg-slate-100, &.hover\:bg-slate-50:hover, &.hover\:bg-slate-50\/70:hover { background-color: #1b2757; }
+  &.bg-slate-200, &.bg-slate-300, &.hover\:bg-slate-100:hover { background-color: #27356f; }
+  &.bg-\[\#0F2942\] { background-color: #2f5bd8; }
+  &.bg-\[\#173a5c\], &.hover\:bg-\[\#173a5c\]:hover { background-color: #4674ee; }
+  &.bg-\[\#C8102E\] { background-color: #f0245f; background-image: var(--hot); }
+  &.hover\:bg-\[\#a60d26\]:hover, &.hover\:bg-\[\#A60D25\]:hover { background-color: #ff3d73; filter: brightness(1.1); }
+  &.bg-rose-50, &.bg-red-50 { background-color: rgba(255, 107, 129, 0.13); }
+  &.bg-emerald-50, &.bg-emerald-50\/70, &.bg-emerald-100, &.hover\:bg-emerald-100:hover, &.bg-teal-50, &.bg-\[\#F0FDFA\] { background-color: rgba(45, 212, 191, 0.13); }
+  &.bg-amber-50 { background-color: rgba(255, 194, 51, 0.13); }
+  &.bg-blue-50, &.bg-blue-50\/70, &.bg-blue-50\/60, &.bg-blue-100, &.hover\:bg-blue-100:hover, &.bg-\[\#EFF6FF\] { background-color: rgba(110, 168, 255, 0.15); }
+  /* viền */
+  &.border-slate-100 { border-color: rgba(255, 255, 255, 0.08); }
+  &.border-slate-200 { border-color: rgba(255, 255, 255, 0.13); }
+  &.border-slate-300 { border-color: rgba(255, 255, 255, 0.22); }
+  &.divide-slate-100 > * { border-color: rgba(255, 255, 255, 0.08); }
+  &.border-\[\#0F2942\], &.focus\:border-\[\#0F2942\]:focus { border-color: #6ea8ff; }
+  &.border-\[\#1D4ED8\], &.border-blue-100, &.border-blue-200 { border-color: rgba(110, 168, 255, 0.4); }
+  &.border-\[\#0F766E\], &.border-emerald-100, &.border-emerald-200, &.border-teal-200 { border-color: rgba(45, 212, 191, 0.35); }
+  &.border-rose-200 { border-color: rgba(255, 107, 129, 0.38); }
+  &.border-amber-200 { border-color: rgba(255, 194, 51, 0.38); }
+  &.ring-\[\#0F2942\]\/10, &.ring-\[\#0F2942\]\/20, &.focus\:ring-\[\#0F2942\]\/10:focus, &.focus\:ring-\[\#0F2942\]\/20:focus { --tw-ring-color: rgba(110, 168, 255, 0.3); }
+  &.accent-\[\#0F2942\] { accent-color: #6ea8ff; }
+  &.accent-\[\#0F766E\] { accent-color: #2dd4bf; }
+}
+.arena-shell .u438-b:not([data-s="ok"]) { background: var(--hot); box-shadow: 0 12px 26px -12px rgba(240, 36, 95, 0.8); }
+.arena-shell .arena-overlay { background-color: rgba(3, 6, 20, 0.72); }
