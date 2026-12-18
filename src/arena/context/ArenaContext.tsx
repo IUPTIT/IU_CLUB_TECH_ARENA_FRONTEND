@@ -32,7 +32,8 @@ import {
   rankSeasonLeaderboard,
 } from '../utils/scoring';
 
-const STORAGE_KEY = 'ript_tech_arena_2026_state_v2';
+// Đổi số phiên bản khi cấu trúc hoặc dữ liệu khởi đầu thay đổi, để trình duyệt bỏ bản lưu cũ.
+const STORAGE_KEY = 'ript_tech_arena_2026_state_v3';
 
 export interface ArenaPersistedState {
   profile: ContestantProfile;
@@ -65,58 +66,40 @@ export interface ArenaPersistedState {
   selectedRound3Mode: 'lab' | 'contest';
 }
 
+/** Hồ sơ trống: chưa ai đăng ký trên máy này. Hồ sơ thật đến từ form đăng ký hoặc từ máy chủ. */
 const DEFAULT_PROFILE: ContestantProfile = {
   id: 'current-user',
-  fullName: 'Nguyễn Minh Quân',
-  nickname: 'QuanPTIT',
-  dob: '2010-04-12', // 16 tuổi tại 01/01/2027 -> GUARDIAN_AWARD_NOTICE
-  age: 16,
-  ageStatus: 'GUARDIAN_AWARD_NOTICE',
+  fullName: '',
+  nickname: '',
+  dob: '',
+  age: 0,
+  ageStatus: 'ACTIVE',
   parentConsentApproved: false,
-  registeredAt: '2027-01-05 09:30:00',
-  province: 'Hà Nội',
-  schoolId: 'hn-cva',
-  schoolName: 'THPT Chu Văn An',
+  registeredAt: '',
+  province: '',
+  schoolId: '',
+  schoolName: '',
   region: 'BAC',
   unverifiedSchool: false,
-  grade: '11',
-  className: '11A1',
-  email: 'minhquan.11a1@example.edu.vn',
-  zaloPhone: '0912345678',
-  zaloVerified: true,
+  grade: '10',
+  className: '',
+  email: '',
+  zaloPhone: '',
+  zaloVerified: false,
   zaloVerificationMethod: 'OTP',
   companion: 'byte',
-  shareCode: 'RTA-2027-MQ11',
-  isRegistered: true,
+  shareCode: '',
+  isRegistered: false,
 };
 
 function createInitialState(): ArenaPersistedState {
   return {
     profile: DEFAULT_PROFILE,
     role: 'student',
-    // Seed 2 already-solved problems (1 in R1, 1 in R2) so the demo looks alive right away
-    // while leaving 8+ zones and all marquee challenges ready to play & solve live!
-    contestProgress: {
-      'r1-bai-xe': {
-        accepted: true,
-        pointsEarned: 6,
-        wrongAttempts: 0,
-        penaltyMinutes: 8,
-        lastLanguage: 'python',
-        acceptedAt: '2027-01-17 20:08',
-      },
-      'r2-lop-hoc': {
-        accepted: true,
-        pointsEarned: 6,
-        wrongAttempts: 0,
-        penaltyMinutes: 11,
-        lastLanguage: 'python',
-        acceptedAt: '2027-01-31 20:11',
-      },
-    },
-    labAcceptedIds: ['lab-r1-03', 'lab-r1-04', 'lab-r1-05'],
+    contestProgress: {},
+    labAcceptedIds: [],
     solvedCiphers: [],
-    xpPoints: 24,
+    xpPoints: 0,
     codeDrafts: {},
     blocklyDrafts: {},
     outreachQueue: INITIAL_OUTREACH_QUEUE,
@@ -402,7 +385,9 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       return { ...sc, roundShareScores: bonusByRound, roundCodeScores: codeScores };
     });
 
-    const allContestants = [...adjustedSeeds, currentAsSeed];
+    // Người đang dùng chỉ lên bảng khi đã có hồ sơ và đã làm được ít nhất một bài; chưa thi thì không có hạng.
+    const hasResult = ([1, 2, 3] as RoundNumber[]).some((r) => codeByRound[r] > 0 || labCountByRound[r] > 0 || shareByRound[r] > 0);
+    const allContestants = state.profile.isRegistered && hasResult ? [...adjustedSeeds, currentAsSeed] : adjustedSeeds;
 
     const roundRankings: Record<RoundNumber, ReturnType<typeof rankRoundLeaderboard>> = {
       1: rankRoundLeaderboard(allContestants, 1, state.profile.id),

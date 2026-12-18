@@ -93,6 +93,7 @@ export const CertificateSection: React.FC = () => {
           />
         </Field>
 
+        {CERT_RECORDS.length > 0 && (
         <div className="space-y-2">
           <div className="flex items-center gap-2 text-xs text-slate-500">
             <Badge>Dữ liệu mẫu</Badge>
@@ -112,6 +113,7 @@ export const CertificateSection: React.FC = () => {
             ))}
           </div>
         </div>
+        )}
       </Card>
 
       <div className="min-w-0 lg:col-span-7">
