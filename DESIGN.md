@@ -90,3 +90,11 @@ Số trong `<Stat>` chạy từ 0 lên; nút nhún khi bấm; hộp thoại bậ
 - Thêm một phần mới vào trang chủ: đặt `data-scene` cho phần đó và thêm một dòng vào `SECTIONS`. Thanh mốc dọc bên trái (`SectionRail`) đọc cùng danh sách này.
 - `Net3D` vẫn dùng cho hình nhỏ gắn với một thẻ (thẻ vòng thi, đầu trang, hộp hướng dẫn).
 - Thanh điều hướng của trang chủ nằm cố định khi cuộn, không tự ẩn.
+
+## Logo và SEO
+
+- Logo là `src/components/BrandMark.tsx` (vành đấu trường, dấu `</>` ở giữa). Bản rút gọn cho biểu tượng tab là `src/app/icon.svg`; sửa logo thì sửa cả hai.
+- `src/app/opengraph-image.png`, `twitter-image.png` (1200×630) và `apple-icon.png` (180×180) là ảnh tĩnh. Đổi logo hoặc đổi số liệu trên ảnh thì phải xuất lại ba ảnh này.
+- Địa chỉ công khai đặt ở `NEXT_PUBLIC_SITE_URL`; đường dẫn chuẩn, `sitemap.xml`, `robots.txt` và ảnh chia sẻ đều lấy từ đó (`src/lib/site.ts`).
+- Trang cần đăng nhập gắn `PRIVATE_PAGE` (không lập chỉ mục) và có trong danh sách chặn của `src/app/robots.ts`. Thêm trang công khai mới thì thêm vào `src/app/sitemap.ts`.
+- Dữ liệu có cấu trúc (sự kiện, hỏi đáp) ở `src/components/landing/StructuredData.tsx`. Đổi lịch thi thì sửa cả ở đó.

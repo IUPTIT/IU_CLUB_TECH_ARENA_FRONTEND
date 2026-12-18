@@ -44,18 +44,10 @@
   letter-spacing: -0.01em;
   color: var(--ux-ink) !important;
 }
-.u212-brand i {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 8px;
-  background: #5cc8ff;
-  color: #09090b;
-  font-size: 11px;
-  font-style: normal;
-  font-weight: 800;
-  letter-spacing: 0;
+.u212-mark {
+  flex: none;
+  width: 36px;
+  height: 36px;
 }
 .u212-links {
   display: flex;
