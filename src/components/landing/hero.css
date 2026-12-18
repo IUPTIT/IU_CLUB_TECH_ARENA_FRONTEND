@@ -2,6 +2,8 @@
 .ts-peek {
   box-sizing: border-box;
   display: grid;
+  position: relative;
+  overflow: hidden;
   isolation: isolate;
   color: #fff;
   --space: clamp(min(1.25rem, 6vw), 3.8vw, 6rem);
@@ -36,7 +38,7 @@
   font-size: clamp(1.05rem, 1.25vw, 1.4rem);
   max-inline-size: 41ch;
   line-height: 1.5;
-  color: #b9c5e8;
+  color: #a1a1aa;
   justify-self: center;
   text-align: center;
   align-self: start;
@@ -59,7 +61,7 @@
   display: block;
   margin-top: 0.9rem;
   font-size: 0.95rem;
-  color: #b9c5e8;
+  color: #a1a1aa;
 }
 .ts-peek > .other {
   grid-area: other;
@@ -76,7 +78,7 @@
 /* Ngôi trường mất điều khiển: cửa sổ chập chờn, cổng đóng. */
 .ts-peek > .title em {
   font-style: normal;
-  background: linear-gradient(100deg, #7dd3fc, #5eead4 55%, #a7f3d0);
+  background: linear-gradient(100deg, #e0f2fe, #5cc8ff 60%, #38bdf8);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -168,5 +170,21 @@
   }
   .school-gate {
     transition: none;
+  }
+}
+
+/* Dãy núi mạng điểm ba chiều nằm sau toàn bộ phần mở đầu. */
+.ts-peek > .hero-net {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  inline-size: 100%;
+  block-size: 100%;
+  pointer-events: none;
+  mask-image: linear-gradient(#000 60%, transparent);
+}
+@media (max-width: 760px) {
+  .ts-peek > .hero-net {
+    opacity: 0.4;
   }
 }

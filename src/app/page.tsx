@@ -6,6 +6,8 @@ import { Countdown } from "@/components/landing/Countdown";
 import { FanDemo } from "@/components/landing/FanDemo";
 import { Faq } from "@/components/landing/Faq";
 import { Hero } from "@/components/landing/Hero";
+import { Net3D } from "@/components/Net3D";
+import { PointerFx } from "@/components/PointerFx";
 import { PrizeStats } from "@/components/landing/PrizeStats";
 import { RoundRoute } from "@/components/landing/RoundRoute";
 import { SiteHeader } from "@/components/landing/SiteHeader";
@@ -33,7 +35,7 @@ function PrizeTable({ caption, rows }: { caption: string; rows: Prize[] }) {
     <div className="overflow-x-auto rounded-xl border border-line bg-surface">
       <table className="w-full min-w-[560px] text-left text-base">
         <caption className="px-5 pt-5 pb-4 text-left text-xl font-bold">{caption}</caption>
-        <thead className="bg-[#1b2757] text-sm text-white">
+        <thead className="bg-[#1b1b20] text-sm text-white">
           <tr>
             <th className="px-5 py-2.5 font-semibold">Giải</th>
             <th className="px-3 py-2 text-right font-semibold">Số giải</th>
@@ -61,6 +63,7 @@ function PrizeTable({ caption, rows }: { caption: string; rows: Prize[] }) {
 export default function HomePage() {
   return (
     <div className="landing">
+      <PointerFx />
       <SiteHeader />
       <main>
         <Hero />
@@ -259,7 +262,8 @@ export default function HomePage() {
         </section>
 
         {/* Kêu gọi đăng ký */}
-        <section className="cta-night text-white">
+        <section className="cta-night relative isolate overflow-hidden text-white">
+          <Net3D variant="ring" count={260} className="cta-net" />
           <div className={`${wrap} flex flex-col items-center py-24 text-center lg:py-36`}>
             <Reveal>
               <h2 className="text-[clamp(1.9rem,3.6vw,3.5rem)] leading-[1.15] font-bold tracking-[-0.01em] text-balance">

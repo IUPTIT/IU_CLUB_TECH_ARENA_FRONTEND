@@ -45,7 +45,7 @@ interface CampusMapPageProps {
 }
 
 const ROUNDS: RoundNumber[] = [1, 2, 3];
-const TRACK_COLOR: Record<Track, string> = { UDU: '#1D4ED8', AIoT: '#0F766E' };
+const TRACK_COLOR: Record<Track, string> = { UDU: '#3B82F6', AIoT: '#14B8A6' };
 const TRACKS: Track[] = ['UDU', 'AIoT'];
 
 // Hạn thu đủ 15 mảnh để nhận mã quay số: 23:59:59 ngày 28/02/2027 (giờ Việt Nam).
@@ -247,7 +247,7 @@ export const CampusMapPage: React.FC<CampusMapPageProps> = ({ onOpenTour }) => {
                       y1={HUB.y}
                       x2={z.x}
                       y2={z.y}
-                      stroke={lit ? TRACK_COLOR[z.track] : '#CBD5E1'}
+                      stroke={lit ? TRACK_COLOR[z.track] : '#3F3F46'}
                       strokeWidth={lit ? 2 : 1.5}
                       strokeOpacity={lit ? 0.55 : 1}
                       strokeDasharray={lit ? undefined : '4 6'}
@@ -255,19 +255,19 @@ export const CampusMapPage: React.FC<CampusMapPageProps> = ({ onOpenTour }) => {
                   );
                 })}
 
-                <circle cx={HUB.x} cy={HUB.y} r="36" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+                <circle cx={HUB.x} cy={HUB.y} r="36" fill="#1B1B20" stroke="#5CC8FF" strokeWidth="1.5" />
                 <text
                   x={HUB.x}
                   y={HUB.y + 1}
                   textAnchor="middle"
                   fontSize="18"
                   fontWeight="700"
-                  fill="#0F2942"
+                  fill="#FAFAFA"
                   className="font-mono"
                 >
                   {litZones.length}/10
                 </text>
-                <text x={HUB.x} y={HUB.y + 17} textAnchor="middle" fontSize="11" fill="#64748B">
+                <text x={HUB.x} y={HUB.y + 17} textAnchor="middle" fontSize="11" fill="#A1A1AA">
                   khu sáng
                 </text>
 
@@ -302,7 +302,7 @@ export const CampusMapPage: React.FC<CampusMapPageProps> = ({ onOpenTour }) => {
                           height={NODE_H + 8}
                           rx="14"
                           fill="none"
-                          stroke="#0F2942"
+                          stroke="#5CC8FF"
                           strokeWidth="2"
                         />
                       )}
@@ -310,19 +310,19 @@ export const CampusMapPage: React.FC<CampusMapPageProps> = ({ onOpenTour }) => {
                         width={NODE_W}
                         height={NODE_H}
                         rx="10"
-                        fill={lit ? accent : '#FFFFFF'}
-                        stroke={lit ? accent : '#CBD5E1'}
+                        fill={lit ? accent : '#1B1B20'}
+                        stroke={lit ? accent : '#3F3F46'}
                         strokeWidth="1.5"
                       />
                       {!lit && <rect x="12" y="46" width="24" height="3" rx="1.5" fill={accent} />}
-                      <text x="12" y="24" fontSize="14" fontWeight="700" fill={lit ? '#FFFFFF' : '#0F2942'}>
+                      <text x="12" y="24" fontSize="14" fontWeight="700" fill={lit ? '#FFFFFF' : '#FAFAFA'}>
                         {z.name}
                       </text>
                       <text
                         x="12"
                         y="40"
                         fontSize="11"
-                        fill={lit ? '#FFFFFF' : '#64748B'}
+                        fill={lit ? '#FFFFFF' : '#A1A1AA'}
                         fillOpacity={lit ? 0.9 : 1}
                       >
                         {z.slotLabel}

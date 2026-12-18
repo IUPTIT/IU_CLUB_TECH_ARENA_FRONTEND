@@ -4,6 +4,7 @@ import React, { createContext, useContext, useState } from 'react';
 import { ShieldAlert, Smartphone } from 'lucide-react';
 import { ArenaProvider, useArena } from './context/ArenaContext';
 import { TopBar } from './components/TopBar';
+import { PointerFx } from '@/components/PointerFx';
 import { QuickTourModal } from './components/QuickTourModal';
 
 const TourContext = createContext<() => void>(() => {});
@@ -17,7 +18,8 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
 
   return (
     <TourContext.Provider value={openTour}>
-      <div className="arena-shell min-h-screen flex flex-col bg-[#F7F8FA] text-[#0F2942] overflow-x-hidden">
+      <div className="arena-shell night min-h-screen flex flex-col text-[#0F2942] overflow-x-hidden">
+        <PointerFx />
         <TopBar onOpenTour={openTour} />
 
         <main className="flex-1">{children}</main>

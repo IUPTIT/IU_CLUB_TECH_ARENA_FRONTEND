@@ -194,47 +194,55 @@ body {
 
 /* Trang chủ: khung màu đêm. Đổi nghĩa các biến màu trong phạm vi .landing nên mọi khối bên trong tự theo. */
 .landing {
-  --paper: #070b1f;
-  --tint: #0d1436;
-  --surface: #121b42;
-  --line: rgba(255, 255, 255, 0.12);
-  --navy: #f3f6ff;
-  --muted: #aab6dc;
+  --paper: #09090b;
+  --tint: #0e0e11;
+  --surface: #141519;
+  --line: rgba(255, 255, 255, 0.1);
+  --navy: #fafafa;
+  --muted: #a1a1aa;
   --crimson: #ff6b81;
   --udu: #6ea8ff;
   --aiot: #2dd4bf;
-  --code: #050816;
-  --night: #070b1f;
+  --code: #0c0c0f;
+  --night: #09090b;
   --hot: linear-gradient(120deg, #f0245f, #ff5a36);
   --ux-page: var(--paper);
   --ux-surface: var(--surface);
-  --ux-surface-2: #1b2757;
-  --ux-surface-3: #27356f;
+  --ux-surface-2: #1b1b20;
+  --ux-surface-3: #2a2a31;
   --ux-ink: var(--navy);
   --ux-ink-2: var(--muted);
-  --ux-ink-3: #8f9cc6;
-  --ux-line: rgba(255, 255, 255, 0.1);
-  --ux-line-2: rgba(255, 255, 255, 0.22);
+  --ux-ink-3: #8b8b95;
+  --ux-line: rgba(255, 255, 255, 0.09);
+  --ux-line-2: rgba(255, 255, 255, 0.2);
   --ux-accent: #5cc8ff;
   --ux-accent-2: var(--aiot);
   --ux-accent-soft: rgba(92, 200, 255, 0.14);
-  --ux-accent-ink: #070b1f;
-  --ux-shadow: rgba(0, 0, 0, 0.4);
-  --ux-shadow-strong: rgba(0, 0, 0, 0.7);
-  background: var(--paper);
+  --ux-accent-ink: #09090b;
+  --ux-shadow: rgba(0, 0, 0, 0.5);
+  --ux-shadow-strong: rgba(0, 0, 0, 0.8);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 56px 56px;
   color: var(--navy);
 }
 .landing :focus-visible {
   outline-color: #5cc8ff;
 }
 .landing .ts-button {
-  --ts-fill: var(--hot);
+  --ts-fill: #fafafa;
+  --ts-label: #09090b;
+  border-radius: 999px;
+  padding-inline: 1.7em;
 }
 .landing .ts-button::before {
-  box-shadow: 0 16px 36px -14px rgba(240, 36, 95, 0.75);
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.25), 0 0 44px -8px rgba(92, 200, 255, 0.75);
 }
 .grad-text {
-  background: linear-gradient(100deg, #7dd3fc, #5eead4 55%, #a7f3d0);
+  background: linear-gradient(100deg, #e0f2fe, #5cc8ff 60%, #38bdf8);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -243,19 +251,31 @@ body {
 .ts-peek {
   background-color: var(--night);
   background-image:
-    radial-gradient(55% 65% at 85% 10%, rgba(59, 130, 246, 0.5), transparent 70%),
-    radial-gradient(45% 55% at 5% 95%, rgba(20, 184, 166, 0.32), transparent 72%),
-    radial-gradient(30% 35% at 55% 105%, rgba(240, 36, 95, 0.22), transparent 75%),
-    radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-  background-size: auto, auto, auto, 24px 24px;
+    radial-gradient(60% 55% at 50% 38%, rgba(92, 200, 255, 0.16), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+  background-size: auto, 56px 56px, 56px 56px;
 }
-.cta-night {
+.cta-net {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: -1;
+  inline-size: min(980px, 130vw);
+  block-size: min(980px, 130vw);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+/* Thẻ trên trang chủ: nền nhích sáng, viền tóc, quầng sáng theo con trỏ, nghiêng nhẹ ba chiều. */
+.landing .bg-surface.border {
   background-image:
-    radial-gradient(55% 80% at 50% 0%, rgba(59, 130, 246, 0.45), transparent 70%),
-    radial-gradient(40% 50% at 50% 110%, rgba(20, 184, 166, 0.3), transparent 72%),
-    radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
-  background-size: auto, auto, 24px 24px;
+    radial-gradient(380px circle at var(--mx, 50%) var(--my, -30%), rgba(92, 200, 255, 0.14), transparent 62%),
+    linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 140px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 30px 50px -36px #000;
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.35s var(--ux-ease), border-color 0.3s;
 }
+.landing .bg-surface.border:hover { border-color: rgba(92, 200, 255, 0.4); }
 
 /* Hiện dần khi cuộn tới */
 .reveal {
@@ -399,128 +419,145 @@ body {
 .arena-nav.is-active::after { transform: scaleX(1); }
 .arena-nav.is-active { background: rgba(15, 41, 66, 0.05); }
 
-/* ───────── Phần app: nền sáng, các dải đầu trang màu đêm ─────────
-   Nội dung làm việc (form, bảng, khung soạn mã) nằm trên nền sáng để dễ đọc. Thanh điều hướng,
-   thẻ tiêu đề đầu trang và chân trang gắn lớp .night để giữ khung màu đêm của trang chủ: trong
-   phạm vi .night, các lớp màu sáng (bg-white, text-slate-…) được đổi nghĩa ở khối dưới.
-   Vùng nào nằm trong .night mà cần giữ nền sáng thì gắn lớp .lit. */
-.arena-shell {
-  --paper: #f2f5fb;
-  --muted: #47556f;
-  --hot: linear-gradient(120deg, #f0245f, #ff5a36);
-  --navy: #0b1533;
-  --ux-ink: #0b1533;
-  --ux-surface-2: #e8edf6;
-  --ux-ink-3: #55637f;
-  color-scheme: light;
-  color: #0b1533;
-  background-color: var(--paper);
-  background-image: radial-gradient(rgba(11, 21, 51, 0.07) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-/* Chữ và điểm nhấn đậm hơn bản nhận diện gốc để tăng tương phản trên nền sáng. */
-.arena-shell :not(.night, .night *) {
-  &.text-\[\#0F2942\] { color: #0b1533; }
-  &.text-slate-500 { color: #55637f; }
-  &.text-slate-400 { color: #6b7893; }
-  &.text-slate-600 { color: #3d4a63; }
-  &.border-slate-200 { border-color: #d6deeb; }
-  &.border-slate-100, &.divide-slate-100 > * { border-color: #e4e9f2; }
-  &.bg-slate-50, &.bg-\[\#F7F8FA\], &.bg-\[\#F8FAFC\] { background-color: #f2f5fb; }
-  &.bg-\[\#0F2942\] { background-color: #1d3fd0; }
-  &.bg-\[\#173a5c\], &.hover\:bg-\[\#173a5c\]:hover { background-color: #1733ad; }
-  &.border-\[\#0F2942\], &.focus\:border-\[\#0F2942\]:focus { border-color: #1d3fd0; }
-  &.bg-\[\#C8102E\] { background-color: #f0245f; background-image: var(--hot); }
-  &.hover\:bg-\[\#a60d26\]:hover, &.hover\:bg-\[\#A60D25\]:hover { filter: brightness(1.08); }
-}
-.arena-shell .arena-card {
-  box-shadow: 0 1px 2px rgba(11, 21, 51, 0.05), 0 16px 32px -24px rgba(11, 21, 51, 0.3);
-}
-.arena-shell .u438-b:not([data-s="ok"]) { background: var(--hot); box-shadow: 0 12px 26px -12px rgba(240, 36, 95, 0.7); }
-
+/* ───────── Phần app: nền đen trung tính, một màu nhấn ─────────
+   Nền gần đen không ám màu, thẻ nhích sáng hơn nền một bậc và tách bằng viền tóc, chữ trắng.
+   Chỉ một màu nhấn (xanh da trời) cho thứ bấm được và thứ đang chọn; đỏ, xanh ngọc, vàng chỉ để
+   báo trạng thái và phân biệt UDU / AIoT. Gốc app gắn lớp .night: trong phạm vi đó các lớp màu
+   sáng (bg-white, text-slate-…) được đổi nghĩa ở khối dưới. Vùng cần giữ nền sáng gắn lớp .lit. */
 .night {
-  --paper: #070b1f;
-  --tint: #0d1436;
-  --surface: #121b42;
-  --line: rgba(255, 255, 255, 0.12);
-  --navy: #f3f6ff;
-  --muted: #aab6dc;
+  --paper: #09090b;
+  --tint: #0e0e11;
+  --surface: #131316;
+  --line: rgba(255, 255, 255, 0.1);
+  --navy: #fafafa;
+  --muted: #a1a1aa;
   --crimson: #ff6b81;
   --udu: #6ea8ff;
   --aiot: #2dd4bf;
+  --sky: #5cc8ff;
+  --hot: linear-gradient(120deg, #f0245f, #ff5a36);
   --ux-page: var(--paper);
   --ux-surface: var(--surface);
-  --ux-surface-2: #0d1436;
-  --ux-surface-3: #27356f;
+  --ux-surface-2: #1b1b20;
+  --ux-surface-3: #2a2a31;
   --ux-ink: var(--navy);
   --ux-ink-2: var(--muted);
-  --ux-ink-3: #8f9cc6;
-  --ux-line: rgba(255, 255, 255, 0.1);
-  --ux-line-2: rgba(255, 255, 255, 0.22);
-  --ux-shadow: rgba(0, 0, 0, 0.4);
-  --ux-shadow-strong: rgba(0, 0, 0, 0.7);
+  --ux-ink-3: #8b8b95;
+  --ux-line: rgba(255, 255, 255, 0.09);
+  --ux-line-2: rgba(255, 255, 255, 0.2);
+  --ux-shadow: rgba(0, 0, 0, 0.5);
+  --ux-shadow-strong: rgba(0, 0, 0, 0.8);
   color-scheme: dark;
   color: var(--navy);
 }
-.night :focus-visible { outline-color: #5cc8ff; }
-.night .lit { color-scheme: light; color: #0f2942; }
-.night .u416-thumb { background: #27356f; }
-.arena-shell .arena-header {
-  background-color: #0b1230;
+.arena-shell {
+  background-color: var(--paper);
   background-image:
-    radial-gradient(45% 120% at 90% 0%, rgba(59, 130, 246, 0.45), transparent 70%),
-    radial-gradient(35% 110% at 60% 110%, rgba(20, 184, 166, 0.3), transparent 72%),
-    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-  background-size: auto, auto, 18px 18px;
-  border-color: transparent;
-  box-shadow: 0 24px 48px -30px rgba(11, 21, 51, 0.6);
+    radial-gradient(900px 420px at 50% -120px, rgba(92, 200, 255, 0.1), transparent 70%),
+    linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: auto, 56px 56px, 56px 56px;
+  background-repeat: no-repeat, repeat, repeat;
+}
+.night :focus-visible { outline-color: var(--sky); }
+.night .lit { color-scheme: light; color: #0f2942; }
+.night .u416-thumb { background: #2a2a31; }
+/* Thẻ: sáng hơn nền hai bậc, mép trên bắt sáng, quầng xanh đi theo con trỏ. */
+.arena-shell .arena-card {
+  background-image:
+    radial-gradient(420px circle at var(--mx, 50%) var(--my, -40%), rgba(var(--glow, 92, 200, 255), 0.13), transparent 62%),
+    linear-gradient(rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 150px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 30px 50px -38px #000;
+}
+.arena-shell .arena-card:hover { border-color: rgba(var(--glow, 92, 200, 255), 0.32); }
+/* Ô số liệu: mỗi ô một màu nhấn ở mép trên, nghiêng theo con trỏ. */
+.arena-shell .arena-stat {
+  box-shadow: inset 0 2px 0 rgba(var(--glow, 92, 200, 255), 0.75), 0 30px 50px -38px #000;
+  background-image:
+    radial-gradient(260px 120px at 18% 0%, rgba(var(--glow, 92, 200, 255), 0.2), transparent 75%),
+    radial-gradient(320px circle at var(--mx, 50%) var(--my, -40%), rgba(var(--glow, 92, 200, 255), 0.14), transparent 62%);
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+}
+.arena-shell .arena-stat:hover {
+  transform: perspective(800px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px);
+  border-color: rgba(var(--glow, 92, 200, 255), 0.4);
+  box-shadow: inset 0 2px 0 rgba(var(--glow, 92, 200, 255), 0.9), 0 30px 50px -34px rgba(var(--glow, 92, 200, 255), 0.45);
+}
+.arena-shell .arena-stat:nth-child(4n + 2) { --glow: 45, 212, 191; }
+.arena-shell .arena-stat:nth-child(4n + 3) { --glow: 255, 194, 51; }
+.arena-shell .arena-stat:nth-child(4n + 4) { --glow: 255, 107, 129; }
+/* Nút chính: viên thuốc trắng chữ đen; nút quan trọng nhất của màn giữ dải đỏ cam. */
+.arena-shell .arena-btn { border-radius: 999px; }
+.arena-shell .arena-btn.bg-\[\#0F2942\] { background-color: #fafafa; color: #09090b; box-shadow: 0 0 28px -8px rgba(92, 200, 255, 0.7); }
+.arena-shell .arena-btn.bg-\[\#0F2942\]:hover { background-color: #e4e4e7; }
+.arena-header-net {
+  position: absolute;
+  right: -30px;
+  top: 50%;
+  inline-size: 330px;
+  block-size: 330px;
+  translate: 0 -50%;
+  opacity: 0.85;
+  pointer-events: none;
+}
+@media (max-width: 640px) { .arena-header-net { right: -150px; opacity: 0.45; } }
+.arena-shell .arena-header {
+  background-color: #0e0e11;
+  background-image: radial-gradient(520px 260px at 85% 50%, rgba(92, 200, 255, 0.2), transparent 70%);
+  background-size: auto;
+  background-repeat: no-repeat;
+  border-color: rgba(255, 255, 255, 0.09);
+  box-shadow: none;
 }
 .arena-shell .arena-header::after { background: none; }
-.arena-shell .arena-header-glow { opacity: 0.6; }
-.arena-shell header.night:not(.arena-header) { background-color: rgba(7, 11, 31, 0.92); border-color: rgba(255, 255, 255, 0.08); }
-.arena-shell footer.night { background-color: #070b1f; }
-.arena-shell .arena-nav.is-active { background: rgba(255, 255, 255, 0.1); }
-.arena-shell .arena-nav::after { background: linear-gradient(90deg, #7dd3fc, #5eead4); }
+.arena-shell .arena-header-glow { display: none; }
+.arena-shell > header { background-color: rgba(9, 9, 11, 0.82); border-color: rgba(255, 255, 255, 0.08); }
+.arena-shell > footer, .arena-shell footer.night { background-color: transparent; }
+.arena-shell .arena-nav.is-active { background: rgba(255, 255, 255, 0.07); }
+.arena-shell .arena-nav::after { background: var(--sky); }
+.arena-shell .u438-b:not([data-s="ok"]) { background: var(--hot); box-shadow: 0 12px 26px -14px rgba(240, 36, 95, 0.8); }
+.arena-shell .arena-overlay { background: rgba(0, 0, 0, 0.72); }
 
 :is(.night, .night *):not(.lit, .lit *) {
   /* chữ */
-  &.text-\[\#0F2942\], &.text-slate-800, &.hover\:text-\[\#0F2942\]:hover, &.text-\[\#173a5c\], &.hover\:text-\[\#173a5c\]:hover { color: #f3f6ff; }
-  &.text-slate-700 { color: #dbe3fb; }
-  &.text-slate-600 { color: #b9c5e8; }
-  &.text-slate-500, &.disabled\:text-slate-500:disabled { color: #9aa7d1; }
-  &.text-slate-400 { color: #8391bd; }
-  &.placeholder\:text-slate-400::placeholder { color: #7381ad; }
+  &.text-\[\#0F2942\], &.text-slate-800, &.hover\:text-\[\#0F2942\]:hover, &.text-\[\#173a5c\], &.hover\:text-\[\#173a5c\]:hover { color: #fafafa; }
+  &.text-slate-700 { color: #e4e4e7; }
+  &.text-slate-600 { color: #c8c8d0; }
+  &.text-slate-500, &.disabled\:text-slate-500:disabled { color: #a1a1aa; }
+  &.text-slate-400 { color: #8b8b95; }
+  &.placeholder\:text-slate-400::placeholder { color: #71717a; }
   &.text-\[\#1D4ED8\] { color: #6ea8ff; }
   &.text-\[\#0F766E\] { color: #2dd4bf; }
   &.text-\[\#C8102E\] { color: #ff6b81; }
   &.text-rose-600, &.text-rose-700, &.text-rose-800, &.text-rose-900 { color: #ff9aa9; }
   &.text-emerald-600, &.text-emerald-700, &.text-emerald-800, &.text-emerald-900 { color: #6ee7b7; }
   &.text-amber-600, &.text-amber-800, &.text-amber-900 { color: #fcd34d; }
-  /* nền */
-  &.bg-white { background-color: #121b42; }
-  &.bg-white\/90 { background-color: rgba(18, 27, 66, 0.9); }
-  &.bg-slate-50, &.bg-slate-50\/70, &.bg-\[\#F7F8FA\], &.bg-\[\#F8FAFC\], &.disabled\:bg-slate-50:disabled { background-color: #0d1436; }
-  &.bg-slate-100, &.hover\:bg-slate-50:hover, &.hover\:bg-slate-50\/70:hover { background-color: #1b2757; }
-  &.bg-slate-200, &.bg-slate-300, &.hover\:bg-slate-100:hover { background-color: #27356f; }
-  &.bg-\[\#0F2942\] { background-color: #2f5bd8; }
-  &.bg-\[\#173a5c\], &.hover\:bg-\[\#173a5c\]:hover { background-color: #4674ee; }
+  /* nền: trang < thẻ < ô chìm < ô đang rê */
+  &.bg-white { background-color: #15161b; }
+  &.bg-white\/90 { background-color: rgba(9, 9, 11, 0.82); }
+  &.bg-slate-50, &.bg-slate-50\/70, &.bg-\[\#F7F8FA\], &.bg-\[\#F8FAFC\], &.disabled\:bg-slate-50:disabled { background-color: #1b1b20; }
+  &.bg-slate-100, &.hover\:bg-slate-50:hover, &.hover\:bg-slate-50\/70:hover { background-color: #222228; }
+  &.bg-slate-200, &.bg-slate-300, &.hover\:bg-slate-100:hover { background-color: #2c2c34; }
+  &.bg-\[\#111827\] { background-color: #0c0c0f; }
+  &.bg-\[\#0F2942\] { background-color: #2f6bff; }
+  &.bg-\[\#173a5c\], &.hover\:bg-\[\#173a5c\]:hover { background-color: #4a80ff; }
   &.bg-\[\#C8102E\] { background-color: #f0245f; background-image: var(--hot); }
   &.hover\:bg-\[\#a60d26\]:hover, &.hover\:bg-\[\#A60D25\]:hover { background-color: #ff3d73; filter: brightness(1.1); }
-  &.bg-rose-50, &.bg-red-50 { background-color: rgba(255, 107, 129, 0.13); }
-  &.bg-emerald-50, &.bg-emerald-50\/70, &.bg-emerald-100, &.hover\:bg-emerald-100:hover, &.bg-teal-50, &.bg-\[\#F0FDFA\] { background-color: rgba(45, 212, 191, 0.13); }
-  &.bg-amber-50 { background-color: rgba(255, 194, 51, 0.13); }
-  &.bg-blue-50, &.bg-blue-50\/70, &.bg-blue-50\/60, &.bg-blue-100, &.hover\:bg-blue-100:hover, &.bg-\[\#EFF6FF\] { background-color: rgba(110, 168, 255, 0.15); }
+  &.bg-rose-50, &.bg-red-50 { background-color: rgba(255, 107, 129, 0.12); }
+  &.bg-emerald-50, &.bg-emerald-50\/70, &.bg-emerald-100, &.hover\:bg-emerald-100:hover, &.bg-teal-50, &.bg-\[\#F0FDFA\] { background-color: rgba(45, 212, 191, 0.12); }
+  &.bg-amber-50 { background-color: rgba(255, 194, 51, 0.12); }
+  &.bg-blue-50, &.bg-blue-50\/70, &.bg-blue-50\/60, &.bg-blue-100, &.hover\:bg-blue-100:hover, &.bg-\[\#EFF6FF\] { background-color: rgba(110, 168, 255, 0.13); }
   /* viền */
-  &.border-slate-100 { border-color: rgba(255, 255, 255, 0.08); }
-  &.border-slate-200 { border-color: rgba(255, 255, 255, 0.13); }
-  &.border-slate-300 { border-color: rgba(255, 255, 255, 0.22); }
-  &.divide-slate-100 > * { border-color: rgba(255, 255, 255, 0.08); }
-  &.border-\[\#0F2942\], &.focus\:border-\[\#0F2942\]:focus { border-color: #6ea8ff; }
+  &.border-slate-100 { border-color: rgba(255, 255, 255, 0.07); }
+  &.border-slate-200 { border-color: rgba(255, 255, 255, 0.1); }
+  &.border-slate-300 { border-color: rgba(255, 255, 255, 0.2); }
+  &.divide-slate-100 > * { border-color: rgba(255, 255, 255, 0.07); }
+  &.border-\[\#0F2942\], &.focus\:border-\[\#0F2942\]:focus { border-color: #5cc8ff; }
   &.border-\[\#1D4ED8\], &.border-blue-100, &.border-blue-200 { border-color: rgba(110, 168, 255, 0.4); }
   &.border-\[\#0F766E\], &.border-emerald-100, &.border-emerald-200, &.border-teal-200 { border-color: rgba(45, 212, 191, 0.35); }
   &.border-rose-200 { border-color: rgba(255, 107, 129, 0.38); }
   &.border-amber-200 { border-color: rgba(255, 194, 51, 0.38); }
-  &.ring-\[\#0F2942\]\/10, &.ring-\[\#0F2942\]\/20, &.focus\:ring-\[\#0F2942\]\/10:focus, &.focus\:ring-\[\#0F2942\]\/20:focus { --tw-ring-color: rgba(110, 168, 255, 0.3); }
-  &.accent-\[\#0F2942\] { accent-color: #6ea8ff; }
+  &.ring-\[\#0F2942\]\/10, &.ring-\[\#0F2942\]\/20, &.focus\:ring-\[\#0F2942\]\/10:focus, &.focus\:ring-\[\#0F2942\]\/20:focus { --tw-ring-color: rgba(92, 200, 255, 0.3); }
+  &.accent-\[\#0F2942\] { accent-color: #5cc8ff; }
   &.accent-\[\#0F766E\] { accent-color: #2dd4bf; }
 }

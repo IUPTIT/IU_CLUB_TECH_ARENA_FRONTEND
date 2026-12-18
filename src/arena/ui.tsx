@@ -1,5 +1,7 @@
 'use client';
 
+import { Net3D } from '@/components/Net3D';
+
 // Bộ nguyên tố dùng chung cho mọi màn trong khung app. Màn nào cũng ráp từ đây,
 // không tự nặn biến thể riêng: một nút, một badge, một ô nhập trông như nhau ở mọi nơi.
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -29,7 +31,7 @@ export function PageHeader({
 }) {
   return (
     <header className="night arena-header relative overflow-hidden rounded-3xl border border-slate-200 bg-white px-5 py-6 sm:px-8 sm:py-7">
-      <div className="arena-header-glow" aria-hidden="true" />
+      <Net3D variant="globe" count={150} className="arena-header-net" />
       <div className="relative z-[1] flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
           <h1 className="text-2xl sm:text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-[#0F2942]">

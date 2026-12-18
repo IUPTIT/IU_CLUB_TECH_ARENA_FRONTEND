@@ -10,7 +10,9 @@ Giọng: nói với học sinh bằng "bạn", câu ngắn, tiếng Việt thư�
 ## Bộ mặt
 - Sáng, nổi nhẹ, không dark mode (đổi từ phẳng theo yêu cầu "hiện đại hơn, có hiệu ứng"). Nền trang `#F7F8FA` có lưới chấm 24px; card trắng viền 1px `slate-200`, bo 16px, bóng rất mềm (`.arena-card`); đầu trang là một thẻ lớn có hai quầng màu UDU/AIoT trôi chậm.
 - Màu: navy `#0F2942` (chữ, nút chính), đỏ `#C8102E` (một việc quan trọng nhất của màn), UDU `#1D4ED8`, AIoT `#0F766E`, nền code `#111827`.
-- Trang chủ dùng khung màu đêm (biến màu đổi nghĩa trong `.landing` ở `globals.css`). Phần app dùng nền sáng cho nội dung làm việc; thanh điều hướng, thẻ tiêu đề đầu trang và chân trang gắn lớp `.night` để giữ màu đêm của trang chủ. Trong `.night`, các lớp màu sáng (bg-white, text-slate-…) được đổi nghĩa; vùng cần giữ nền sáng bên trong gắn lớp `.lit`. Nút chính trong app màu xanh `#1D3FD0`, nút việc quan trọng nhất dùng dải `--hot`.
+- Trang chủ và phần app dùng chung khung nền đen trung tính (`#09090B`), chữ trắng, một màu nhấn xanh da trời `#5CC8FF`; nút chính là viên thuốc trắng chữ đen, nút việc quan trọng nhất trong app dùng dải `--hot`. Đỏ, xanh ngọc, vàng chỉ báo trạng thái và phân biệt UDU / AIoT. Biến màu đổi nghĩa trong `.landing` và `.night` (gốc app) ở `globals.css`; vùng cần giữ nền sáng gắn lớp `.lit`.
+- Thẻ sáng hơn nền hai bậc, viền tóc, mép trên bắt sáng; ô số liệu mỗi ô một màu nhấn.
+- Cảnh 3D: `src/components/Net3D.tsx` vẽ mạng điểm ba chiều trên canvas (dãy núi ở phần mở đầu, vòng ở phần kêu gọi, quả cầu ở thẻ tiêu đề trong app), không dùng thư viện ngoài. `src/components/PointerFx.tsx` cho quầng sáng theo con trỏ và độ nghiêng 3D của thẻ. Cả hai tắt khi người dùng tắt chuyển động.
 - Font: Be Vietnam Pro; JetBrains Mono chỉ cho số và mã nguồn (`font-mono tabular-nums`).
 - Icon: lucide-react, `strokeWidth={1.75}`. Không emoji.
 
