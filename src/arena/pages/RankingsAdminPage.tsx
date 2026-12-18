@@ -1,0 +1,59 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { Page, PageHeader, Segmented, buttonClass } from '../ui';
+import { AppealsSection } from './rankings/AppealsSection';
+import { CertificateSection } from './rankings/CertificateSection';
+import { LeaderboardsSection } from './rankings/LeaderboardsSection';
+import { OutreachSection } from './rankings/OutreachSection';
+
+type SubTab = 'leaderboards' | 'outreach' | 'appeals' | 'certificate';
+
+export const RankingsAdminPage: React.FC = () => {
+  const [subTab, setSubTab] = useState<SubTab>('leaderboards');
+
+  return (
+    <Page>
+      <PageHeader
+        title="Bảng xếp hạng"
+        description="Bảng Vòng tính lại từ đầu sau mỗi vòng, Bảng Toàn mùa cộng điểm Code của cả ba đêm thi. Bảng chỉ hiện họ tên, biệt danh, trường và khối lớp; không hiện số điện thoại, email hay ngày sinh."
+        actions={
+          <Link
+            href="/quan-tri"
+            data-testid="rankings-subtab-admin"
+            className={buttonClass('ghost', 'sm')}
+          >
+            Dành cho Ban Tổ chức
+          </Link>
+        }
+      />
+
+      <Segmented<SubTab>
+        label="Các mục của trang xếp hạng"
+        value={subTab}
+        onChange={setSubTab}
+        options={[
+          { value: 'leaderboards', label: 'Bảng xếp hạng', testId: 'rankings-subtab-leaderboards' },
+          { value: 'outreach', label: 'Lan tỏa', testId: 'rankings-subtab-outreach' },
+          { value: 'appeals', label: 'Khiếu nại', testId: 'rankings-subtab-appeals' },
+          { value: 'certificate', label: 'Tra cứu chứng nhận', testId: 'rankings-subtab-certificate' },
+        ]}
+      />
+
+      {/* Giữ cả bốn mục trong cây để chuyển mục không làm mất nội dung đang nhập. */}
+      <div hidden={subTab !== 'leaderboards'}>
+        <LeaderboardsSection />
+      </div>
+      <div hidden={subTab !== 'outreach'}>
+        <OutreachSection />
+      </div>
+      <div hidden={subTab !== 'appeals'}>
+        <AppealsSection />
+      </div>
+      <div hidden={subTab !== 'certificate'}>
+        <CertificateSection />
+      </div>
+    </Page>
+  );
+};
