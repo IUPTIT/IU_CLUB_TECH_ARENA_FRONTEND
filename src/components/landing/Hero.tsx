@@ -1,0 +1,85 @@
+import Link from "next/link";
+import type { CSSProperties } from "react";
+import { CompanionFigure } from "@/components/CompanionFigure";
+import "./hero.css";
+
+const WINDOW_X = [58, 98, 138, 256, 296, 336];
+const WINDOW_Y = [132, 192];
+
+function School() {
+  return (
+    <svg viewBox="0 0 424 300" role="img" aria-label="Ngôi trường có cửa sổ sáng tắt chập chờn">
+      <line x1="8" y1="270" x2="412" y2="270" stroke="#DCE7FA" strokeWidth="2.2" strokeLinecap="round" />
+      {/* Hai dãy nhà */}
+      <rect x="40" y="112" width="340" height="158" fill="#10284B" stroke="#DCE7FA" strokeWidth="2.2" />
+      <line x1="40" y1="176" x2="380" y2="176" stroke="#DCE7FA" strokeWidth="1.4" opacity=".35" />
+      {/* Tháp đồng hồ */}
+      <path d="M172 62L210 30L248 62Z" fill="#E5173F" stroke="#DCE7FA" strokeWidth="2.2" strokeLinejoin="round" />
+      <rect x="180" y="62" width="60" height="208" fill="#10284B" stroke="#DCE7FA" strokeWidth="2.2" />
+      <circle cx="210" cy="92" r="16" fill="#FFFFFF" stroke="#DCE7FA" strokeWidth="2.2" />
+      <line className="school-clock-hand" x1="210" y1="92" x2="210" y2="80" stroke="#C8102E" strokeWidth="2.4" strokeLinecap="round" />
+      <line x1="210" y1="92" x2="217" y2="96" stroke="#0F2942" strokeWidth="2.4" strokeLinecap="round" />
+      {/* Cửa sổ */}
+      {WINDOW_Y.flatMap((y, row) =>
+        WINDOW_X.map((x, col) => {
+          const i = row * WINDOW_X.length + col;
+          return (
+            <g key={`${x}-${y}`}>
+              <rect x={x} y={y} width="26" height="30" rx="2" fill="#050E1F" />
+              <rect
+                className="school-win"
+                x={x}
+                y={y}
+                width="26"
+                height="30"
+                rx="2"
+                style={
+                  {
+                    "--dur": `${3.1 + ((i * 7) % 5) * 0.7}s`,
+                    "--delay": `${-((i * 13) % 9) * 0.45}s`,
+                    "--still": i % 3 === 0 ? 1 : 0,
+                  } as CSSProperties
+                }
+              />
+              <line x1={x + 13} y1={y} x2={x + 13} y2={y + 30} stroke="#10284B" strokeWidth="1.6" />
+            </g>
+          );
+        }),
+      )}
+      {/* Cổng */}
+      <rect x="195" y="222" width="30" height="48" fill="#FFC233" stroke="#DCE7FA" strokeWidth="2.2" />
+      <rect className="school-gate" x="195" y="222" width="30" height="48" fill="#050E1F" />
+      {/* Cột cờ */}
+      <line x1="398" y1="270" x2="398" y2="150" stroke="#DCE7FA" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M398 152H418L412 161L418 170H398Z" fill="#E5173F" />
+    </svg>
+  );
+}
+
+export function Hero() {
+  return (
+    <section className="ts-peek">
+      <h1 className="title">
+        Giải cứu <em>Trường Thông Minh</em>
+      </h1>
+      <p className="context">
+        Cuộc thi lập trình trực tuyến, miễn phí cho học sinh lớp 10–12 cả nước. Ba đêm thi, 92 giải
+        thưởng, tổng 52 triệu đồng.
+      </p>
+      <div className="work">
+        <CompanionFigure id="byte" lookUp onDark />
+      </div>
+      <div className="action">
+        <Link href="/dang-ky" className="ts-button">
+          Đăng ký dự thi
+        </Link>
+        <small>
+          Mở đăng ký <span className="num">01/01 – 15/01/2027</span>
+        </small>
+      </div>
+      <div className="other">
+        <School />
+      </div>
+    </section>
+  );
+}
