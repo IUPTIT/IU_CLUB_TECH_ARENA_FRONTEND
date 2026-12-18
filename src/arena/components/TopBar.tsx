@@ -92,7 +92,8 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenTour }) => {
             </span>
           </div>
 
-          {onOpenTour && (
+          {/* Hướng dẫn dành cho thí sinh và khách; tài khoản Ban Tổ chức không cần. */}
+          {onOpenTour && !isAdmin && (
             <button
               type="button"
               data-testid="open-quick-tour-btn"
