@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { Page, PageHeader, Segmented, buttonClass } from '../ui';
+import { useArena } from '../context/ArenaContext';
 import { AppealsSection } from './rankings/AppealsSection';
 import { CertificateSection } from './rankings/CertificateSection';
 import { LeaderboardsSection } from './rankings/LeaderboardsSection';
@@ -12,20 +13,20 @@ type SubTab = 'leaderboards' | 'outreach' | 'appeals' | 'certificate';
 
 export const RankingsAdminPage: React.FC = () => {
   const [subTab, setSubTab] = useState<SubTab>('leaderboards');
+  const isAdmin = useArena().state.role === 'admin';
 
   return (
     <Page className="fx-rise">
       <PageHeader
         title="Bảng xếp hạng"
         description="Bảng Vòng tính lại từ đầu sau mỗi vòng, Bảng Toàn mùa cộng điểm Code của cả ba đêm thi. Bảng chỉ hiện họ tên, biệt danh, trường và khối lớp; không hiện số điện thoại, email hay ngày sinh."
+        // Lối sang khu quản trị chỉ hiện khi đang đăng nhập bằng tài khoản Ban Tổ chức.
         actions={
-          <Link
-            href="/quan-tri"
-            data-testid="rankings-subtab-admin"
-            className={buttonClass('ghost', 'sm')}
-          >
-            Dành cho Ban Tổ chức
-          </Link>
+          isAdmin ? (
+            <Link href="/quan-tri" data-testid="rankings-subtab-admin" className={buttonClass('outline', 'sm')}>
+              Mở khu quản trị
+            </Link>
+          ) : undefined
         }
       />
 
