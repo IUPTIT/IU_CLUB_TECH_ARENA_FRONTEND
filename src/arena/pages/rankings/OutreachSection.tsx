@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { ImageUp, Inbox, Send } from 'lucide-react';
+import { apiEnabled } from '../../api/client';
 import { useArena } from '../../context/ArenaContext';
 import type { RoundNumber } from '../../types';
 import { Button, Card, CardTitle, EmptyState, Field, Notice, buttonClass, cx, inputClass } from '../../ui';
@@ -14,16 +15,21 @@ export const OutreachSection: React.FC = () => {
   // Outreach Submit Form
   const [outRound, setOutRound] = useState<RoundNumber>(1);
   const [outType, setOutType] = useState<'SHARE_5' | 'VIEWPOINT_10'>('SHARE_5');
-  const [outUrl, setOutUrl] = useState('https://facebook.com/posts/ript-arena-2027-demo');
+  const [outUrl, setOutUrl] = useState(apiEnabled ? '' : 'https://facebook.com/posts/ript-arena-2027-demo');
   const [outCaption, setOutCaption] = useState(
     `Vừa hoàn thành thử thách Giải cứu Trường Thông Minh RIPT Tech Arena 2026–2027! Mã dự thi: ${state.profile.shareCode}`
   );
-  const [outProofFile, setOutProofFile] = useState('anh_chup_cong_khai.png');
+  const [outProofFile, setOutProofFile] = useState(apiEnabled ? '' : 'anh_chup_cong_khai.png');
+  const [outFile, setOutFile] = useState<File | null>(null);
+  const [sending, setSending] = useState(false);
   const [outFeedback, setOutFeedback] = useState<{ ok: boolean; msg: string } | null>(null);
 
-  const handleSubmitOutreach = (e: React.FormEvent) => {
+  const handleSubmitOutreach = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = submitOutreach({
+    if (sending) return;
+    setSending(true);
+    const res = await submitOutreach({
+      imageFile: outFile,
       round: outRound,
       type: outType,
       url: outUrl,
@@ -37,8 +43,13 @@ export const OutreachSection: React.FC = () => {
         ok: true,
         msg: 'Đã gửi minh chứng. Ban Tổ chức duyệt trong 3 ngày làm việc; điểm được cộng vào Bảng Vòng sau khi duyệt.',
       });
-      setOutUrl(`https://facebook.com/posts/ript-arena-2027-${Date.now().toString().slice(-4)}`);
+      setOutUrl(apiEnabled ? '' : `https://facebook.com/posts/ript-arena-2027-${Date.now().toString().slice(-4)}`);
+      if (apiEnabled) {
+        setOutFile(null);
+        setOutProofFile('');
+      }
     }
+    setSending(false);
   };
 
   const mySubmissions = state.outreachQueue.filter((o) => o.contestantId === state.profile.id);
@@ -145,10 +156,13 @@ export const OutreachSection: React.FC = () => {
                 className="sr-only"
                 onChange={(e) => {
                   const file = e.target.files?.[0];
-                  if (file) setOutProofFile(file.name);
+                  if (file) {
+                    setOutProofFile(file.name);
+                    setOutFile(file);
+                  }
                 }}
               />
-              <span className="min-w-0 break-all font-mono text-xs text-slate-600">{outProofFile}</span>
+              <span className="min-w-0 break-all font-mono text-xs text-slate-600">{outProofFile || 'Chưa chọn ảnh'}</span>
             </div>
           </Field>
 
@@ -156,7 +170,7 @@ export const OutreachSection: React.FC = () => {
             <Notice tone={outFeedback.ok ? 'success' : 'danger'}>{outFeedback.msg}</Notice>
           )}
 
-          <Button type="submit" variant="accent" data-testid="submit-outreach-btn">
+          <Button type="submit" variant="accent" data-testid="submit-outreach-btn" disabled={sending}>
             <Send className="h-4 w-4" strokeWidth={1.75} />
             Gửi minh chứng
           </Button>

@@ -242,6 +242,7 @@ export interface BoardEntry {
   grade: 10 | 11 | 12;
   companion: string;
   roundCodeScores: ByRound;
+  roundShareScores: ByRound;
   roundPenalties: ByRound;
   roundBossSolved: ByRound;
   roundUduScores: ByRound;
@@ -249,6 +250,36 @@ export interface BoardEntry {
   lastAcceptedMinuteByRound: ByRound;
   labAcceptedByRound: ByRound;
   roundsParticipated: (1 | 2 | 3)[];
+}
+
+export type ProofType = 'SHARE_5' | 'VIEWPOINT_10';
+export type ProofStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'REVOKED_SECOND_CHECK';
+export interface ServerProof {
+  id: string;
+  roundNo: 1 | 2 | 3;
+  proofType: ProofType;
+  publicUrl: string;
+  imageName: string;
+  contentText: string;
+  status: ProofStatus;
+  pointsAwarded: number;
+  reviewNote: string;
+  submittedAt: string;
+}
+/** Dòng trong hàng đợi duyệt: chỉ có mã dự thi, biệt danh và trường của thí sinh. */
+export interface ReviewProof extends ServerProof {
+  hasImage: boolean;
+  reviewedBy: string;
+  secondCheckedBy: string;
+  contestant: { code: string; nickname: string; schoolName: string } | null;
+}
+export interface ProofInput {
+  roundNo: number;
+  proofType: ProofType;
+  publicUrl: string;
+  contentText: string;
+  imageHash?: string;
+  imageName?: string;
 }
 
 export interface SubmitInput {
@@ -299,6 +330,8 @@ export const api = {
   saveDraft: (key: string, kind: 'code' | 'blockly', content: string) =>
     call<{ savedAt: string }>('PUT', `/drafts/${encodeURIComponent(key)}`, { token: getSessionToken(), body: { kind, content } }),
   solveCipher: (roundNo: number) => call<null>('POST', '/me/ciphers', { token: getSessionToken(), body: { roundNo } }),
+  submitProof: (body: ProofInput) => call<{ proof: ServerProof }>('POST', '/outreach', { token: getSessionToken(), body }),
+  myProofs: () => call<{ proofs: ServerProof[] }>('GET', '/outreach/mine', { token: getSessionToken() }),
   leaderboardEntries: () => call<{ entries: BoardEntry[] }>('GET', '/leaderboards/entries'),
 };
 
@@ -334,6 +367,10 @@ export const adminApi = {
   verifyProblem: (id: string, reason: string) =>
     staff<{ problem: AdminProblem }>('POST', `/admin/problems/${id}/verify`, { reason }),
   deleteProblem: (id: string, reason: string) => staff<{ deleted: boolean }>('DELETE', `/admin/problems/${id}`, { reason }),
+  outreach: (params: { status?: string; roundNo?: number; page?: number }) =>
+    staff<{ total: number; page: number; pageSize: number; proofs: ReviewProof[] }>('GET', `/admin/outreach${qs(params)}`),
+  reviewOutreach: (id: string, action: 'APPROVE' | 'REJECT' | 'REVOKE_SECOND_CHECK', reason = '') =>
+    staff<{ status: ProofStatus; pointsAwarded: number }>('POST', `/admin/outreach/${id}/review`, { action, reason }),
   auditLogs: (params: { q?: string; action?: string; page?: number }) =>
     staff<{ total: number; page: number; pageSize: number; logs: AuditEntry[] }>('GET', `/admin/audit-logs${qs(params)}`),
 };

@@ -25,6 +25,7 @@ import {
   apiEnabled,
   getSessionToken,
   type BoardEntry,
+  type ServerProof,
   type ServerLanguage,
   type ServerStanding,
   type SubmitInput,
@@ -170,7 +171,7 @@ const fromBoardEntry = (e: BoardEntry): SeedContestant => ({
   className: '',
   companion: e.companion as SeedContestant['companion'],
   roundCodeScores: byRound(e.roundCodeScores),
-  roundShareScores: { 1: 0, 2: 0, 3: 0 },
+  roundShareScores: byRound(e.roundShareScores ?? {}),
   roundPenalties: byRound(e.roundPenalties),
   roundBossSolved: byRound(e.roundBossSolved),
   roundUduScores: byRound(e.roundUduScores),
@@ -180,6 +181,28 @@ const fromBoardEntry = (e: BoardEntry): SeedContestant => ({
   awardsCount: 0,
   lastAcceptedMinuteByRound: byRound(e.lastAcceptedMinuteByRound),
 });
+
+const fromProof = (p: ServerProof, profile: ContestantProfile): OutreachSubmission => ({
+  id: p.id,
+  contestantId: profile.id,
+  contestantName: profile.fullName,
+  schoolName: profile.schoolName,
+  round: p.roundNo,
+  type: p.proofType,
+  url: p.publicUrl,
+  captionOrEssay: p.contentText,
+  imageProofName: p.imageName,
+  shareCodeUsed: profile.shareCode,
+  submittedAt: new Date(p.submittedAt).toLocaleString('vi-VN'),
+  status: p.status === 'REVOKED_SECOND_CHECK' ? 'REVOKED' : p.status,
+  pointsAwarded: p.pointsAwarded,
+  reviewerNote: p.reviewNote || undefined,
+});
+
+async function sha256Hex(file: File): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 function loadState(): ArenaPersistedState {
   try {
@@ -259,7 +282,9 @@ export interface ArenaContextValue {
     url: string;
     captionOrEssay: string;
     imageProofName: string;
-  }) => { ok: boolean; error?: string };
+    /** Tệp ảnh đã chọn; có máy chủ thì gửi kèm mã băm của ảnh để chặn nộp trùng. */
+    imageFile?: File | null;
+  }) => Promise<{ ok: boolean; error?: string }>;
   reviewOutreach: (
     id: string,
     action: 'APPROVE' | 'REJECT' | 'REVOKE_SECOND_CHECK',
@@ -333,8 +358,19 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       .catch(() => undefined);
   }, []);
 
+  const pullProofs = useCallback(() => {
+    if (!online()) return;
+    api
+      .myProofs()
+      .then(({ proofs }) =>
+        setState((prev) => ({ ...prev, outreachQueue: proofs.map((p) => fromProof(p, prev.profile)) })),
+      )
+      .catch(() => undefined);
+  }, []);
+
   const pullProgress = useCallback(() => {
     if (!online()) return;
+    pullProofs();
     api
       .progress()
       .then((p) =>
@@ -354,7 +390,7 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           setState((prev) => ({ ...prev, singleSessionAlert: true }));
         }
       });
-  }, []);
+  }, [pullProofs]);
 
   const flushDrafts = useCallback(() => {
     if (!online() || dirtyDrafts.current.size === 0) return;
@@ -701,7 +737,7 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         ...prev,
         // Có máy chủ thì tiến độ thuộc về tài khoản: đăng xuất là dọn khỏi máy này, để người đăng nhập sau không thấy bài của người trước.
         ...(apiEnabled
-          ? { contestProgress: {}, labAcceptedIds: [], solvedCiphers: [], xpPoints: 0, codeDrafts: {}, blocklyDrafts: {} }
+          ? { contestProgress: {}, labAcceptedIds: [], solvedCiphers: [], xpPoints: 0, codeDrafts: {}, blocklyDrafts: {}, outreachQueue: [] }
           : {}),
         profile: {
           ...DEFAULT_PROFILE,
@@ -895,7 +931,24 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     dismissSingleSessionAlert: () =>
       setState((prev) => ({ ...prev, singleSessionAlert: false })),
 
-    submitOutreach: ({ round, type, url, captionOrEssay, imageProofName }) => {
+    submitOutreach: async ({ round, type, url, captionOrEssay, imageProofName, imageFile }) => {
+      if (online()) {
+        try {
+          const imageHash = imageFile ? await sha256Hex(imageFile) : undefined;
+          await api.submitProof({
+            roundNo: round,
+            proofType: type,
+            publicUrl: url.trim(),
+            contentText: captionOrEssay.trim(),
+            imageHash,
+            imageName: imageFile?.name,
+          });
+          pullProofs();
+          return { ok: true };
+        } catch (err) {
+          return { ok: false, error: err instanceof ApiError ? err.message : 'Không gửi được minh chứng. Bạn thử lại.' };
+        }
+      }
       const normalizedUrl = url.trim().toLowerCase();
       if (!normalizedUrl) {
         return { ok: false, error: 'Vui lòng nhập đường dẫn công khai của bài viết.' };
