@@ -21,6 +21,7 @@ const CampusMap = lazy(() => import('./pages/CampusMapPage').then((m) => ({ defa
 const Round1 = lazy(() => import('./pages/Round1StudioPage').then((m) => ({ default: m.Round1StudioPage })));
 const Round2 = lazy(() => import('./pages/Round2DebugPage').then((m) => ({ default: m.Round2DebugPage })));
 const Round3 = lazy(() => import('./pages/Round3ArenaPage').then((m) => ({ default: m.Round3ArenaPage })));
+const Career = lazy(() => import('./pages/CareerExplorePage').then((m) => ({ default: m.CareerExplorePage })));
 const Rankings = lazy(() => import('./pages/RankingsAdminPage').then((m) => ({ default: m.RankingsAdminPage })));
 const Admin = lazy(() => import('./pages/AdminConsolePage').then((m) => ({ default: m.AdminConsolePage })));
 // Có máy chủ thì dùng khu quản trị thật; không có thì giữ bản chạy thử trên trình duyệt.
@@ -87,6 +88,14 @@ export function Round3Screen() {
           <Round3 />
         </RoundGate>
       </RequireContestant>
+    </Gate>
+  );
+}
+
+export function CareerScreen() {
+  return (
+    <Gate skeleton={<TableSkeleton />}>
+      <Career />
     </Gate>
   );
 }

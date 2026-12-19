@@ -227,6 +227,7 @@ export interface ServerProgress {
   labAcceptedIds: string[];
   solvedCiphers: (1 | 2 | 3)[];
   xpPoints: number;
+  careerQuizDone?: boolean;
   codeDrafts: Record<string, string>;
   blocklyDrafts: Record<string, string>;
 }
@@ -356,6 +357,11 @@ export const api = {
     call<{ contestant: { fullName: string; consentStatus: string } }>('POST', '/consent/confirm', { body: { token } }),
   rounds: () => call<{ serverTime: string; rounds: ServerRound[] }>('GET', '/rounds'),
   progress: () => call<ServerProgress>('GET', '/me/progress', { token: getSessionToken() }),
+  careerQuiz: (answers: number[]) =>
+    call<{ passed: boolean; wrong: number[]; xpAwarded: number }>('POST', '/me/career-quiz', {
+      token: getSessionToken(),
+      body: { answers },
+    }),
   submit: (body: SubmitInput) =>
     call<{ submission: ServerSubmission; standing: ServerStanding }>('POST', '/submissions', { token: getSessionToken(), body }),
   submissions: (problemId: string, mode: SubmitMode) =>

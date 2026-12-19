@@ -58,6 +58,8 @@ export interface ArenaPersistedState {
   labAcceptedIds: string[];
   solvedCiphers: RoundNumber[];
   xpPoints: number;
+  /** Đã nhận 10 XP của bộ câu hỏi Khám phá Ngành. */
+  careerQuizDone: boolean;
   codeDrafts: Record<string, string>;
   blocklyDrafts: Record<string, string>;
   outreachQueue: OutreachSubmission[];
@@ -116,6 +118,7 @@ function createInitialState(): ArenaPersistedState {
     labAcceptedIds: [],
     solvedCiphers: [],
     xpPoints: 0,
+    careerQuizDone: false,
     codeDrafts: {},
     blocklyDrafts: {},
     outreachQueue: INITIAL_OUTREACH_QUEUE,
@@ -310,6 +313,8 @@ export interface ArenaContextValue {
     category: AppealTicket['category'],
     reason: string
   ) => Promise<{ ok: boolean; error?: string }>;
+  /** Nhận XP của bộ câu hỏi Khám phá Ngành; trả về số XP vừa được cộng (0 nếu đã nhận rồi). */
+  claimCareerQuiz: (answers: number[]) => Promise<number>;
   /** Trạng thái công bố của từng bảng do máy chủ trả về; chưa có máy chủ thì rỗng. */
   publication: Partial<PublicationState>;
   // Admin emergency SOP actions
@@ -435,6 +440,7 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           labAcceptedIds: p.labAcceptedIds,
           solvedCiphers: p.solvedCiphers,
           xpPoints: p.xpPoints,
+          careerQuizDone: Boolean(p.careerQuizDone),
           // Bản nháp trên máy này mới hơn bản ở máy chủ; máy chủ chỉ bù những bài máy này chưa có.
           codeDrafts: { ...p.codeDrafts, ...prev.codeDrafts },
           blocklyDrafts: { ...p.blocklyDrafts, ...prev.blocklyDrafts },
@@ -799,7 +805,7 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         ...prev,
         // Có máy chủ thì tiến độ thuộc về tài khoản: đăng xuất là dọn khỏi máy này, để người đăng nhập sau không thấy bài của người trước.
         ...(apiEnabled
-          ? { contestProgress: {}, labAcceptedIds: [], solvedCiphers: [], xpPoints: 0, codeDrafts: {}, blocklyDrafts: {}, outreachQueue: [], appeals: [] }
+          ? { contestProgress: {}, labAcceptedIds: [], solvedCiphers: [], xpPoints: 0, careerQuizDone: false, codeDrafts: {}, blocklyDrafts: {}, outreachQueue: [], appeals: [] }
           : {}),
         profile: {
           ...DEFAULT_PROFILE,
@@ -938,6 +944,22 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           xpPoints: prev.xpPoints + (lab?.xpReward ?? 3),
         };
       });
+    },
+
+    claimCareerQuiz: async (answers) => {
+      if (state.careerQuizDone) return 0;
+      let xp = 10;
+      if (online()) {
+        try {
+          const res = await api.careerQuiz(answers);
+          if (!res.passed) return 0;
+          xp = res.xpAwarded;
+        } catch {
+          return 0;
+        }
+      }
+      setState((prev) => (prev.careerQuizDone ? prev : { ...prev, careerQuizDone: true, xpPoints: prev.xpPoints + xp }));
+      return xp;
     },
 
     solveCipher: (round) => {
