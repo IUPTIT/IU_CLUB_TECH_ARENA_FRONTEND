@@ -45,6 +45,7 @@ import {
 } from '../api/client';
 import { useArena } from '../context/ArenaContext';
 import { ResultsTab } from './staff/ResultsTab';
+import { SystemTab } from './staff/SystemTab';
 import { ROUND_LIST, applyServerRounds, vnDateLabel, vnTimeLabel } from '../data/schedule';
 import {
   Badge,
@@ -78,7 +79,7 @@ const ROLE_LABEL: Record<StaffRole, string> = {
   sys_admin: 'Quản trị Hệ thống',
 };
 
-type TabKey = 'arena' | 'contestants' | 'outreach' | 'results' | 'problems' | 'audit';
+type TabKey = 'arena' | 'contestants' | 'outreach' | 'results' | 'problems' | 'system' | 'audit';
 const TABS: { key: TabKey; label: string; roles: StaffRole[] }[] = [
   {
     key: 'arena',
@@ -105,6 +106,7 @@ const TABS: { key: TabKey; label: string; roles: StaffRole[] }[] = [
     label: 'Ngân hàng đề',
     roles: ['problem_admin', 'sys_admin'],
   },
+  { key: 'system', label: 'Hệ thống', roles: ['sys_admin'] },
   { key: 'audit', label: 'Nhật ký', roles: ['sys_admin'] },
 ];
 
@@ -171,6 +173,8 @@ const ACTION_LABEL: Record<string, string> = {
   ARTICLE4_BONUS_6: 'Cộng 6 điểm theo Điều 4',
   MANUAL_ZALO_VERIFY: 'Cấp mã Zalo thủ công',
   EXPORT_DATA: 'Xuất tệp CSV',
+  BACKUP_DATA: 'Sao lưu dữ liệu',
+  REJUDGE: 'Tính lại điểm bài thi',
   ISSUE_CERTIFICATES: 'Cấp giấy chứng nhận',
 };
 
@@ -1968,6 +1972,7 @@ export const StaffConsolePage: React.FC = () => {
       {me && active === 'problems' && <ProblemsTab ask={setPending} version={version} onToast={setToast} me={me} />}
       {me && active === 'outreach' && <OutreachTab ask={setPending} version={version} onToast={setToast} me={me} />}
       {me && active === 'results' && <ResultsTab ask={setPending} version={version} onToast={setToast} me={me} />}
+      {me && active === 'system' && <SystemTab ask={setPending} version={version} />}
       {me && active === 'audit' && <AuditTab version={version} />}
 
       <ReasonModal

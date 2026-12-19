@@ -320,6 +320,20 @@ export interface ServerCertificate {
   roundsCount: number;
   issuedAt: string;
 }
+export interface BackupInfo {
+  file: string;
+  sizeKb: number;
+  createdAt: string;
+}
+export interface SystemHealth {
+  checkedAt: string;
+  database: { state: string; pingMs: number };
+  server: { uptimeSeconds: number; memoryMb: number };
+  submissions: { lastMinute: number; last5Minutes: number; lastHour: number; judge: string };
+  queues: { pendingProofs: number; secondChecks: number; openAppeals: number; pendingConsents: number };
+  senders: { otp: string; email: string };
+  backups: BackupInfo[];
+}
 export type ExportKind = 'leaderboard' | 'outreach' | 'lucky-draw' | 'audit';
 
 export interface SubmitInput {
@@ -462,6 +476,15 @@ export const adminApi = {
   certificateCount: () => staff<{ total: number }>('GET', '/admin/certificates'),
   issueCertificates: (reason: string) =>
     staff<{ issued: number; total: number; eligible: number }>('POST', '/admin/certificates/issue', { reason }),
+  systemHealth: () => staff<SystemHealth>('GET', '/admin/system/health'),
+  backupNow: (reason: string) =>
+    staff<{ backup: BackupInfo & { collections: number; documents: number } }>('POST', '/admin/system/backup', { reason }),
+  rejudgeProblem: (problemId: string, reason: string) =>
+    staff<{ problemId: string; contestants: number; submissions: number; changed: number }>(
+      'POST',
+      `/admin/problems/${problemId}/rejudge`,
+      { reason },
+    ),
   article4: (roundNo: number, reason: string) =>
     staff<{ round: ServerRound }>('POST', `/admin/arena/${roundNo}/article4`, { reason }),
   manualZaloCode: (phone: string, reason: string) =>
