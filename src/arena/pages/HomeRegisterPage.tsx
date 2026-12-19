@@ -80,6 +80,7 @@ type Errors = Partial<
     | 'otp'
     | 'guardianName'
     | 'guardianPhone'
+    | 'guardianEmail'
     | 'terms',
     string
   >
@@ -105,6 +106,7 @@ export function fromServer(c: ServerContestant): Partial<ContestantProfile> {
     companion: c.companion,
     guardianName: c.guardian?.name,
     guardianPhone: c.guardian?.phone,
+    guardianEmail: c.guardian?.email ?? undefined,
     acceptedTerms: true,
     parentConsentApproved: c.consentStatus === 'confirmed',
     consentStatus: c.consentStatus,
@@ -198,6 +200,7 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
   const [companion, setCompanion] = useState<CompanionId>(profile.companion);
   const [guardianName, setGuardianName] = useState(profile.guardianName ?? '');
   const [guardianPhone, setGuardianPhone] = useState(profile.guardianPhone ?? '');
+  const [guardianEmail, setGuardianEmail] = useState(profile.guardianEmail ?? '');
   const [acceptedTerms, setAcceptedTerms] = useState(Boolean(profile.acceptedTerms));
 
   const [zaloPhone, setZaloPhone] = useState(profile.zaloPhone);
@@ -379,6 +382,9 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
         next.guardianPhone = 'Số điện thoại cần 10 chữ số và bắt đầu bằng 0.';
       else if (guardianPhone.trim() === zaloPhone.trim())
         next.guardianPhone = 'Số của phụ huynh phải khác số của bạn.';
+      const gMail = guardianEmail.trim().toLowerCase();
+      if (gMail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gMail)) next.guardianEmail = 'Email của phụ huynh chưa đúng định dạng.';
+      else if (gMail && gMail === email.trim().toLowerCase()) next.guardianEmail = 'Email của phụ huynh phải khác email của bạn.';
     }
     if (!acceptedTerms) next.terms = 'Bạn cần đồng ý với Thể lệ để đăng ký.';
 
@@ -407,7 +413,9 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
             className: className.trim(),
             companion,
             acceptedTerms: true,
-            ...(under16 ? { guardianName: guardianName.trim(), guardianPhone: guardianPhone.trim() } : {}),
+            ...(under16
+              ? { guardianName: guardianName.trim(), guardianPhone: guardianPhone.trim(), guardianEmail: guardianEmail.trim() || undefined }
+              : {}),
           });
           setSessionToken(session.sessionToken);
           saveProfile(fromServer(session.contestant));
@@ -422,12 +430,13 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
           EMAIL_TAKEN: 'email',
           GUARDIAN_REQUIRED: 'guardianName',
           GUARDIAN_PHONE_SAME: 'guardianPhone',
+          GUARDIAN_EMAIL_SAME: 'guardianEmail',
           SCHOOL_UNKNOWN: 'school',
           BIRTHDATE_INVALID: 'dob',
         };
         const byField: Partial<Record<string, keyof Errors>> = {
           fullName: 'fullName', birthDate: 'dob', email: 'email', schoolId: 'school', customSchoolName: 'school',
-          className: 'className', guardianName: 'guardianName', guardianPhone: 'guardianPhone', acceptedTerms: 'terms',
+          className: 'className', guardianName: 'guardianName', guardianPhone: 'guardianPhone', guardianEmail: 'guardianEmail', acceptedTerms: 'terms',
         };
         const mapped: Errors = {};
         if (byCode[e.code]) mapped[byCode[e.code]!] = e.message;
@@ -471,6 +480,7 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
       companion,
       guardianName: under16 ? guardianName.trim() : undefined,
       guardianPhone: under16 ? guardianPhone.trim() : undefined,
+      guardianEmail: under16 ? guardianEmail.trim() || undefined : undefined,
       acceptedTerms: true,
     });
     setSaved(true);
@@ -623,7 +633,7 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
                   icon={<ShieldCheck className="h-4 w-4" strokeWidth={1.75} />}
                   title="Bạn chưa đủ 16 tuổi nên cần phụ huynh đồng ý"
                 >
-                  Sau khi đăng ký, phụ huynh hoặc người giám hộ nhận lời mời xác nhận. Tài khoản chỉ
+                  Sau khi đăng ký, phụ huynh hoặc người giám hộ nhận đường dẫn xác nhận qua Zalo hoặc email. Tài khoản chỉ
                   vào thi được sau khi có xác nhận. Quá 7 ngày chưa xác nhận thì hồ sơ bị xoá, hệ
                   thống gửi email nhắc bạn vào ngày thứ 6.
                 </Notice>
@@ -661,6 +671,25 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
                       onChange={(e) => {
                         setGuardianPhone(e.target.value.replace(/\D/g, ''));
                         touch('guardianPhone');
+                      }}
+                    />
+                  </Field>
+                  <Field
+                    label="Email của phụ huynh"
+                    htmlFor={id('gemail')}
+                    hint="Không bắt buộc. Có email thì đường dẫn xác nhận được gửi thêm qua thư."
+                    error={errors.guardianEmail}
+                  >
+                    <input
+                      id={id('gemail')}
+                      type="email"
+                      autoComplete="off"
+                      disabled={locked}
+                      className={inputClass}
+                      value={guardianEmail}
+                      onChange={(e) => {
+                        setGuardianEmail(e.target.value);
+                        touch('guardianEmail');
                       }}
                     />
                   </Field>

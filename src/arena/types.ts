@@ -146,6 +146,7 @@ export interface ContestantProfile {
   /** Người xác nhận cho thí sinh dưới 16 tuổi. */
   guardianName?: string;
   guardianPhone?: string;
+  guardianEmail?: string;
   /** Đã đồng ý Thể lệ và việc xử lý dữ liệu cá nhân. */
   acceptedTerms?: boolean;
   /** Trạng thái đồng ý của phụ huynh do máy chủ trả về (chỉ có khi nối API). */
