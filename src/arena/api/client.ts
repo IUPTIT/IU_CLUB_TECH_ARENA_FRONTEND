@@ -307,6 +307,16 @@ export interface ReviewAppeal extends ServerAppeal {
   handledBy: string;
   contestant: { code: string; nickname: string; schoolName: string } | null;
 }
+export interface ServerCertificate {
+  certId: string;
+  fullName: string;
+  schoolName: string;
+  gradeClass: string;
+  awardTitle: string;
+  seasonScore: number;
+  roundsCount: number;
+  issuedAt: string;
+}
 export type ExportKind = 'leaderboard' | 'outreach' | 'lucky-draw' | 'audit';
 
 export interface SubmitInput {
@@ -359,6 +369,10 @@ export const api = {
   solveCipher: (roundNo: number) => call<null>('POST', '/me/ciphers', { token: getSessionToken(), body: { roundNo } }),
   submitProof: (body: ProofInput) => call<{ proof: ServerProof }>('POST', '/outreach', { token: getSessionToken(), body }),
   myProofs: () => call<{ proofs: ServerProof[] }>('GET', '/outreach/mine', { token: getSessionToken() }),
+  verifyCertificate: (certId: string) =>
+    call<{ certificate: ServerCertificate }>('GET', `/certificates/verify/${encodeURIComponent(certId)}`),
+  myCertificate: () =>
+    call<{ certificate: ServerCertificate | null }>('GET', '/me/certificate', { token: getSessionToken() }),
   publication: () =>
     call<{ state: PublicationState; official: Partial<Record<BoardScope, BoardEntry[]>> }>('GET', '/leaderboards/publication'),
   submitAppeal: (body: { roundNo: number; category: AppealCategory; description: string }) =>
@@ -409,6 +423,9 @@ export const adminApi = {
     staff<{ total: number; page: number; pageSize: number; appeals: ReviewAppeal[] }>('GET', `/admin/appeals${qs(params)}`),
   resolveAppeal: (id: string, status: 'RESOLVED' | 'REJECTED', reason: string) =>
     staff<{ appeal: ServerAppeal }>('POST', `/admin/appeals/${id}/resolve`, { status, reason }),
+  certificateCount: () => staff<{ total: number }>('GET', '/admin/certificates'),
+  issueCertificates: (reason: string) =>
+    staff<{ issued: number; total: number; eligible: number }>('POST', '/admin/certificates/issue', { reason }),
   article4: (roundNo: number, reason: string) =>
     staff<{ round: ServerRound }>('POST', `/admin/arena/${roundNo}/article4`, { reason }),
   manualZaloCode: (phone: string, reason: string) =>

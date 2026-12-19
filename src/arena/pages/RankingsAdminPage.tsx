@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Page, PageHeader, Segmented, buttonClass } from '../ui';
 import { useArena } from '../context/ArenaContext';
@@ -14,6 +14,12 @@ type SubTab = 'leaderboards' | 'outreach' | 'appeals' | 'certificate';
 export const RankingsAdminPage: React.FC = () => {
   const [subTab, setSubTab] = useState<SubTab>('leaderboards');
   const isAdmin = useArena().state.role === 'admin';
+
+  useEffect(() => {
+    // Quét mã QR trên chứng nhận sẽ mở thẳng mục tra cứu.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (new URLSearchParams(window.location.search).has('cert')) setSubTab('certificate');
+  }, []);
 
   return (
     <Page className="fx-rise">

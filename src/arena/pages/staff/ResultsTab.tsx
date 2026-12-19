@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Download, Inbox, KeyRound } from 'lucide-react';
+import { Award, Download, Inbox, KeyRound } from 'lucide-react';
 import {
   ApiError,
   adminApi,
@@ -79,15 +79,17 @@ export function ResultsTab({
   const [phone, setPhone] = useState('');
   const [issued, setIssued] = useState<{ phone: string; code: string } | null>(null);
   const [exporting, setExporting] = useState('');
+  const [certTotal, setCertTotal] = useState<number | null>(null);
   const isAdmin = me.role === 'sys_admin';
 
   useEffect(() => {
     let alive = true;
-    Promise.all([api.publication(), adminApi.appeals({ status: status || undefined })])
-      .then(([p, a]) => {
+    Promise.all([api.publication(), adminApi.appeals({ status: status || undefined }), adminApi.certificateCount()])
+      .then(([p, a, c]) => {
         if (!alive) return;
         setPub(p.state);
         setAppeals(a);
+        setCertTotal(c.total);
         setError('');
       })
       .catch((err) => alive && setError(errorText(err)));
@@ -137,6 +139,19 @@ export function ResultsTab({
         setIssued({ phone, code: res.code });
         setPhone('');
         return 'Đã cấp mã. Mã chỉ hiện một lần ở bên dưới.';
+      },
+    });
+
+  const issueCerts = () =>
+    ask({
+      title: 'Cấp giấy chứng nhận?',
+      body: 'Cấp cho mọi thí sinh dự từ 2 đêm thi theo Bảng Tổng mùa đã công bố chính thức; 11 hạng đầu nhận danh hiệu giải Toàn mùa. Ai đã có chứng nhận thì giữ nguyên mã. Chứng nhận đã cấp không thu hồi được ở đây.',
+      confirmLabel: 'Cấp chứng nhận',
+      run: async (reason) => {
+        const res = await adminApi.issueCertificates(reason);
+        return res.issued > 0
+          ? `Đã cấp ${res.issued} chứng nhận mới, tổng cộng ${res.total}.`
+          : `Không có ai cần cấp thêm. Đang có ${res.total} chứng nhận.`;
       },
     });
 
@@ -200,6 +215,26 @@ export function ResultsTab({
             );
           })}
         </ul>
+      </Card>
+
+      <Card>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <CardTitle>Giấy chứng nhận</CardTitle>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600" data-testid="cert-count">
+              Đã cấp {certTotal ?? 0} chứng nhận.{' '}
+              {pub.SEASON?.status === 'OFFICIAL'
+                ? 'Bảng Tổng mùa đã chính thức, có thể cấp.'
+                : 'Cấp được sau khi Bảng Tổng mùa công bố chính thức.'}
+            </p>
+          </div>
+          {isAdmin && (
+            <Button data-testid="cert-issue" disabled={pub.SEASON?.status !== 'OFFICIAL'} onClick={issueCerts}>
+              <Award className="h-4 w-4" strokeWidth={1.75} />
+              Cấp chứng nhận
+            </Button>
+          )}
+        </div>
       </Card>
 
       <Card>
