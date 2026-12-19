@@ -633,6 +633,8 @@ body {
   text-align: left;
   cursor: pointer;
 }
+/* Chữ co lại và cắt bằng dấu ba chấm khi ô hẹp, để biểu tượng luôn nằm trong viền. */
+.rs-trigger > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .rs-trigger:disabled { cursor: not-allowed; }
 .rs-trigger[data-state="open"] { border-color: #5cc8ff; box-shadow: 0 0 0 3px rgba(92, 200, 255, 0.2); }
 .rs-trigger[data-placeholder] > span:first-child, .dp-placeholder { opacity: 0.55; }

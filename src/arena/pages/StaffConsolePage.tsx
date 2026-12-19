@@ -272,10 +272,12 @@ function ScheduleEditor({ round, ask, onClose }: { round: ServerRound; ask: Ask;
 
   return (
     <div className="mt-4 space-y-3 rounded-xl bg-slate-50 p-4">
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Field label="Ngày thi" htmlFor={`sch-day-${round.roundNo}`}>
-          <DatePicker id={`sch-day-${round.roundNo}`} value={day} onChange={setDay} className={inputClass} />
-        </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="col-span-2">
+          <Field label="Ngày thi" htmlFor={`sch-day-${round.roundNo}`}>
+            <DatePicker id={`sch-day-${round.roundNo}`} value={day} onChange={setDay} className={inputClass} />
+          </Field>
+        </div>
         <Field label="Giờ mở" htmlFor={`sch-from-${round.roundNo}`}>
           <Select
             className={inputClass}
