@@ -169,6 +169,11 @@ export function Scene3D({ stages, className }: { stages: SceneStage[]; className
         placed.push({ stage, c: r.top + r.height / 2 - window.innerHeight / 2 });
       }
       if (placed.length === 0) return [list[0], list[0], 0];
+      // Phần cuối trang thường không lên tới giữa khung nhìn: coi như tới nơi khi đã cuộn hết trang,
+      // để hình của phần trước kịp biến xong thành hình của phần cuối.
+      const tail = placed[placed.length - 1];
+      const left = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+      tail.c = Math.min(tail.c, Math.max(0, left));
       if (placed[0].c >= 0) return [placed[0].stage, placed[0].stage, 0];
       for (let i = 0; i < placed.length - 1; i++) {
         const a = placed[i];

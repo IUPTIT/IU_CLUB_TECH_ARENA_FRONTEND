@@ -6,7 +6,6 @@ import { FanDemo } from "@/components/landing/FanDemo";
 import { Faq } from "@/components/landing/Faq";
 import { Hero } from "@/components/landing/Hero";
 import { EntryButton, GuestOnly } from "@/components/landing/EntryLinks";
-import { Net3D } from "@/components/Net3D";
 import { PointerFx } from "@/components/PointerFx";
 import { Scene3D, type SceneStage } from "@/components/Scene3D";
 import { SectionRail } from "@/components/landing/SectionRail";
@@ -35,7 +34,7 @@ const SECTIONS: (SceneStage & { at: string; label: string })[] = [
   { at: "giai", label: "Giải thưởng", shape: "octa", x: 0.66, y: 0.1, scale: 0.8, color: "255, 194, 51" },
   { at: "linh", label: "Bạn đồng hành", shape: "ring", x: -0.6, y: 0.1, scale: 1.05, color: "45, 212, 191" },
   { at: "hoi", label: "Hỏi đáp", shape: "cube", x: -0.64, y: 0.05, scale: 0.8 },
-  { at: "cta", label: "Đăng ký", shape: "wave", x: 0, y: 0.35, scale: 1.5 },
+  { at: "cta", label: "Đăng ký", shape: "ring", x: 0, y: -0.08, scale: 1.3 },
 ];
 
 const wrap = "mx-auto w-full max-w-[1320px] px-5 sm:px-10 lg:px-16";
@@ -283,7 +282,6 @@ export default function HomePage() {
 
         {/* Kêu gọi đăng ký */}
         <section data-scene="cta" className="cta-night relative isolate overflow-hidden text-white">
-          <Net3D variant="ring" count={260} className="cta-net" />
           <div className={`${wrap} flex flex-col items-center py-24 text-center lg:py-36`}>
             <Reveal>
               <h2 className="text-[clamp(1.9rem,3.6vw,3.5rem)] leading-[1.15] font-bold tracking-[-0.01em] text-balance">

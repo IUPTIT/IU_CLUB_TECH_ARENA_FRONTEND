@@ -256,15 +256,10 @@ body {
     linear-gradient(90deg, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
   background-size: auto, 56px 56px, 56px 56px;
 }
-.cta-net {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  z-index: -1;
-  inline-size: min(980px, 130vw);
-  block-size: min(980px, 130vw);
-  translate: -50% -50%;
-  pointer-events: none;
+/* Phần kêu gọi đăng ký để lộ cảnh 3D nền: hình lập phương của phần Hỏi đáp biến dần thành vòng tròn ở đây,
+   thay vì bị nền đặc cắt ngang và một vòng tròn khác hiện sẵn. */
+.landing .cta-night {
+  background-color: transparent;
 }
 /* Thẻ trên trang chủ: nền nhích sáng, viền tóc, quầng sáng theo con trỏ, nghiêng nhẹ ba chiều. */
 .landing .bg-surface.border {
