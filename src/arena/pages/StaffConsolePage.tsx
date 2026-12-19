@@ -30,6 +30,8 @@ import {
   type AuditEntry,
   type InteractionType,
   type PendingSchool,
+  type ProofStatus,
+  type ReviewProof,
   type ProblemDifficulty,
   type ProblemInput,
   type ProblemMode,
@@ -75,7 +77,7 @@ const ROLE_LABEL: Record<StaffRole, string> = {
   sys_admin: 'Quản trị Hệ thống',
 };
 
-type TabKey = 'arena' | 'contestants' | 'problems' | 'audit';
+type TabKey = 'arena' | 'contestants' | 'outreach' | 'problems' | 'audit';
 const TABS: { key: TabKey; label: string; roles: StaffRole[] }[] = [
   {
     key: 'arena',
@@ -86,6 +88,11 @@ const TABS: { key: TabKey; label: string; roles: StaffRole[] }[] = [
     key: 'contestants',
     label: 'Thí sinh',
     roles: ['coordinator', 'sys_admin'],
+  },
+  {
+    key: 'outreach',
+    label: 'Minh chứng',
+    roles: ['judge', 'coordinator', 'sys_admin'],
   },
   {
     key: 'problems',
@@ -148,6 +155,10 @@ const ACTION_LABEL: Record<string, string> = {
   SAVE_PROBLEM: 'Lưu bài',
   VERIFY_PROBLEM: 'Ghi nhận kiểm thử',
   DELETE_PROBLEM: 'Xóa bài',
+  APPROVE_SHARE: 'Duyệt minh chứng',
+  REJECT_SHARE: 'Từ chối minh chứng',
+  REVOKE_SHARE: 'Hủy điểm minh chứng',
+  SESSION_KICK: 'Đá phiên cũ',
 };
 
 const errorText = (err: unknown) =>
@@ -1352,6 +1363,240 @@ function ProblemsTab({
 
 /* ---------- Nhật ký ---------- */
 
+/* ---------- Minh chứng lan tỏa: Giám khảo duyệt, Điều phối kiểm tra lần 2 ---------- */
+
+const PROOF_STATUS: Record<ProofStatus, { label: string; tone: Tone }> = {
+  PENDING: { label: 'Chờ duyệt', tone: 'warn' },
+  APPROVED: { label: 'Đã duyệt', tone: 'success' },
+  REJECTED: { label: 'Từ chối', tone: 'danger' },
+  REVOKED_SECOND_CHECK: { label: 'Đã hủy điểm', tone: 'danger' },
+};
+const PROOF_FILTERS: { value: ProofStatus | ''; label: string }[] = [
+  { value: 'PENDING', label: 'Chờ duyệt' },
+  { value: 'APPROVED', label: 'Đã duyệt' },
+  { value: 'REJECTED', label: 'Từ chối' },
+  { value: 'REVOKED_SECOND_CHECK', label: 'Đã hủy điểm' },
+  { value: '', label: 'Tất cả' },
+];
+
+function OutreachTab({
+  ask,
+  version,
+  onToast,
+  me,
+}: {
+  ask: Ask;
+  version: number;
+  onToast: (message: string) => void;
+  me: StaffAccount;
+}) {
+  const [status, setStatus] = useState<ProofStatus | ''>('PENDING');
+  const [page, setPage] = useState(1);
+  const [data, setData] = useState<{ total: number; pageSize: number; proofs: ReviewProof[] } | null>(null);
+  const [error, setError] = useState('');
+  const [reload, setReload] = useState(0);
+  const [busyId, setBusyId] = useState('');
+  const canJudge = me.role === 'judge' || me.role === 'sys_admin';
+  const canSecondCheck = me.role === 'coordinator' || me.role === 'sys_admin';
+
+  useEffect(() => {
+    let alive = true;
+    adminApi
+      .outreach({ status: status || undefined, page })
+      .then((res) => {
+        if (!alive) return;
+        setData(res);
+        setError('');
+      })
+      .catch((err) => alive && setError(errorText(err)));
+    return () => {
+      alive = false;
+    };
+  }, [status, page, version, reload]);
+
+  const approve = async (proof: ReviewProof) => {
+    setBusyId(proof.id);
+    try {
+      const res = await adminApi.reviewOutreach(proof.id, 'APPROVE');
+      onToast(`Đã duyệt, cộng ${res.pointsAwarded} điểm lan tỏa Vòng ${proof.roundNo} cho ${proof.contestant?.code ?? 'thí sinh'}.`);
+      setReload((n) => n + 1);
+    } catch (err) {
+      setError(errorText(err));
+    }
+    setBusyId('');
+  };
+
+  const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
+  return (
+    <div className="space-y-5">
+      {error && <Notice tone="danger">{error}</Notice>}
+      <Notice tone="info">
+        Máy chủ chưa có kho lưu ảnh nên ở đây chỉ có đường dẫn bài viết và tên tệp ảnh. Bạn mở đường dẫn để kiểm tra bài còn
+        công khai và có Mã dự thi. Ảnh trùng đã bị chặn ngay lúc nộp.
+      </Notice>
+      <TableCard
+        title="Minh chứng lan tỏa"
+        hint={
+          <div className="flex items-center gap-3">
+            <span className="font-mono text-xs tabular-nums text-slate-500">{data?.total ?? 0} minh chứng</span>
+            <Select
+              className={cx(inputClass, 'h-9 !w-40')}
+              aria-label="Lọc theo trạng thái"
+              value={status}
+              onChange={(e) => {
+                setStatus(e.target.value as ProofStatus | '');
+                setPage(1);
+              }}
+            >
+              {PROOF_FILTERS.map((f) => (
+                <option key={f.value} value={f.value}>
+                  {f.label}
+                </option>
+              ))}
+            </Select>
+          </div>
+        }
+        footer={
+          pages > 1 ? (
+            <div className="flex items-center justify-between gap-3 text-xs text-slate-500">
+              <span className="font-mono tabular-nums">
+                Trang {page}/{pages}
+              </span>
+              <div className="flex gap-2">
+                <Button size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>
+                  Trước
+                </Button>
+                <Button size="sm" disabled={page >= pages} onClick={() => setPage(page + 1)}>
+                  Sau
+                </Button>
+              </div>
+            </div>
+          ) : undefined
+        }
+      >
+        <TableScroll minWidth={920}>
+          <thead>
+            <tr>
+              <th className={thClass}>Thí sinh</th>
+              <th className={thClass}>Vòng, loại</th>
+              <th className={thClass}>Bài viết</th>
+              <th className={thClass}>Trạng thái</th>
+              <th className={cx(thClass, 'text-right')}>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data && data.proofs.length === 0 ? (
+              <tr className="border-t border-slate-100">
+                <td colSpan={5}>
+                  <EmptyState
+                    icon={<Inbox className="h-6 w-6" strokeWidth={1.75} />}
+                    title={status === 'PENDING' ? 'Không còn minh chứng nào chờ duyệt' : 'Chưa có minh chứng nào'}
+                    description="Minh chứng thí sinh nộp ở trang Bảng xếp hạng, mục Lan tỏa, sẽ xuất hiện ở đây."
+                  />
+                </td>
+              </tr>
+            ) : (
+              data?.proofs.map((proof) => (
+                <tr key={proof.id} className={rowClass()} data-testid="outreach-row">
+                  <td className={tdClass}>
+                    <div className="font-mono text-xs text-slate-700">{proof.contestant?.code ?? 'Hồ sơ đã xóa'}</div>
+                    <div className="text-xs text-slate-500">
+                      {proof.contestant ? `@${proof.contestant.nickname} · ${proof.contestant.schoolName}` : ''}
+                    </div>
+                  </td>
+                  <td className={cx(tdClass, 'whitespace-nowrap')}>
+                    <div>Vòng {proof.roundNo}</div>
+                    <div className="text-xs text-slate-500">
+                      {proof.proofType === 'SHARE_5' ? 'Chia sẻ (5 điểm)' : 'Góc nhìn (10 điểm)'}
+                    </div>
+                  </td>
+                  <td className={cx(tdClass, 'max-w-[26rem]')}>
+                    <a
+                      href={proof.publicUrl}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="break-all text-sky-700 underline underline-offset-2"
+                    >
+                      {proof.publicUrl}
+                    </a>
+                    <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-slate-600">{proof.contentText}</p>
+                    <p className="mt-1 font-mono text-[11px] text-slate-500">
+                      {proof.hasImage ? `Ảnh: ${proof.imageName || 'không tên'}` : 'Không kèm ảnh'} · nộp {dateTime(proof.submittedAt)}
+                    </p>
+                  </td>
+                  <td className={tdClass}>
+                    <Badge tone={PROOF_STATUS[proof.status].tone}>{PROOF_STATUS[proof.status].label}</Badge>
+                    {proof.status !== 'PENDING' && (
+                      <p className="mt-1 max-w-[14rem] text-xs text-slate-500">
+                        {proof.status === 'APPROVED' ? `+${proof.pointsAwarded} điểm` : proof.reviewNote}
+                      </p>
+                    )}
+                  </td>
+                  <td className={cx(tdClass, 'text-right')}>
+                    <div className="flex flex-wrap justify-end gap-2">
+                      {proof.status === 'PENDING' && canJudge && (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="primary"
+                            disabled={busyId === proof.id}
+                            data-testid={`outreach-approve-${proof.id}`}
+                            onClick={() => approve(proof)}
+                          >
+                            Duyệt
+                          </Button>
+                          <Button
+                            size="sm"
+                            data-testid={`outreach-reject-${proof.id}`}
+                            onClick={() =>
+                              ask({
+                                title: 'Từ chối minh chứng này?',
+                                body: 'Thí sinh sẽ thấy lý do bạn ghi. Minh chứng bị từ chối không được cộng điểm.',
+                                confirmLabel: 'Từ chối',
+                                danger: true,
+                                run: async (reason) => {
+                                  await adminApi.reviewOutreach(proof.id, 'REJECT', reason);
+                                  return 'Đã từ chối minh chứng.';
+                                },
+                              })
+                            }
+                          >
+                            Từ chối
+                          </Button>
+                        </>
+                      )}
+                      {proof.status === 'APPROVED' && canSecondCheck && (
+                        <Button
+                          size="sm"
+                          data-testid={`outreach-revoke-${proof.id}`}
+                          onClick={() =>
+                            ask({
+                              title: 'Hủy điểm sau khi kiểm tra lần 2?',
+                              body: `Dùng khi bài viết đã bị gỡ hoặc ẩn. Thí sinh mất ${proof.pointsAwarded} điểm lan tỏa của Vòng ${proof.roundNo}; Bảng Vòng tính lại ngay.`,
+                              confirmLabel: 'Hủy điểm',
+                              danger: true,
+                              run: async (reason) => {
+                                await adminApi.reviewOutreach(proof.id, 'REVOKE_SECOND_CHECK', reason);
+                                return 'Đã hủy điểm minh chứng.';
+                              },
+                            })
+                          }
+                        >
+                          Kiểm tra lần 2: hủy điểm
+                        </Button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </TableScroll>
+      </TableCard>
+    </div>
+  );
+}
+
 function AuditTab({ version }: { version: number }) {
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
@@ -1611,6 +1856,7 @@ export const StaffConsolePage: React.FC = () => {
       {me && active === 'arena' && <ArenaTab rounds={rounds} canControl={me.role === 'sys_admin'} ask={setPending} />}
       {me && active === 'contestants' && <ContestantsTab ask={setPending} version={version} />}
       {me && active === 'problems' && <ProblemsTab ask={setPending} version={version} onToast={setToast} me={me} />}
+      {me && active === 'outreach' && <OutreachTab ask={setPending} version={version} onToast={setToast} me={me} />}
       {me && active === 'audit' && <AuditTab version={version} />}
 
       <ReasonModal

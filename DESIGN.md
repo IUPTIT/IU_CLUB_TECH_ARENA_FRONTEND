@@ -106,3 +106,11 @@ Số trong `<Stat>` chạy từ 0 lên; nút nhún khi bấm; hộp thoại bậ
 - Lịch vòng thi đọc từ `GET /rounds` mỗi phút (`applyServerRounds`), không viết cứng 20:00–21:30 trong giao diện.
 - Thẻ thành tích (`.ach-card`) và ảnh PNG tải về dùng cùng nền tối, viền sky → teal, ba chỉ số theo ba màu nhấn.
 - `Scene3D` có "năng lượng chuyển cảnh": trong lúc đám điểm còn xa hình đích thì xoáy nhanh hơn, nở rộng, sáng lên và để vệt ngắn; yên rồi thì trở lại nét mảnh. Bật `prefers-reduced-motion` thì không có hiệu ứng này.
+
+## Tiến độ lưu trên máy chủ (19/12/2026)
+
+- Có `NEXT_PUBLIC_API_URL` và đã đăng nhập thì bài nộp, bản nháp (gửi mỗi 30 giây và khi rời trang), mật mã, XP, minh chứng lan tỏa và bảng xếp hạng đều lấy từ máy chủ; `localStorage` chỉ còn là bản đệm. Đăng xuất dọn tiến độ khỏi máy.
+- Trình duyệt vẫn chấm đúng/sai; máy chủ quyết định điểm, phạt, giờ nộp và chặn nộp dồn. Lần nộp bị từ chối hiện thông báo ở đáy màn hình (`server-notice`).
+- `SubmissionHistory` hiện 20 lần nộp gần nhất của bài đang mở, ở cuối ba phòng thi.
+- Bảng giả lập tình huống (`SampleStateCard`) chỉ còn ở bản chạy thử không có máy chủ.
+- Khu quản trị có thêm tab Minh chứng: Giám khảo duyệt hoặc từ chối, Điều phối hủy điểm khi kiểm tra lần 2.
