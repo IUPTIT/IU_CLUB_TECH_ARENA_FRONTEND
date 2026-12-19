@@ -12,10 +12,11 @@
   gap: clamp(0.85rem, 1.65vw, 2rem);
   align-items: center;
   grid-template-columns: 2fr 3fr 2fr;
-  grid-template-rows: 1fr auto auto;
+  grid-template-rows: 1fr auto auto auto;
   grid-template-areas:
     ". title other"
     ". context other"
+    ". prizes other"
     "work . action";
 }
 .ts-peek > * {
@@ -42,6 +43,47 @@
   justify-self: center;
   text-align: center;
   align-self: start;
+}
+/* Ba con số giải thưởng: màu vàng của cửa sổ trường sáng đèn, lớn gần bằng tiêu đề để mắt dừng lại ở đây. */
+.ts-peek .prizes {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  grid-area: prizes;
+  justify-content: center;
+  justify-self: center;
+  align-self: start;
+  color: #e4e4e7;
+  text-decoration: none;
+}
+.ts-peek .prize {
+  display: grid;
+  gap: 0.15rem;
+  padding-inline: clamp(0.75rem, 1.6vw, 1.75rem);
+  font-size: clamp(0.85rem, 0.95vw, 1.05rem);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  text-align: center;
+}
+.ts-peek .prize + .prize {
+  border-inline-start: 1px solid rgba(255, 255, 255, 0.14);
+}
+.ts-peek .prize b {
+  font-size: clamp(2.1rem, 3.4vw, 3.9rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: #ffc233;
+  transition: color 0.2s;
+}
+.ts-peek .prizes:hover b,
+.ts-peek .prizes:focus-visible b {
+  color: #ffd76a;
+}
+.ts-peek .prizes:focus-visible {
+  outline: 2px solid #5cc8ff;
+  outline-offset: 6px;
+  border-radius: 8px;
 }
 .ts-peek > .work {
   grid-area: work;
@@ -132,11 +174,12 @@
 @media (max-width: 900px) {
   .ts-peek {
     grid-template-columns: minmax(0, 1fr) 3fr;
-    grid-template-rows: auto auto auto auto;
+    grid-template-rows: auto auto auto auto auto;
     grid-template-areas:
       "other other"
       "title title"
       "work context"
+      "prizes prizes"
       "action action";
     min-block-size: auto;
     padding-top: calc(var(--space) + 72px);

@@ -57,6 +57,12 @@ function School() {
   );
 }
 
+const PRIZE_FACTS = [
+  { value: "92", label: "giải thưởng" },
+  { value: "52", label: "triệu đồng" },
+  { value: "3", label: "đêm thi" },
+];
+
 export function Hero() {
   return (
     <section className="ts-peek">
@@ -64,10 +70,16 @@ export function Hero() {
       <h1 className="title">
         Giải cứu <em>Trường Thông Minh</em>
       </h1>
-      <p className="context">
-        Cuộc thi lập trình trực tuyến, miễn phí cho học sinh lớp 10–12 cả nước. Ba đêm thi, 92 giải
-        thưởng, tổng 52 triệu đồng.
-      </p>
+      <p className="context">Cuộc thi lập trình trực tuyến, miễn phí cho học sinh lớp 10–12 cả nước.</p>
+      {/* Giải thưởng là lý do đáng chú ý nhất với người mới tới: đưa thành ba con số lớn, bấm để xem cơ cấu giải. */}
+      <a className="prizes" href="/#giai-thuong" aria-label="92 giải thưởng, tổng 52 triệu đồng, thi trong 3 đêm. Xem cơ cấu giải thưởng">
+        {PRIZE_FACTS.map((f) => (
+          <span key={f.label} className="prize">
+            <b className="num">{f.value}</b>
+            <span>{f.label}</span>
+          </span>
+        ))}
+      </a>
       <div className="work">
         <CompanionFigure id="byte" lookUp onDark />
       </div>
