@@ -129,3 +129,5 @@ Số trong `<Stat>` chạy từ 0 lên; nút nhún khi bấm; hộp thoại bậ
 - **Minh chứng lan tỏa**: ảnh PNG/JPG/WebP tối đa 3 MB được tải lên máy chủ; Giám khảo xem ảnh trong hộp thoại; Điều phối có bộ lọc "Cần kiểm tra lần 2".
 - **Quên mật khẩu qua email**: `/dat-lai-mat-khau?token=…`.
 - `Modal` đóng bằng phím Esc ở mọi nơi (nghe trên `window`).
+- **Phòng thi**: thí sinh dưới 16 tuổi chưa có phụ huynh đồng ý thấy bảng khóa ở cả ba vòng (`useConsentLocked`). Khi nối máy chủ, nút nạp lời giải mẫu chỉ có ở Phòng Lab, không có ở đêm thi.
+- **Phụ huynh**: ô email phụ huynh (không bắt buộc) ở form đăng ký; trang Tổng quan có nút gửi lại đường dẫn đồng ý.

@@ -43,7 +43,9 @@ import {
 import { runTestCases, type JudgeRunResult } from '../engines/judge/codeJudge';
 import { BirdStage, MazeStage, TurtleStage } from '../components/CanvasStages';
 import { IftttSensorSimulator, UduAppPreview } from '../components/Simulators2D';
-import { CodeEditorBox } from '../components/CodeEditorBox';
+import { CodeEditorBox, Under16Panel } from '../components/CodeEditorBox';
+import { apiEnabled } from '../api/client';
+import { useConsentLocked } from '../hooks/session';
 import { TOKEN_COLOR_CLASS, tokenizeCodeLine } from '../utils/syntaxHighlight';
 import type { CodeLanguage, DifficultyTier, LabStage, ProblemDef } from '../types';
 import { Badge, Button, Notice, Segmented, TrackBadge, cx } from '../ui';
@@ -166,6 +168,7 @@ export const Round1StudioPage: React.FC = () => {
     currentUserCodeScoreByRound,
     labCountByRound,
     setRound1Selection,
+    setActiveTab,
     recordContestSubmission,
     reportLabAttempt,
     saveBlocklyDraft,
@@ -176,6 +179,8 @@ export const Round1StudioPage: React.FC = () => {
   const round1Labs = useMemo(() => getLabProblemsByRound(1), []);
 
   const mode = state.selectedRound1Mode;
+  const consentLocked = useConsentLocked();
+  const isUnder16Locked = mode === 'contest' && consentLocked;
   const activeLab = useMemo(
     () => round1Labs.find((l) => l.id === state.selectedRound1LabId) ?? round1Labs[0],
     [round1Labs, state.selectedRound1LabId]
@@ -687,7 +692,14 @@ export const Round1StudioPage: React.FC = () => {
       )}
 
       {/* Bố cục 2 cột: 68% khu ghép khối | 32% mô phỏng + 3 tab */}
-      {blocklyMode ? (
+      {isUnder16Locked ? (
+        <Under16Panel
+          fullName={state.profile.fullName}
+          age={state.profile.age}
+          onGoLab={() => handleModeChange('lab')}
+          onGoRegister={() => setActiveTab('home')}
+        />
+      ) : blocklyMode ? (
         <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,68fr)_minmax(0,32fr)]">
           {/* Nền mờ khi mở toàn màn hình */}
           {isFullscreen && (
@@ -720,15 +732,18 @@ export const Round1StudioPage: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <Button
-                  size="sm"
-                  data-testid="blockly-load-solution-btn"
-                  onClick={() => setLoadSolutionTrigger((n) => n + 1)}
-                  title="Trợ giúp: điền sẵn lời giải mẫu vào khu ghép khối"
-                >
-                  <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} />
-                  Nạp đáp án mẫu
-                </Button>
+                {/* Đêm thi thật (đã nối máy chủ) không cho nạp đáp án; Phòng Lab và bản chạy thử thì có. */}
+                {(!apiEnabled || mode === 'lab') && (
+                  <Button
+                    size="sm"
+                    data-testid="blockly-load-solution-btn"
+                    onClick={() => setLoadSolutionTrigger((n) => n + 1)}
+                    title="Trợ giúp: điền sẵn lời giải mẫu vào khu ghép khối"
+                  >
+                    <Sparkles className="h-3.5 w-3.5" strokeWidth={1.75} />
+                    Nạp đáp án mẫu
+                  </Button>
+                )}
                 <Button
                   variant="ghost"
                   size="sm"
@@ -1197,6 +1212,7 @@ export const Round1StudioPage: React.FC = () => {
                 saveCodeDraft(`${activeContestProblem.id}:${codeLang}`, val);
               }}
               onRunJudge={guardSubmit(handleRunTextJudge)}
+              allowSolution={!apiEnabled || mode === 'lab'}
               onLoadSolution={() => {
                 const sol = activeContestProblem.solutionCode[codeLang];
                 setTextCode(sol);

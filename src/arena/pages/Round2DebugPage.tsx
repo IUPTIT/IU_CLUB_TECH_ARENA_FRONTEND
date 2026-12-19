@@ -3,7 +3,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FlaskConical, Search, Swords } from 'lucide-react';
 import { SubmissionHistory } from '../components/SubmissionHistory';
+import { apiEnabled } from '../api/client';
 import { useArena } from '../context/ArenaContext';
+import { useConsentLocked } from '../hooks/session';
 import {
   CONTEST_PROBLEMS,
   getLabProblemsByRound,
@@ -175,8 +177,8 @@ export const Round2DebugPage: React.FC = () => {
     }
   };
 
-  const isUnder16Locked =
-    mode === 'contest' && state.profile.ageStatus === 'PENDING_PARENT_CONSENT';
+  const consentLocked = useConsentLocked();
+  const isUnder16Locked = mode === 'contest' && consentLocked;
 
   const totalWrongR2 = round2Problems.reduce(
     (sum, p) => sum + (state.contestProgress[p.id]?.wrongAttempts ?? 0),
@@ -343,6 +345,7 @@ export const Round2DebugPage: React.FC = () => {
                 saveCodeDraft(draftKey, val);
               }}
               onRunJudge={handleRun}
+              allowSolution={!apiEnabled || mode === 'lab'}
               onLoadSolution={() => {
                 const sol = activeProblem.solutionCode[language];
                 setCode(sol);

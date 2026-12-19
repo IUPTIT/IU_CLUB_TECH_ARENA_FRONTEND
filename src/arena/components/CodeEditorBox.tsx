@@ -50,6 +50,8 @@ interface CodeEditorBoxProps {
   onCodeChange: (code: string) => void;
   onRunJudge: () => void;
   onLoadSolution: () => void;
+  /** Có cho nạp lời giải mẫu không. Đêm thi thật thì không. */
+  allowSolution?: boolean;
   onResetStarter: () => void;
   judgeResult: JudgeRunResult | null;
   disabled?: boolean;
@@ -106,6 +108,7 @@ export const CodeEditorBox: React.FC<CodeEditorBoxProps> = ({
   onCodeChange,
   onRunJudge,
   onLoadSolution,
+  allowSolution = true,
   onResetStarter,
   judgeResult,
   disabled = false,
@@ -190,9 +193,11 @@ export const CodeEditorBox: React.FC<CodeEditorBoxProps> = ({
             }))}
           />
           <div className="flex flex-wrap items-center gap-1">
-            <Button variant="ghost" size="sm" data-testid="load-solution-btn" onClick={onLoadSolution}>
-              Nạp lời giải mẫu
-            </Button>
+            {allowSolution && (
+              <Button variant="ghost" size="sm" data-testid="load-solution-btn" onClick={onLoadSolution}>
+                Nạp lời giải mẫu
+              </Button>
+            )}
             <Button variant="ghost" size="sm" onClick={onResetStarter}>
               <RotateCcw className="h-3.5 w-3.5" strokeWidth={1.75} />
               Đặt lại
