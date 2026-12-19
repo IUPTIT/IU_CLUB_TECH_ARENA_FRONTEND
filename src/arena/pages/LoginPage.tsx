@@ -20,7 +20,7 @@ const SAMPLE_OTP = '123456';
 /**
  * Một form đăng nhập cho mọi người: tài khoản (số Zalo hoặc email) và mật khẩu.
  * Máy chủ xem tài khoản thuộc vai nào rồi đưa vào Tổng quan hoặc khu quản trị; người dùng không phải chọn vai.
- * Thí sinh quên mật khẩu thì xác thực lại số Zalo bằng mã OTP và đặt mật khẩu mới.
+ * Thí sinh quên mật khẩu thì xác thực lại số Zalo bằng mã OTP, hoặc nhận đường dẫn đặt lại qua email đã đăng ký.
  */
 export function LoginPage() {
   const router = useRouter();
@@ -35,6 +35,7 @@ export function LoginPage() {
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [sent, setSent] = useState(false);
+  const [mailedTo, setMailedTo] = useState('');
   const [resendAt, setResendAt] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -83,8 +84,18 @@ export function LoginPage() {
     });
   };
 
+  const sendResetMail = () => {
+    if (!EMAIL.test(value)) return setError('Email chưa đúng định dạng.');
+    if (!apiEnabled) return setError('Bản dựng thử chưa nối máy chủ nên chưa gửi được thư. Bạn dùng số Zalo.');
+    run(async () => {
+      await api.forgotPassword(value);
+      setMailedTo(value);
+    });
+  };
+
   const sendCode = () => {
-    if (!PHONE.test(value)) return setError('Nhập số Zalo 10 chữ số bạn đã dùng khi đăng ký.');
+    if (byEmail) return sendResetMail();
+    if (!PHONE.test(value)) return setError('Nhập số Zalo 10 chữ số hoặc email bạn đã dùng khi đăng ký.');
     if (!apiEnabled) return setSent(true);
     run(async () => {
       try {
@@ -127,6 +138,7 @@ export function LoginPage() {
     setPassword('');
     setCode('');
     setSent(false);
+    setMailedTo('');
     phoneToken.current = null;
   };
 
@@ -143,7 +155,7 @@ export function LoginPage() {
         </h1>
         <p className="mt-2 max-w-[38ch] text-sm text-slate-600">
           {resetting
-            ? 'Nhập số Zalo đã đăng ký. Chúng tôi gửi mã 6 chữ số để bạn đặt mật khẩu mới.'
+            ? 'Nhập số Zalo để nhận mã 6 chữ số, hoặc nhập email đã đăng ký để nhận đường dẫn đặt mật khẩu mới.'
             : 'Dùng số Zalo hoặc email của tài khoản, cùng mật khẩu.'}
         </p>
 
@@ -171,7 +183,7 @@ export function LoginPage() {
               else sendCode();
             }}
           >
-            <Field label={resetting ? 'Số điện thoại Zalo' : 'Số Zalo hoặc email'} htmlFor={`${uid}-account`} required>
+            <Field label="Số Zalo hoặc email" htmlFor={`${uid}-account`} required>
               <input
                 id={`${uid}-account`}
                 data-testid="login-account"
@@ -179,16 +191,25 @@ export function LoginPage() {
                 autoComplete="username"
                 autoCapitalize="none"
                 spellCheck={false}
-                inputMode={resetting ? 'numeric' : undefined}
-                placeholder={resetting ? '0912345678' : '0912345678 hoặc ten@email.com'}
+                placeholder="0912345678 hoặc ten@email.com"
                 value={account}
                 onChange={(e) => {
                   setAccount(e.target.value.slice(0, 200));
                   setSent(false);
+                  setMailedTo('');
                   setError('');
                 }}
               />
             </Field>
+
+            {resetting && mailedTo && (
+              <div data-testid="login-mail-sent">
+                <Notice tone="success" title="Bạn kiểm tra hộp thư">
+                  Nếu {mailedTo} đã đăng ký dự thi, thư có đường dẫn đặt mật khẩu mới sẽ tới trong ít phút. Đường dẫn có
+                  hiệu lực 30 phút. Không thấy thư thì bạn xem cả mục thư rác.
+                </Notice>
+              </div>
+            )}
 
             {resetting && sent && (
               <Field
@@ -245,7 +266,17 @@ export function LoginPage() {
             )}
 
             <Button type="submit" variant="primary" className="w-full" data-testid="login-submit" disabled={busy}>
-              {busy ? 'Đang xử lý' : !resetting ? 'Đăng nhập' : sent ? 'Đặt mật khẩu và đăng nhập' : 'Gửi mã qua Zalo'}
+              {busy
+                ? 'Đang xử lý'
+                : !resetting
+                  ? 'Đăng nhập'
+                  : sent
+                    ? 'Đặt mật khẩu và đăng nhập'
+                    : byEmail
+                      ? mailedTo
+                        ? 'Gửi lại thư'
+                        : 'Gửi đường dẫn qua email'
+                      : 'Gửi mã qua Zalo'}
             </Button>
 
             <div className="flex items-center justify-between gap-3 text-sm font-medium text-slate-500">

@@ -345,6 +345,9 @@ export const api = {
     call<LoginResult>('POST', '/auth/login', { body: { account, password } }),
   resetPassword: (phoneToken: string, password: string) =>
     call<WithSession>('POST', '/auth/password/reset', { token: phoneToken, body: { password } }),
+  forgotPassword: (email: string) => call<{ ok: boolean }>('POST', '/auth/password/forgot', { body: { email } }),
+  resetPasswordByEmail: (token: string, password: string) =>
+    call<WithSession>('POST', '/auth/password/reset-by-email', { body: { token, password } }),
   register: (phoneToken: string, body: Record<string, unknown>) =>
     call<WithSession>('POST', '/contestants', { token: phoneToken, body }),
   me: () => call<{ contestant: ServerContestant }>('GET', '/me', { token: getSessionToken() }),
