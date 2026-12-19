@@ -32,6 +32,17 @@ export function useSignedIn() {
   return state.profile.isRegistered && (!apiEnabled || token !== null);
 }
 
+/**
+ * Thí sinh dưới 16 tuổi chưa có phụ huynh đồng ý (đang chờ hoặc bị từ chối) thì chưa vào đêm thi được.
+ * Khi nối API lấy theo trạng thái phiếu máy chủ trả về, vì máy chủ cũng từ chối bài nộp của các hồ sơ này.
+ */
+export function useConsentLocked() {
+  const { profile } = useArena().state;
+  return apiEnabled
+    ? profile.consentStatus === 'pending' || profile.consentStatus === 'rejected'
+    : profile.ageStatus === 'PENDING_PARENT_CONSENT';
+}
+
 // Xem trước phòng thi khi chưa tới ngày: chỉ giữ trong phiên trình duyệt này.
 const PREVIEW_KEY = 'ript_tech_arena_round_preview';
 const PREVIEW_EVENT = 'ript-round-preview';
