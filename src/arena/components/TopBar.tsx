@@ -16,8 +16,12 @@ const NAV_ITEMS = [
   { href: '/tong-quan', label: 'Tổng quan' },
   { href: '/ban-do', label: 'Bản đồ' },
   { href: '/bang-xep-hang', label: 'Xếp hạng' },
+  { href: '/kham-pha-nganh', label: 'Khám phá ngành' },
 ];
-const GUEST_ITEMS = [{ href: '/bang-xep-hang', label: 'Xếp hạng' }];
+const GUEST_ITEMS = [
+  { href: '/bang-xep-hang', label: 'Xếp hạng' },
+  { href: '/kham-pha-nganh', label: 'Khám phá ngành' },
+];
 const ADMIN_ITEM = { href: '/quan-tri', label: 'Quản trị' };
 
 interface TopBarProps {

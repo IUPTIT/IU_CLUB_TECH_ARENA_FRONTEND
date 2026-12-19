@@ -114,3 +114,10 @@ Số trong `<Stat>` chạy từ 0 lên; nút nhún khi bấm; hộp thoại bậ
 - `SubmissionHistory` hiện 20 lần nộp gần nhất của bài đang mở, ở cuối ba phòng thi.
 - Bảng giả lập tình huống (`SampleStateCard`) chỉ còn ở bản chạy thử không có máy chủ.
 - Khu quản trị có thêm tab Minh chứng: Giám khảo duyệt hoặc từ chối, Điều phối hủy điểm khi kiểm tra lần 2.
+
+## Kết quả, chứng nhận, khám phá ngành (19/12/2026)
+
+- Bảng xếp hạng hiện đúng trạng thái công bố của máy chủ: Chưa công bố, Tạm thời (kèm hạn khiếu nại 48 giờ), Chính thức. Bảng Chính thức dùng dữ liệu máy chủ chốt lúc phê duyệt.
+- Khu quản trị có tab Kết quả (`pages/staff/ResultsTab.tsx`): công bố bảng, cấp chứng nhận, trả lời khiếu nại, cấp mã Zalo thủ công, xuất CSV. Tab Đêm thi có nút Cộng 6 điểm theo Điều 4.
+- Tra cứu chứng nhận hỏi máy chủ; `?cert=<mã>` mở thẳng mục tra cứu (đích của mã QR). PDF vẽ bằng canvas trong `utils/certificatePdf.ts`, nền sáng để in, không cần thư viện PDF. Mã QR dùng gói `qrcode`.
+- Trang `/kham-pha-nganh` mở cho cả khách. Câu hỏi nằm ở `data/career.ts`; đáp án ở máy chủ phải giữ cùng thứ tự.
