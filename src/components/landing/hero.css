@@ -195,3 +195,14 @@
   .ts-peek > .work { transform: translate3d(calc(var(--px, 0) * 44px), calc(var(--py, 0) * 26px), 0); transition: transform 0.4s ease-out; }
   .ts-peek > .title { transform: perspective(900px) rotateY(calc(var(--px, 0) * 7deg)) rotateX(calc(var(--py, 0) * -6deg)); transition: transform 0.4s ease-out; }
 }
+
+/* Điện thoại hẹp: cột của Byte rộng theo đúng hình, để Byte không đè lên đoạn mô tả. */
+@media (max-width: 520px) {
+  .ts-peek {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 12px;
+  }
+  .ts-peek > .work svg {
+    block-size: 76px;
+  }
+}

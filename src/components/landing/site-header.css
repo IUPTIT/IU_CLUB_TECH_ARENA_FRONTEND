@@ -121,3 +121,24 @@
   font-size: 14px;
   white-space: nowrap;
 }
+
+/* Điện thoại hẹp: thu nhỏ để tên giải gọn trong hai dòng khi có cả Đăng nhập và Đăng ký. */
+@media (max-width: 420px) {
+  .u212-brand {
+    gap: 8px;
+    font-size: 14px;
+    line-height: 1.15;
+  }
+  .u212-mark {
+    width: 30px;
+    height: 30px;
+  }
+  .u212-login {
+    padding: 8px 4px;
+    font-size: 13px;
+  }
+  .u212-cta {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+}

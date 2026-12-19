@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { BrandMark } from "@/components/BrandMark";
+import { HeaderEntry } from "./EntryLinks";
 import "./site-header.css";
 
 const LINKS = [
@@ -48,12 +49,7 @@ export function SiteHeader() {
           </Link>
         ))}
       </nav>
-      <Link href="/dang-nhap" className="u212-login">
-        Đăng nhập
-      </Link>
-      <Link href="/dang-ky" className="u212-cta">
-        Đăng ký
-      </Link>
+      <HeaderEntry />
       <span ref={barRef} className="u212-pg" aria-hidden="true" />
     </header>
   );

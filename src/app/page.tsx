@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { CompanionFigure } from "@/components/CompanionFigure";
 import { Reveal } from "@/components/Reveal";
 import { CampusMap } from "@/components/landing/CampusMap";
@@ -6,6 +5,7 @@ import { Countdown } from "@/components/landing/Countdown";
 import { FanDemo } from "@/components/landing/FanDemo";
 import { Faq } from "@/components/landing/Faq";
 import { Hero } from "@/components/landing/Hero";
+import { EntryButton, GuestOnly } from "@/components/landing/EntryLinks";
 import { Net3D } from "@/components/Net3D";
 import { PointerFx } from "@/components/PointerFx";
 import { Scene3D, type SceneStage } from "@/components/Scene3D";
@@ -294,12 +294,12 @@ export default function HomePage() {
               <Countdown />
             </Reveal>
             <Reveal className="mt-12" delay={200}>
-              <Link href="/dang-ky" className="ts-button">
-                Đăng ký dự thi
-              </Link>
-              <p className="mt-4 text-base text-white/85">
-                Miễn phí. Cần họ tên, ngày sinh, trường, lớp và số điện thoại Zalo.
-              </p>
+              <EntryButton />
+              <GuestOnly>
+                <p className="mt-4 text-base text-white/85">
+                  Miễn phí. Cần họ tên, ngày sinh, trường, lớp và số điện thoại Zalo.
+                </p>
+              </GuestOnly>
             </Reveal>
           </div>
         </section>
