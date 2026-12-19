@@ -1,14 +1,15 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CalendarClock, Map as MapIcon, Trophy, UserRound } from 'lucide-react';
 import { Net3D } from '@/components/Net3D';
+import { ApiError, api, apiEnabled } from '../api/client';
 import { useArena } from '../context/ArenaContext';
 import { Countdown } from '../components/RoundGate';
 import { ROUND_LIST, type RoundInfo, type RoundStatus, roundStatus, splitDuration, vnTimeLabel } from '../data/schedule';
 import { useNow } from '../hooks/session';
-import { Badge, Card, CardTitle, Notice, Page, PageHeader, Stat, buttonClass, cx } from '../ui';
+import { Badge, Button, Card, CardTitle, Notice, Page, PageHeader, Stat, buttonClass, cx } from '../ui';
 
 const STATUS_BADGE: Record<RoundStatus, { tone: 'warn' | 'success' | 'neutral'; label: string }> = {
   upcoming: { tone: 'warn', label: 'Chưa mở' },
@@ -66,6 +67,41 @@ function RoundCard({ info, now }: { info: RoundInfo; now: number }) {
   );
 }
 
+const CHANNEL_LABEL = { zalo: 'Zalo', email: 'email' } as const;
+
+/** Nút xin gửi lại đường dẫn đồng ý cho phụ huynh, kèm câu báo kết quả thật của lần gửi. */
+function ConsentResend() {
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  const send = async () => {
+    setBusy(true);
+    try {
+      const { channels } = await api.resendConsent();
+      setResult(
+        channels.length > 0
+          ? { ok: true, text: `Đã gửi lại đường dẫn qua ${channels.map((c) => CHANNEL_LABEL[c]).join(' và ')} của phụ huynh. Đường dẫn cũ không còn dùng được.` }
+          : { ok: false, text: 'Chưa gửi được: hệ thống chưa có kênh nào tới được phụ huynh của bạn. Bạn nhắn Zalo OA của cuộc thi để Ban Tổ chức hỗ trợ xác nhận.' },
+      );
+    } catch (err) {
+      setResult({ ok: false, text: err instanceof ApiError ? err.message : 'Chưa gửi được. Bạn thử lại sau.' });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <span className="mt-3 flex flex-wrap items-center gap-3">
+      <Button size="sm" onClick={send} disabled={busy} data-testid="consent-resend">
+        {busy ? 'Đang gửi…' : 'Gửi lại đường dẫn cho phụ huynh'}
+      </Button>
+      {result && (
+        <span role="status" data-testid="consent-resend-result" className={result.ok ? 'text-emerald-700' : 'text-rose-700'}>
+          {result.text}
+        </span>
+      )}
+    </span>
+  );
+}
+
 /** Trang đầu của thí sinh sau khi đăng nhập: việc sắp tới và ba vòng thi, mỗi vòng mở vào một ngày riêng. */
 export const DashboardPage: React.FC = () => {
   const { state, cluesCount, currentUserSeasonT, litZones } = useArena();
@@ -92,7 +128,8 @@ export const DashboardPage: React.FC = () => {
 
       {waitingParent && (
         <Notice tone="warn" title="Hồ sơ đang chờ phụ huynh xác nhận">
-          Bạn chưa vào thi được cho tới khi phụ huynh bấm đồng ý trong đường dẫn đã gửi tới số của phụ huynh.
+          Bạn chưa vào thi được cho tới khi phụ huynh bấm đồng ý trong đường dẫn gửi tới Zalo hoặc email của phụ huynh.
+          {apiEnabled && profile.consentStatus === 'pending' && <ConsentResend />}
         </Notice>
       )}
 

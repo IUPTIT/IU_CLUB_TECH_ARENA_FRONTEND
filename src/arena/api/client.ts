@@ -72,7 +72,7 @@ export interface ServerContestant {
   grade: 10 | 11 | 12;
   className: string;
   companion: 'byte' | 'lua' | 'cu_dem' | 'mach';
-  guardian: { name: string; phone: string } | null;
+  guardian: { name: string; phone: string; email?: string | null } | null;
   consentStatus: 'not_required' | 'pending' | 'confirmed' | 'rejected';
   consentRejectionReason?: string | null;
   representativeRequired: boolean;
@@ -132,7 +132,7 @@ export interface AdminContestant {
   school: { id: string | null; name: string; status: 'listed' | 'pending' };
   grade: 10 | 11 | 12;
   className: string;
-  guardian: { name: string; phone: string } | null;
+  guardian: { name: string; phone: string; email?: string | null } | null;
   consentStatus: ServerContestant['consentStatus'];
   consentDeadline: string | null;
   consentRejectionReason: string | null;
@@ -372,6 +372,8 @@ export const api = {
   staffLogin: (email: string, password: string) =>
     call<{ staff: StaffAccount; staffToken: string }>('POST', '/auth/staff/login', { body: { email, password } }),
   staffMe: () => call<{ staff: StaffAccount }>('GET', '/staff/me', { token: getStaffToken() }),
+  /** Gửi lại đường dẫn đồng ý cho phụ huynh. Mảng rỗng nghĩa là chưa kênh nào gửi được. */
+  resendConsent: () => call<{ channels: ('zalo' | 'email')[] }>('POST', '/me/consent/resend', { token: getSessionToken() }),
   confirmConsent: (token: string) =>
     call<{ contestant: { fullName: string; consentStatus: string } }>('POST', '/consent/confirm', { body: { token } }),
   rounds: () => call<{ serverTime: string; rounds: ServerRound[] }>('GET', '/rounds'),
