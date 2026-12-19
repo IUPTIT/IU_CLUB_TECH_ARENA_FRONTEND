@@ -1018,8 +1018,14 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     submitOutreach: async ({ round, type, url, captionOrEssay, imageProofName, imageFile }) => {
       if (online()) {
         try {
+          if (imageFile && !['image/png', 'image/jpeg', 'image/webp'].includes(imageFile.type)) {
+            return { ok: false, error: 'Ảnh minh chứng cần là tệp PNG, JPG hoặc WebP.' };
+          }
+          if (imageFile && imageFile.size > 3 * 1024 * 1024) {
+            return { ok: false, error: 'Ảnh minh chứng tối đa 3 MB. Bạn chụp lại hoặc giảm kích thước ảnh.' };
+          }
           const imageHash = imageFile ? await sha256Hex(imageFile) : undefined;
-          await api.submitProof({
+          const { proof } = await api.submitProof({
             roundNo: round,
             proofType: type,
             publicUrl: url.trim(),
@@ -1028,6 +1034,15 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
             imageName: imageFile?.name,
           });
           pullProofs();
+          if (imageFile) {
+            try {
+              await api.uploadProofImage(proof.id, imageFile);
+            } catch (err) {
+              // Minh chứng đã được ghi nhận; chỉ ảnh chưa lên. Nộp lại sẽ bị chặn trùng nên báo rõ để thí sinh không nộp lại.
+              const why = err instanceof ApiError ? err.message : 'lỗi chưa rõ';
+              return { ok: false, error: `Minh chứng đã được ghi nhận nhưng ảnh chưa tải lên được (${why}). Bạn không cần nộp lại; Giám khảo sẽ kiểm tra qua đường dẫn bài viết.` };
+            }
+          }
           return { ok: true };
         } catch (err) {
           return { ok: false, error: err instanceof ApiError ? err.message : 'Không gửi được minh chứng. Bạn thử lại.' };

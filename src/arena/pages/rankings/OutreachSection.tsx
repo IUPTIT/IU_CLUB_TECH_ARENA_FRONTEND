@@ -152,7 +152,7 @@ export const OutreachSection: React.FC = () => {
               <input
                 id="out-proof"
                 type="file"
-                accept="image/*"
+                accept="image/png,image/jpeg,image/webp"
                 className="sr-only"
                 onChange={(e) => {
                   const file = e.target.files?.[0];

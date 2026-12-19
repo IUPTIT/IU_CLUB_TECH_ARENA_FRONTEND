@@ -271,6 +271,8 @@ export interface ServerProof {
 /** Dòng trong hàng đợi duyệt: chỉ có mã dự thi, biệt danh và trường của thí sinh. */
 export interface ReviewProof extends ServerProof {
   hasImage: boolean;
+  /** Được chọn ngẫu nhiên (10%) để Điều phối kiểm tra lần 2. */
+  sampled: boolean;
   reviewedBy: string;
   secondCheckedBy: string;
   contestant: { code: string; nickname: string; schoolName: string } | null;
@@ -378,6 +380,19 @@ export const api = {
   solveCipher: (roundNo: number) => call<null>('POST', '/me/ciphers', { token: getSessionToken(), body: { roundNo } }),
   submitProof: (body: ProofInput) => call<{ proof: ServerProof }>('POST', '/outreach', { token: getSessionToken(), body }),
   myProofs: () => call<{ proofs: ServerProof[] }>('GET', '/outreach/mine', { token: getSessionToken() }),
+  /** Tải ảnh chụp bài chia sẻ lên máy chủ; ảnh phải đúng tệp đã băm lúc nộp. */
+  uploadProofImage: async (id: string, file: File) => {
+    const res = await fetch(`${BASE}/outreach/${id}/image`, {
+      method: 'PUT',
+      headers: { authorization: `Bearer ${getSessionToken()}`, 'content-type': file.type },
+      body: file,
+    }).catch(() => null);
+    if (!res) throw new ApiError(0, 'NETWORK', 'Không kết nối được máy chủ. Bạn kiểm tra mạng rồi thử lại.');
+    if (!res.ok) {
+      const e = (await res.json().catch(() => null))?.error;
+      throw new ApiError(res.status, e?.code ?? 'UNKNOWN', e?.message ?? 'Không tải được ảnh lên.');
+    }
+  },
   verifyCertificate: (certId: string) =>
     call<{ certificate: ServerCertificate }>('GET', `/certificates/verify/${encodeURIComponent(certId)}`),
   myCertificate: () =>
@@ -422,10 +437,22 @@ export const adminApi = {
   verifyProblem: (id: string, reason: string) =>
     staff<{ problem: AdminProblem }>('POST', `/admin/problems/${id}/verify`, { reason }),
   deleteProblem: (id: string, reason: string) => staff<{ deleted: boolean }>('DELETE', `/admin/problems/${id}`, { reason }),
-  outreach: (params: { status?: string; roundNo?: number; page?: number }) =>
+  /** Ảnh minh chứng, trả về đường dẫn tạm trong trình duyệt; gọi URL.revokeObjectURL khi xem xong. */
+  proofImage: async (id: string) => {
+    const res = await fetch(`${BASE}/admin/outreach/${id}/image`, { headers: { authorization: `Bearer ${getStaffToken()}` } }).catch(
+      () => null,
+    );
+    if (!res) throw new ApiError(0, 'NETWORK', 'Không kết nối được máy chủ. Bạn kiểm tra mạng rồi thử lại.');
+    if (!res.ok) {
+      const e = (await res.json().catch(() => null))?.error;
+      throw new ApiError(res.status, e?.code ?? 'UNKNOWN', e?.message ?? 'Không mở được ảnh.');
+    }
+    return URL.createObjectURL(await res.blob());
+  },
+  outreach: (params: { status?: string; roundNo?: number; secondCheck?: 'PENDING'; page?: number }) =>
     staff<{ total: number; page: number; pageSize: number; proofs: ReviewProof[] }>('GET', `/admin/outreach${qs(params)}`),
-  reviewOutreach: (id: string, action: 'APPROVE' | 'REJECT' | 'REVOKE_SECOND_CHECK', reason = '') =>
-    staff<{ status: ProofStatus; pointsAwarded: number }>('POST', `/admin/outreach/${id}/review`, { action, reason }),
+  reviewOutreach: (id: string, action: 'APPROVE' | 'REJECT' | 'REVOKE_SECOND_CHECK' | 'CONFIRM_SECOND_CHECK', reason = '') =>
+    staff<{ status: ProofStatus; pointsAwarded: number; sampled: boolean }>('POST', `/admin/outreach/${id}/review`, { action, reason }),
   publish: (scope: BoardScope, status: 'PROVISIONAL' | 'OFFICIAL', reason: string) =>
     staff<{ scope: BoardScope; publication: Publication }>('POST', `/admin/leaderboards/${scope}/publish`, { status, reason }),
   appeals: (params: { status?: string; page?: number }) =>
