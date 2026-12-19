@@ -170,6 +170,7 @@ const ACTION_LABEL: Record<string, string> = {
   ARTICLE4_BONUS_6: 'Cộng 6 điểm theo Điều 4',
   MANUAL_ZALO_VERIFY: 'Cấp mã Zalo thủ công',
   EXPORT_DATA: 'Xuất tệp CSV',
+  ISSUE_CERTIFICATES: 'Cấp giấy chứng nhận',
 };
 
 const errorText = (err: unknown) =>
