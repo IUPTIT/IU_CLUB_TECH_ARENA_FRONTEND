@@ -47,13 +47,37 @@
 /* Ba con số giải thưởng: màu vàng của cửa sổ trường sáng đèn, lớn gần bằng tiêu đề để mắt dừng lại ở đây. */
 .ts-peek .prizes {
   display: grid;
-  grid-template-columns: repeat(3, auto);
+  gap: clamp(0.9rem, 1.4vw, 1.5rem);
   grid-area: prizes;
-  justify-content: center;
+  justify-items: center;
   justify-self: center;
   align-self: start;
   color: #e4e4e7;
   text-decoration: none;
+}
+/* Giải cao nhất: con số lớn nhất của cả phần mở đầu sau tiêu đề. */
+.ts-peek .prizes .top {
+  display: grid;
+  gap: 0.2rem;
+  text-align: center;
+  font-size: clamp(0.95rem, 1.05vw, 1.15rem);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.ts-peek .prizes .top b {
+  font-size: clamp(2.6rem, 4.6vw, 5.2rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: #ffc233;
+  text-shadow: 0 0 42px rgba(255, 194, 51, 0.35);
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.ts-peek .prizes .facts {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: center;
 }
 .ts-peek .prize {
   display: grid;
@@ -69,15 +93,14 @@
   border-inline-start: 1px solid rgba(255, 255, 255, 0.14);
 }
 .ts-peek .prize b {
-  font-size: clamp(2.1rem, 3.4vw, 3.9rem);
+  font-size: clamp(1.5rem, 2.1vw, 2.4rem);
   font-weight: 800;
   line-height: 1;
   letter-spacing: -0.03em;
-  color: #ffc233;
-  transition: color 0.2s;
+  color: #fff;
 }
-.ts-peek .prizes:hover b,
-.ts-peek .prizes:focus-visible b {
+.ts-peek .prizes:hover .top b,
+.ts-peek .prizes:focus-visible .top b {
   color: #ffd76a;
 }
 .ts-peek .prizes:focus-visible {
@@ -224,7 +247,18 @@
   inline-size: 100%;
   block-size: 100%;
   pointer-events: none;
-  mask-image: linear-gradient(#000 60%, transparent);
+  /* Lưới tan hẳn trước mép dưới của phần mở đầu, để không bị cắt ngang khi cuộn sang phần kế tiếp. */
+  mask-image: linear-gradient(#000 30%, transparent 86%);
+}
+/* Nền trong suốt để cảnh 3D chung của trang nối liền từ phần mở đầu xuống dưới. */
+.landing .ts-peek {
+  background-color: transparent;
+}
+@media (max-width: 360px) {
+  .ts-peek .prize {
+    padding-inline: 0.5rem;
+    font-size: 0.78rem;
+  }
 }
 @media (max-width: 760px) {
   .ts-peek > .hero-net {
