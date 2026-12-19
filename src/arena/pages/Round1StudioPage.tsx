@@ -18,6 +18,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
+import { SubmissionHistory } from '../components/SubmissionHistory';
 import { useArena } from '../context/ArenaContext';
 import {
   CONTEST_PROBLEMS,
@@ -166,7 +167,7 @@ export const Round1StudioPage: React.FC = () => {
     labCountByRound,
     setRound1Selection,
     recordContestSubmission,
-    recordLabAccepted,
+    reportLabAttempt,
     saveBlocklyDraft,
     saveCodeDraft,
   } = useArena();
@@ -367,11 +368,14 @@ export const Round1StudioPage: React.FC = () => {
     setBlockCount(count);
   }, []);
 
+  /** Mã Python sinh từ khối lệnh, kèm cấu trúc khối đã lưu, để máy chủ giữ lại bài làm. */
+  const blockSource = () => ({ code: generatedPython, blockly: state.blocklyDrafts[draftKey] || '{}' });
+
   const recordSuccess = (accepted: boolean, accuracy?: number) => {
     if (mode === 'lab') {
-      if (accepted) recordLabAccepted(activeLab.id);
+      reportLabAttempt(activeLab.id, accepted, 'python', blockSource());
     } else {
-      recordContestSubmission(activeContestProblem.id, accepted, 'python', accuracy);
+      recordContestSubmission(activeContestProblem.id, accepted, 'python', accuracy, blockSource());
     }
   };
 
@@ -408,16 +412,16 @@ export const Round1StudioPage: React.FC = () => {
     const res = evaluatePuzzlePython(generatedPython);
     setPuzzleResult(res);
     setInspectorTab('tests');
-    if (res.passed) recordLabAccepted(activeLab.id);
+    reportLabAttempt(activeLab.id, res.passed, 'python', blockSource());
   };
 
   const handleRunTextJudge = () => {
     const res = runTestCases(codeLang, textCode, activeContestProblem.testCases);
     setJudgeResult(res);
     if (mode === 'lab') {
-      if (res.allPassed) recordLabAccepted(activeLab.id);
+      reportLabAttempt(activeLab.id, res.allPassed, codeLang, { code: textCode });
     } else {
-      recordContestSubmission(activeContestProblem.id, res.allPassed, codeLang);
+      recordContestSubmission(activeContestProblem.id, res.allPassed, codeLang, undefined, { code: textCode });
     }
   };
 
@@ -1416,6 +1420,14 @@ export const Round1StudioPage: React.FC = () => {
               </div>
             )}
           </aside>
+        </div>
+      )}
+      {!isFullscreen && (
+        <div className="mx-auto w-full max-w-[1500px] px-4 pb-6 sm:px-6">
+          <SubmissionHistory
+            problemId={mode === 'lab' ? activeLab.id : activeContestProblem.id}
+            mode={mode === 'lab' ? 'LAB' : 'CONTEST'}
+          />
         </div>
       )}
     </div>

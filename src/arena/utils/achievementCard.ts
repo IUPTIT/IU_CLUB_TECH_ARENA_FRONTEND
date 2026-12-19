@@ -12,6 +12,8 @@ export interface AchievementCardPayload {
   seasonScoreT: number;
   honorRank: string;
   luckyDrawCode: string;
+  /** Mã dự thi của thí sinh; chưa có hồ sơ trên máy chủ thì để trống. */
+  contestantCode?: string;
 }
 
 const SKY = '#5cc8ff';
@@ -220,6 +222,16 @@ export function renderAchievementCardToCanvas(canvas: HTMLCanvasElement, data: A
     pad,
     h - 56,
   );
+  if (data.contestantCode) {
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#71717a';
+    ctx.font = `500 13px ${SANS}`;
+    ctx.fillText('MÃ DỰ THI', w - pad, h - 78);
+    ctx.fillStyle = '#fafafa';
+    ctx.font = `700 20px ${MONO}`;
+    ctx.fillText(data.contestantCode, w - pad, h - 54);
+    ctx.textAlign = 'left';
+  }
 }
 
 export function downloadAchievementCardPng(data: AchievementCardPayload) {

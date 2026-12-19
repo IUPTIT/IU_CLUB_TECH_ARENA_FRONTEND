@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { FlaskConical, Search, Swords } from 'lucide-react';
+import { SubmissionHistory } from '../components/SubmissionHistory';
 import { useArena } from '../context/ArenaContext';
 import {
   CONTEST_PROBLEMS,
@@ -39,7 +40,7 @@ export const Round2DebugPage: React.FC = () => {
     labCountByRound,
     setRound2Selection,
     recordContestSubmission,
-    recordLabAccepted,
+    reportLabAttempt,
     saveCodeDraft,
     setArenaWindowState,
     toggleNetworkOffline,
@@ -165,9 +166,9 @@ export const Round2DebugPage: React.FC = () => {
     const res = runTestCases(language, code, activeProblem.testCases);
     setJudgeResult(res);
     if (mode === 'lab') {
-      if (res.allPassed) recordLabAccepted(activeLab.id);
+      reportLabAttempt(activeLab.id, res.allPassed, language, { code });
     } else {
-      recordContestSubmission(activeProblem.id, res.allPassed, language);
+      recordContestSubmission(activeProblem.id, res.allPassed, language, undefined, { code });
       const now = Date.now();
       setLastSubmitAt((prev) => ({ ...prev, [activeProblem.id]: now }));
       setNowMs(now);
@@ -417,6 +418,8 @@ export const Round2DebugPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      <SubmissionHistory problemId={mode === 'lab' ? activeLab.id : activeProblem.id} mode={mode === 'lab' ? 'LAB' : 'CONTEST'} />
 
       <SampleStateCard
         windowState={state.arenaWindowState}

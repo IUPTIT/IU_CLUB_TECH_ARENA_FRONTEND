@@ -150,6 +150,7 @@ export const CampusMapPage: React.FC<CampusMapPageProps> = ({ onOpenTour }) => {
       seasonScoreT: currentUserSeasonT,
       honorRank: currentUserHonorRank,
       luckyDrawCode,
+      contestantCode: state.profile.shareCode || undefined,
     });
   };
 
@@ -700,6 +701,7 @@ export const CampusMapPage: React.FC<CampusMapPageProps> = ({ onOpenTour }) => {
                   </p>
                   <p className="truncate text-xs text-zinc-300">
                     {state.profile.schoolName} · Khối {state.profile.grade}
+                    {state.profile.shareCode && <span className="font-mono"> · {state.profile.shareCode}</span>}
                   </p>
                 </div>
               </div>

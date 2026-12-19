@@ -31,7 +31,7 @@ const TourContext = createContext<() => void>(() => {});
 export const useOpenTour = () => useContext(TourContext);
 
 const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { state, dismissSingleSessionAlert, setActiveTab, setRole, saveProfile } = useArena();
+  const { state, dismissSingleSessionAlert, setActiveTab, setRole, saveProfile, serverNotice, dismissServerNotice } = useArena();
   const [tourOpen, setTourOpen] = useState(false);
   const openTour = () => setTourOpen(true);
   const pathname = usePathname();
@@ -114,6 +114,23 @@ const Shell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
             </div>
           </div>
         </footer>
+
+        {serverNotice && (
+          <div
+            role="alert"
+            data-testid="server-notice"
+            className="fixed inset-x-3 bottom-4 z-50 mx-auto flex max-w-xl items-start gap-3 rounded-xl border border-amber-300/40 bg-[#1c1a12] p-4 text-sm text-amber-100 shadow-xl"
+          >
+            <p className="min-w-0 flex-1 leading-relaxed">{serverNotice}</p>
+            <button
+              type="button"
+              onClick={dismissServerNotice}
+              className="shrink-0 rounded-md px-2 py-1 font-semibold text-amber-200 hover:bg-white/10"
+            >
+              Đã hiểu
+            </button>
+          </div>
+        )}
 
         {state.singleSessionAlert && (
           <div

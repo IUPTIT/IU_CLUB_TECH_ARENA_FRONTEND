@@ -194,6 +194,73 @@ export interface AuditEntry {
   after: unknown;
 }
 
+export type ServerLanguage = 'BLOCKLY_PY' | 'PYTHON3' | 'C' | 'CPP17';
+export type ServerVerdict = 'AC' | 'WA' | 'TLE' | 'CE' | 'RE';
+export type SubmitMode = 'LAB' | 'CONTEST';
+
+/** Kết quả gộp của mình trên một bài, do máy chủ tính (điểm, số lần sai, phút phạt). */
+export interface ServerStanding {
+  accepted: boolean;
+  pointsEarned: number;
+  wrongAttempts: number;
+  penaltyMinutes: number;
+  bestAccuracy?: number;
+  lastLanguage?: ServerLanguage;
+  acceptedAt?: string;
+}
+
+export interface ServerSubmission {
+  id: string;
+  problemId: string;
+  mode: SubmitMode;
+  language: ServerLanguage;
+  verdict: ServerVerdict;
+  score: number;
+  penaltyMinutes: number;
+  accuracyPercent: number | null;
+  submittedAt: string;
+}
+
+export interface ServerProgress {
+  contestProgress: Record<string, ServerStanding>;
+  labAcceptedIds: string[];
+  solvedCiphers: (1 | 2 | 3)[];
+  xpPoints: number;
+  codeDrafts: Record<string, string>;
+  blocklyDrafts: Record<string, string>;
+}
+
+type ByRound = Record<'1' | '2' | '3', number>;
+/** Một dòng dữ liệu bảng xếp hạng công khai: không có họ tên, email, số điện thoại. */
+export interface BoardEntry {
+  id: string;
+  nickname: string;
+  schoolId: string;
+  schoolName: string;
+  schoolVerified: boolean;
+  province: string;
+  grade: 10 | 11 | 12;
+  companion: string;
+  roundCodeScores: ByRound;
+  roundPenalties: ByRound;
+  roundBossSolved: ByRound;
+  roundUduScores: ByRound;
+  roundAiotScores: ByRound;
+  lastAcceptedMinuteByRound: ByRound;
+  labAcceptedByRound: ByRound;
+  roundsParticipated: (1 | 2 | 3)[];
+}
+
+export interface SubmitInput {
+  problemId: string;
+  mode: SubmitMode;
+  language: ServerLanguage;
+  verdict: ServerVerdict;
+  sourceCode?: string;
+  blocklyJson?: string;
+  accuracyPercent?: number;
+}
+
 export type LoginResult =
   | { role: 'contestant'; contestant: ServerContestant; sessionToken: string }
   | { role: 'admin'; staff: StaffAccount; staffToken: string };
@@ -220,6 +287,19 @@ export const api = {
   confirmConsent: (token: string) =>
     call<{ contestant: { fullName: string; consentStatus: string } }>('POST', '/consent/confirm', { body: { token } }),
   rounds: () => call<{ serverTime: string; rounds: ServerRound[] }>('GET', '/rounds'),
+  progress: () => call<ServerProgress>('GET', '/me/progress', { token: getSessionToken() }),
+  submit: (body: SubmitInput) =>
+    call<{ submission: ServerSubmission; standing: ServerStanding }>('POST', '/submissions', { token: getSessionToken(), body }),
+  submissions: (problemId: string, mode: SubmitMode) =>
+    call<{ submissions: ServerSubmission[] }>(
+      'GET',
+      `/submissions?problemId=${encodeURIComponent(problemId)}&mode=${mode}`,
+      { token: getSessionToken() },
+    ),
+  saveDraft: (key: string, kind: 'code' | 'blockly', content: string) =>
+    call<{ savedAt: string }>('PUT', `/drafts/${encodeURIComponent(key)}`, { token: getSessionToken(), body: { kind, content } }),
+  solveCipher: (roundNo: number) => call<null>('POST', '/me/ciphers', { token: getSessionToken(), body: { roundNo } }),
+  leaderboardEntries: () => call<{ entries: BoardEntry[] }>('GET', '/leaderboards/entries'),
 };
 
 const qs = (params: Record<string, string | number | undefined>) => {

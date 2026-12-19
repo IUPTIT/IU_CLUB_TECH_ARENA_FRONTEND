@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import type {
   AppealTicket,
@@ -17,6 +17,18 @@ import type {
   ZoneId,
 } from '../types';
 import { CONTEST_PROBLEMS, LAB_PROBLEMS } from '../data/problems';
+import { PROVINCES } from '../data/schools';
+import {
+  ApiError,
+  SESSION_EVENT,
+  api,
+  apiEnabled,
+  getSessionToken,
+  type BoardEntry,
+  type ServerLanguage,
+  type ServerStanding,
+  type SubmitInput,
+} from '../api/client';
 import {
   INITIAL_AUDIT_LOGS,
   INITIAL_OUTREACH_QUEUE,
@@ -123,6 +135,52 @@ function createInitialState(): ArenaPersistedState {
   };
 }
 
+/** Mã nguồn kèm theo một lần nộp, để máy chủ lưu lại. */
+export interface SubmitSource {
+  code?: string;
+  blockly?: string;
+}
+
+const SERVER_LANG: Record<CodeLanguage, ServerLanguage> = { python: 'PYTHON3', c: 'C', cpp: 'CPP17' };
+const LOCAL_LANG: Record<ServerLanguage, CodeLanguage> = { BLOCKLY_PY: 'python', PYTHON3: 'python', C: 'c', CPP17: 'cpp' };
+const DRAFT_SYNC_MS = 30_000;
+
+const fromStanding = (s: ServerStanding): SubmissionProgress => ({
+  accepted: s.accepted,
+  pointsEarned: s.pointsEarned,
+  wrongAttempts: s.wrongAttempts,
+  penaltyMinutes: s.penaltyMinutes,
+  bestAccuracy: s.bestAccuracy,
+  lastLanguage: s.lastLanguage ? LOCAL_LANG[s.lastLanguage] : undefined,
+  acceptedAt: s.acceptedAt,
+});
+
+const byRound = (v: Record<string, number>): Record<RoundNumber, number> => ({ 1: v['1'] ?? 0, 2: v['2'] ?? 0, 3: v['3'] ?? 0 });
+
+/** Dòng bảng xếp hạng của máy chủ chỉ có biệt danh, nên cột tên hiển thị biệt danh. */
+const fromBoardEntry = (e: BoardEntry): SeedContestant => ({
+  id: e.id,
+  fullName: e.nickname,
+  nickname: e.nickname,
+  schoolId: e.schoolId,
+  schoolName: e.schoolName,
+  province: e.province,
+  region: PROVINCES.find((p) => p.name === e.province)?.region ?? 'BAC',
+  grade: String(e.grade) as '10' | '11' | '12',
+  className: '',
+  companion: e.companion as SeedContestant['companion'],
+  roundCodeScores: byRound(e.roundCodeScores),
+  roundShareScores: { 1: 0, 2: 0, 3: 0 },
+  roundPenalties: byRound(e.roundPenalties),
+  roundBossSolved: byRound(e.roundBossSolved),
+  roundUduScores: byRound(e.roundUduScores),
+  roundAiotScores: byRound(e.roundAiotScores),
+  labAcceptedByRound: byRound(e.labAcceptedByRound),
+  roundsParticipated: e.roundsParticipated,
+  awardsCount: 0,
+  lastAcceptedMinuteByRound: byRound(e.lastAcceptedMinuteByRound),
+});
+
 function loadState(): ArenaPersistedState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -175,9 +233,17 @@ export interface ArenaContextValue {
     problemId: string,
     accepted: boolean,
     language: CodeLanguage,
-    accuracy?: number
+    accuracy?: number,
+    source?: SubmitSource
   ) => { rateLimited: boolean; waitSeconds: number };
   recordLabAccepted: (labId: string) => void;
+  /** Ghi một lần làm bài Lab, cả đúng lẫn sai, để có lịch sử nộp. */
+  reportLabAttempt: (labId: string, accepted: boolean, language: CodeLanguage, source?: SubmitSource) => void;
+  /** Câu báo từ máy chủ khi một lần nộp không được ghi nhận. */
+  serverNotice: string | null;
+  dismissServerNotice: () => void;
+  /** Tăng mỗi khi máy chủ ghi xong một lần nộp, để danh sách lịch sử tải lại. */
+  submissionTick: number;
   solveCipher: (round: RoundNumber) => void;
   saveCodeDraft: (key: string, code: string) => void;
   saveBlocklyDraft: (key: string, jsonText: string) => void;
@@ -251,6 +317,117 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       // ignore storage quota errors
     }
   }, [state, hydrated]);
+
+  // ───── Đồng bộ với máy chủ: tiến độ, bài nộp, bản nháp và dữ liệu bảng xếp hạng ─────
+  const [serverNotice, setServerNotice] = useState<string | null>(null);
+  const [submissionTick, setSubmissionTick] = useState(0);
+  const [boardEntries, setBoardEntries] = useState<SeedContestant[]>([]);
+  const dirtyDrafts = useRef(new Map<string, { kind: 'code' | 'blockly'; key: string; content: string }>());
+  const online = () => apiEnabled && Boolean(getSessionToken());
+
+  const pullBoard = useCallback(() => {
+    if (!apiEnabled) return;
+    api
+      .leaderboardEntries()
+      .then(({ entries }) => setBoardEntries(entries.map(fromBoardEntry)))
+      .catch(() => undefined);
+  }, []);
+
+  const pullProgress = useCallback(() => {
+    if (!online()) return;
+    api
+      .progress()
+      .then((p) =>
+        setState((prev) => ({
+          ...prev,
+          contestProgress: Object.fromEntries(Object.entries(p.contestProgress).map(([id, s]) => [id, fromStanding(s)])),
+          labAcceptedIds: p.labAcceptedIds,
+          solvedCiphers: p.solvedCiphers,
+          xpPoints: p.xpPoints,
+          // Bản nháp trên máy này mới hơn bản ở máy chủ; máy chủ chỉ bù những bài máy này chưa có.
+          codeDrafts: { ...p.codeDrafts, ...prev.codeDrafts },
+          blocklyDrafts: { ...p.blocklyDrafts, ...prev.blocklyDrafts },
+        })),
+      )
+      .catch((err) => {
+        if (err instanceof ApiError && err.code === 'SESSION_REPLACED') {
+          setState((prev) => ({ ...prev, singleSessionAlert: true }));
+        }
+      });
+  }, []);
+
+  const flushDrafts = useCallback(() => {
+    if (!online() || dirtyDrafts.current.size === 0) return;
+    const batch = [...dirtyDrafts.current.entries()];
+    dirtyDrafts.current.clear();
+    for (const [id, d] of batch) {
+      api.saveDraft(d.key, d.kind, d.content).catch(() => {
+        // Gửi hỏng thì giữ lại cho lượt sau, trừ khi đã có bản mới hơn.
+        if (!dirtyDrafts.current.has(id)) dirtyDrafts.current.set(id, d);
+      });
+    }
+  }, []);
+
+  const queueDraft = (kind: 'code' | 'blockly', key: string, content: string) => {
+    if (!apiEnabled || !/^[A-Za-z0-9_:.-]{1,80}$/.test(key) || content.length > 60000) return;
+    dirtyDrafts.current.set(`${kind}|${key}`, { kind, key, content });
+  };
+
+  useEffect(() => {
+    if (!hydrated || !apiEnabled) return;
+    pullProgress();
+    pullBoard();
+    const boardTimer = window.setInterval(pullBoard, 60_000);
+    const draftTimer = window.setInterval(flushDrafts, DRAFT_SYNC_MS);
+    const onHide = () => document.visibilityState === 'hidden' && flushDrafts();
+    window.addEventListener(SESSION_EVENT, pullProgress);
+    window.addEventListener('online', pullProgress);
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', flushDrafts);
+    return () => {
+      window.clearInterval(boardTimer);
+      window.clearInterval(draftTimer);
+      window.removeEventListener(SESSION_EVENT, pullProgress);
+      window.removeEventListener('online', pullProgress);
+      document.removeEventListener('visibilitychange', onHide);
+      window.removeEventListener('pagehide', flushDrafts);
+    };
+  }, [hydrated, pullProgress, pullBoard, flushDrafts]);
+
+  /** Gửi một lần nộp lên máy chủ. Máy chủ quyết định điểm và phạt; bị từ chối thì báo lý do và lấy lại tiến độ thật. */
+  const sendSubmission = (input: SubmitInput) => {
+    if (!online()) return;
+    api
+      .submit(input)
+      .then(({ standing }) => {
+        if (input.mode === 'CONTEST') {
+          setState((prev) => ({
+            ...prev,
+            contestProgress: { ...prev.contestProgress, [input.problemId]: fromStanding(standing) },
+          }));
+          pullBoard();
+        }
+        setSubmissionTick((n) => n + 1);
+      })
+      .catch((err) => {
+        if (err instanceof ApiError && err.code === 'SESSION_REPLACED') {
+          setState((prev) => ({ ...prev, singleSessionAlert: true }));
+          return;
+        }
+        setServerNotice(
+          err instanceof ApiError && err.code !== 'NETWORK'
+            ? `Lần nộp vừa rồi chưa được ghi nhận: ${err.message}`
+            : 'Chưa gửi được bài lên máy chủ nên lần nộp vừa rồi chưa được ghi nhận. Bạn kiểm tra mạng rồi nộp lại.',
+        );
+        pullProgress();
+      });
+  };
+
+  const submitPayload = (language: CodeLanguage, source?: SubmitSource) => ({
+    language: source?.blockly ? ('BLOCKLY_PY' as const) : SERVER_LANG[language],
+    sourceCode: source?.code?.slice(0, 60000),
+    blocklyJson: source?.blockly?.slice(0, 60000),
+  });
 
   const appendLog = (
     prevLogs: AuditLogEntry[],
@@ -387,14 +564,19 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     // Người đang dùng chỉ lên bảng khi đã có hồ sơ và đã làm được ít nhất một bài; chưa thi thì không có hạng.
     const hasResult = ([1, 2, 3] as RoundNumber[]).some((r) => codeByRound[r] > 0 || labCountByRound[r] > 0 || shareByRound[r] > 0);
-    const allContestants = state.profile.isRegistered && hasResult ? [...adjustedSeeds, currentAsSeed] : adjustedSeeds;
+    // Có máy chủ thì bảng xếp hạng lấy từ kết quả máy chủ đã ghi; không thì dùng kết quả trên trình duyệt này.
+    const localBoard = state.profile.isRegistered && hasResult ? [...adjustedSeeds, currentAsSeed] : adjustedSeeds;
+    const allContestants = apiEnabled ? boardEntries : localBoard;
+    // Bảng Vòng của máy chủ chỉ gồm người đã nộp bài thi ở vòng đó.
+    const inRound = (r: RoundNumber) => (apiEnabled ? allContestants.filter((c) => c.roundsParticipated.includes(r)) : allContestants);
+    const myBoardId = apiEnabled ? state.profile.shareCode : state.profile.id;
 
     const roundRankings: Record<RoundNumber, ReturnType<typeof rankRoundLeaderboard>> = {
-      1: rankRoundLeaderboard(allContestants, 1, state.profile.id),
-      2: rankRoundLeaderboard(allContestants, 2, state.profile.id),
-      3: rankRoundLeaderboard(allContestants, 3, state.profile.id),
+      1: rankRoundLeaderboard(inRound(1), 1, myBoardId),
+      2: rankRoundLeaderboard(inRound(2), 2, myBoardId),
+      3: rankRoundLeaderboard(inRound(3), 3, myBoardId),
     };
-    const seasonRankings = rankSeasonLeaderboard(allContestants, state.profile.id);
+    const seasonRankings = rankSeasonLeaderboard(allContestants, myBoardId);
     const schoolRankings = rankSchoolCollective(allContestants);
 
     return {
@@ -411,9 +593,12 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       seasonRankings,
       schoolRankings,
     };
-  }, [state]);
+  }, [state, boardEntries]);
 
   const value: ArenaContextValue = {
+    serverNotice,
+    dismissServerNotice: () => setServerNotice(null),
+    submissionTick,
     hydrated,
     state: { ...state, activeTab },
     currentUserCodeScoreByRound: derived.codeByRound,
@@ -510,9 +695,14 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       });
     },
 
-    clearProfile: () =>
+    clearProfile: () => {
+      dirtyDrafts.current.clear();
       setState((prev) => ({
         ...prev,
+        // Có máy chủ thì tiến độ thuộc về tài khoản: đăng xuất là dọn khỏi máy này, để người đăng nhập sau không thấy bài của người trước.
+        ...(apiEnabled
+          ? { contestProgress: {}, labAcceptedIds: [], solvedCiphers: [], xpPoints: 0, codeDrafts: {}, blocklyDrafts: {} }
+          : {}),
         profile: {
           ...DEFAULT_PROFILE,
           fullName: '',
@@ -528,7 +718,8 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           isRegistered: false,
           consentStatus: undefined,
         },
-      })),
+      }));
+    },
 
     approveParentConsent: () => {
       setState((prev) => {
@@ -571,7 +762,7 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }));
     },
 
-    recordContestSubmission: (problemId, accepted, language, accuracy) => {
+    recordContestSubmission: (problemId, accepted, language, accuracy, source) => {
       const now = Date.now();
       const prob = CONTEST_PROBLEMS.find((p) => p.id === problemId);
       // Enforce 15s Rate Limit only on Round 3 contest submissions
@@ -622,7 +813,21 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         };
       });
 
+      if (prob) {
+        sendSubmission({
+          problemId,
+          mode: 'CONTEST',
+          verdict: accepted ? 'AC' : 'WA',
+          accuracyPercent: accuracy,
+          ...submitPayload(language, source),
+        });
+      }
       return { rateLimited: false, waitSeconds: 0 };
+    },
+
+    reportLabAttempt: (labId, accepted, language, source) => {
+      if (accepted) value.recordLabAccepted(labId);
+      sendSubmission({ problemId: labId, mode: 'LAB', verdict: accepted ? 'AC' : 'WA', ...submitPayload(language, source) });
     },
 
     recordLabAccepted: (labId) => {
@@ -638,6 +843,7 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     },
 
     solveCipher: (round) => {
+      if (online() && !state.solvedCiphers.includes(round)) api.solveCipher(round).catch(() => undefined);
       setState((prev) => {
         if (prev.solvedCiphers.includes(round)) return prev;
         return {
@@ -648,17 +854,21 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       });
     },
 
-    saveCodeDraft: (key, code) =>
+    saveCodeDraft: (key, code) => {
+      queueDraft('code', key, code);
       setState((prev) => ({
         ...prev,
         codeDrafts: { ...prev.codeDrafts, [key]: code },
-      })),
+      }));
+    },
 
-    saveBlocklyDraft: (key, jsonText) =>
+    saveBlocklyDraft: (key, jsonText) => {
+      queueDraft('blockly', key, jsonText);
       setState((prev) => ({
         ...prev,
         blocklyDrafts: { ...prev.blocklyDrafts, [key]: jsonText },
-      })),
+      }));
+    },
 
     setArenaWindowState: (mode) =>
       setState((prev) => ({ ...prev, arenaWindowState: mode })),

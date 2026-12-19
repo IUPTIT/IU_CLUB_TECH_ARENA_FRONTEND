@@ -36,6 +36,7 @@ import type {
   SubmissionProgress,
   ZoneId,
 } from '../types';
+import { apiEnabled } from '../api/client';
 import { CAMPUS_ZONES } from '../data/schools';
 import { executeCodeOnInput, type JudgeRunResult } from '../engines/judge/codeJudge';
 import { TOKEN_COLOR_CLASS, tokenizeCodeLine } from '../utils/syntaxHighlight';
@@ -971,6 +972,8 @@ export function SampleStateCard({
   onToggleOffline: () => void;
   onSecondDevice?: () => void;
 }) {
+  // Bảng giả lập tình huống chỉ dành cho bản chạy thử trên trình duyệt; có máy chủ thì giờ thi và phiên do máy chủ quyết định.
+  if (apiEnabled) return null;
   return (
     <Card>
       <CardTitle
