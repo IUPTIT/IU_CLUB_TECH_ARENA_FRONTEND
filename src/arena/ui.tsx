@@ -406,6 +406,15 @@ export function Modal({
   footer?: React.ReactNode;
   testId?: string;
 }) {
+  // Phím Esc đóng hộp thoại kể cả khi con trỏ không nằm trong hộp (hộp chỉ có ảnh, không có ô nhập).
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, onClose]);
   if (!open) return null;
   return (
     <div
@@ -416,9 +425,6 @@ export function Modal({
       className="arena-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-[2px]"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') onClose();
       }}
     >
       <div className="arena-dialog w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl">

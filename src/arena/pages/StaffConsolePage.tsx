@@ -164,6 +164,7 @@ const ACTION_LABEL: Record<string, string> = {
   APPROVE_SHARE: 'Duyệt minh chứng',
   REJECT_SHARE: 'Từ chối minh chứng',
   REVOKE_SHARE: 'Hủy điểm minh chứng',
+  CONFIRM_SHARE: 'Kiểm tra lần 2: giữ điểm',
   SESSION_KICK: 'Đá phiên cũ',
   PUBLISH_BXH: 'Công bố bảng xếp hạng',
   RESOLVE_APPEAL: 'Trả lời khiếu nại',
@@ -1404,11 +1405,13 @@ const PROOF_STATUS: Record<ProofStatus, { label: string; tone: Tone }> = {
   REJECTED: { label: 'Từ chối', tone: 'danger' },
   REVOKED_SECOND_CHECK: { label: 'Đã hủy điểm', tone: 'danger' },
 };
-const PROOF_FILTERS: { value: ProofStatus | ''; label: string }[] = [
+type ProofFilter = ProofStatus | 'SECOND' | '';
+const PROOF_FILTERS: { value: ProofFilter; label: string }[] = [
   { value: 'PENDING', label: 'Chờ duyệt' },
   { value: 'APPROVED', label: 'Đã duyệt' },
   { value: 'REJECTED', label: 'Từ chối' },
   { value: 'REVOKED_SECOND_CHECK', label: 'Đã hủy điểm' },
+  { value: 'SECOND', label: 'Cần kiểm tra lần 2' },
   { value: '', label: 'Tất cả' },
 ];
 
@@ -1423,7 +1426,8 @@ function OutreachTab({
   onToast: (message: string) => void;
   me: StaffAccount;
 }) {
-  const [status, setStatus] = useState<ProofStatus | ''>('PENDING');
+  const [status, setStatus] = useState<ProofFilter>(me.role === 'coordinator' ? 'SECOND' : 'PENDING');
+  const [preview, setPreview] = useState<{ url: string; name: string } | null>(null);
   const [page, setPage] = useState(1);
   const [data, setData] = useState<{ total: number; pageSize: number; proofs: ReviewProof[] } | null>(null);
   const [error, setError] = useState('');
@@ -1435,7 +1439,7 @@ function OutreachTab({
   useEffect(() => {
     let alive = true;
     adminApi
-      .outreach({ status: status || undefined, page })
+      .outreach(status === 'SECOND' ? { secondCheck: 'PENDING', page } : { status: status || undefined, page })
       .then((res) => {
         if (!alive) return;
         setData(res);
@@ -1459,14 +1463,56 @@ function OutreachTab({
     setBusyId('');
   };
 
+  const openImage = async (proof: ReviewProof) => {
+    setBusyId(proof.id);
+    try {
+      setPreview({ url: await adminApi.proofImage(proof.id), name: proof.imageName || 'Ảnh minh chứng' });
+    } catch (err) {
+      setError(errorText(err));
+    }
+    setBusyId('');
+  };
+  const closeImage = () => {
+    if (preview) URL.revokeObjectURL(preview.url);
+    setPreview(null);
+  };
+  const keepPoints = async (proof: ReviewProof) => {
+    setBusyId(proof.id);
+    try {
+      await adminApi.reviewOutreach(proof.id, 'CONFIRM_SECOND_CHECK');
+      onToast('Đã kiểm tra lần 2: giữ điểm.');
+      setReload((n) => n + 1);
+    } catch (err) {
+      setError(errorText(err));
+    }
+    setBusyId('');
+  };
+
   const pages = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : 1;
   return (
     <div className="space-y-5">
       {error && <Notice tone="danger">{error}</Notice>}
       <Notice tone="info">
-        Máy chủ chưa có kho lưu ảnh nên ở đây chỉ có đường dẫn bài viết và tên tệp ảnh. Bạn mở đường dẫn để kiểm tra bài còn
-        công khai và có Mã dự thi. Ảnh trùng đã bị chặn ngay lúc nộp.
+        Mở đường dẫn để kiểm tra bài còn công khai và có Mã dự thi, rồi đối chiếu với ảnh thí sinh nộp. Ảnh trùng đã bị chặn
+        ngay lúc nộp. Cứ 10 bài được duyệt thì khoảng 1 bài được chọn ngẫu nhiên vào hàng “Cần kiểm tra lần 2” của Điều phối.
       </Notice>
+      <Modal
+        open={Boolean(preview)}
+        title={preview?.name ?? ''}
+        onClose={closeImage}
+        testId="outreach-image-modal"
+        footer={
+          <Button onClick={closeImage} autoFocus data-testid="outreach-image-close">
+            Đóng
+          </Button>
+        }
+      >
+        {preview && (
+          // Ảnh lấy từ máy chủ bằng phiên Ban Tổ chức nên dùng thẻ img với đường dẫn tạm.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={preview.url} alt={`Ảnh minh chứng ${preview.name}`} className="mx-auto max-h-[70vh] w-auto rounded-lg" />
+        )}
+      </Modal>
       <TableCard
         title="Minh chứng lan tỏa"
         hint={
@@ -1477,7 +1523,7 @@ function OutreachTab({
               aria-label="Lọc theo trạng thái"
               value={status}
               onChange={(e) => {
-                setStatus(e.target.value as ProofStatus | '');
+                setStatus(e.target.value as ProofFilter);
                 setPage(1);
               }}
             >
@@ -1523,7 +1569,13 @@ function OutreachTab({
                 <td colSpan={5}>
                   <EmptyState
                     icon={<Inbox className="h-6 w-6" strokeWidth={1.75} />}
-                    title={status === 'PENDING' ? 'Không còn minh chứng nào chờ duyệt' : 'Chưa có minh chứng nào'}
+                    title={
+                      status === 'PENDING'
+                        ? 'Không còn minh chứng nào chờ duyệt'
+                        : status === 'SECOND'
+                          ? 'Không có bài nào cần kiểm tra lần 2'
+                          : 'Chưa có minh chứng nào'
+                    }
                     description="Minh chứng thí sinh nộp ở trang Bảng xếp hạng, mục Lan tỏa, sẽ xuất hiện ở đây."
                   />
                 </td>
@@ -1554,8 +1606,20 @@ function OutreachTab({
                     </a>
                     <p className="mt-1 line-clamp-3 text-xs leading-relaxed text-slate-600">{proof.contentText}</p>
                     <p className="mt-1 font-mono text-[11px] text-slate-500">
-                      {proof.hasImage ? `Ảnh: ${proof.imageName || 'không tên'}` : 'Không kèm ảnh'} · nộp {dateTime(proof.submittedAt)}
+                      {proof.hasImage ? `Ảnh: ${proof.imageName || 'không tên'}` : 'Chưa có ảnh trên máy chủ'} · nộp{' '}
+                      {dateTime(proof.submittedAt)}
                     </p>
+                    {proof.hasImage && (
+                      <Button
+                        size="sm"
+                        className="mt-2"
+                        disabled={busyId === proof.id}
+                        data-testid={`outreach-image-${proof.id}`}
+                        onClick={() => openImage(proof)}
+                      >
+                        Xem ảnh
+                      </Button>
+                    )}
                   </td>
                   <td className={tdClass}>
                     <Badge tone={PROOF_STATUS[proof.status].tone}>{PROOF_STATUS[proof.status].label}</Badge>
@@ -1563,6 +1627,14 @@ function OutreachTab({
                       <p className="mt-1 max-w-[14rem] text-xs text-slate-500">
                         {proof.status === 'APPROVED' ? `+${proof.pointsAwarded} điểm` : proof.reviewNote}
                       </p>
+                    )}
+                    {proof.status === 'APPROVED' && proof.sampled && !proof.secondCheckedBy && (
+                      <div className="mt-1">
+                        <Badge tone="warn">Mẫu kiểm tra lần 2</Badge>
+                      </div>
+                    )}
+                    {proof.status === 'APPROVED' && proof.secondCheckedBy && (
+                      <p className="mt-1 text-xs text-slate-500">Đã kiểm tra lần 2</p>
                     )}
                   </td>
                   <td className={cx(tdClass, 'text-right')}>
@@ -1597,6 +1669,17 @@ function OutreachTab({
                             Từ chối
                           </Button>
                         </>
+                      )}
+                      {proof.status === 'APPROVED' && canSecondCheck && !proof.secondCheckedBy && (
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          disabled={busyId === proof.id}
+                          data-testid={`outreach-keep-${proof.id}`}
+                          onClick={() => keepPoints(proof)}
+                        >
+                          Kiểm tra lần 2: giữ điểm
+                        </Button>
                       )}
                       {proof.status === 'APPROVED' && canSecondCheck && (
                         <Button
