@@ -40,6 +40,7 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenTour }) => {
     setStaffToken(null);
     setRole('student');
     if (pathname === ADMIN_ITEM.href) router.push('/dang-nhap');
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   return (
