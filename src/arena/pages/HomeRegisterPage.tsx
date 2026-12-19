@@ -490,6 +490,8 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
     setSessionToken(null);
     clearProfile();
     onAccountLoaded();
+    // Đăng xuất xong đưa về đầu trang, để người dùng thấy ngay ô đăng nhập và đăng ký.
+    window.scrollTo({ top: 0, behavior: 'instant' });
   };
   const errorCount = Object.values(errors).filter(Boolean).length;
   const sendsLeft = OTP_MAX_SENDS - otpSends;
