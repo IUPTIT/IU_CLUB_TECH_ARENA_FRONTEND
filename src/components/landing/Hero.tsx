@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { CompanionFigure } from "@/components/CompanionFigure";
 import { Net3D } from "@/components/Net3D";
+import { EntryButton, GuestOnly } from "./EntryLinks";
 import "./hero.css";
 
 const WINDOW_X = [58, 98, 138, 256, 296, 336];
@@ -72,12 +72,12 @@ export function Hero() {
         <CompanionFigure id="byte" lookUp onDark />
       </div>
       <div className="action">
-        <Link href="/dang-ky" className="ts-button">
-          Đăng ký dự thi
-        </Link>
-        <small>
-          Mở đăng ký <span className="num">01/01 – 15/01/2027</span>
-        </small>
+        <EntryButton />
+        <GuestOnly>
+          <small>
+            Mở đăng ký <span className="num">01/01 – 15/01/2027</span>
+          </small>
+        </GuestOnly>
       </div>
       <div className="other">
         <School />
