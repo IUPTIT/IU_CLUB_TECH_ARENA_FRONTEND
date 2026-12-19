@@ -5,6 +5,7 @@ import { RotateCcw, Search, SearchX } from 'lucide-react';
 import { useArena } from '../../context/ArenaContext';
 import { HIGH_SCHOOLS, PROVINCES } from '../../data/schools';
 import type { RoundNumber } from '../../types';
+import { apiEnabled, type BoardScope } from '../../api/client';
 import { Badge, Button, Card, EmptyState, Segmented, cx, inputClass } from '../../ui';
 import {
   REGION_LABEL,
@@ -37,7 +38,41 @@ const IS_OFFICIAL: Record<keyof typeof OFFICIAL_DATE, boolean> = {
   school: false,
 };
 
+const SCOPE_OF: Record<keyof typeof OFFICIAL_DATE, BoardScope> = {
+  r1: 'ROUND_1',
+  r2: 'ROUND_2',
+  r3: 'ROUND_3',
+  season: 'SEASON',
+  school: 'SCHOOL',
+};
+const dayMonth = (iso: string) =>
+  new Intl.DateTimeFormat('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
+
 function BoardStatus({ board }: { board: keyof typeof OFFICIAL_DATE }) {
+  const { publication } = useArena();
+  if (apiEnabled) {
+    // Có máy chủ: trạng thái theo đúng lần công bố của Ban Tổ chức.
+    const pub = publication[SCOPE_OF[board]];
+    if (!pub) {
+      return (
+        <>
+          <Badge>Chưa công bố</Badge>
+          <span>Điểm đang cập nhật theo bài nộp; dự kiến công bố chính thức {OFFICIAL_DATE[board]}</span>
+        </>
+      );
+    }
+    return pub.status === 'OFFICIAL' ? (
+      <>
+        <Badge tone="success">Chính thức</Badge>
+        <span>Công bố lúc {dayMonth(pub.publishedAt)}</span>
+      </>
+    ) : (
+      <>
+        <Badge tone="warn">Tạm thời</Badge>
+        <span>{pub.appealDeadlineAt ? `Nhận khiếu nại tới ${dayMonth(pub.appealDeadlineAt)}` : 'Đang nhận khiếu nại'}</span>
+      </>
+    );
+  }
   const official = IS_OFFICIAL[board];
   return (
     <>
