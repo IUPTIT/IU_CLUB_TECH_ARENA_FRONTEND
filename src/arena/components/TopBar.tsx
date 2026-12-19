@@ -15,10 +15,12 @@ import { cx } from '../ui';
 const NAV_ITEMS = [
   { href: '/tong-quan', label: 'Tổng quan' },
   { href: '/ban-do', label: 'Bản đồ' },
+  { href: '/on-tap', label: 'Ôn tập' },
   { href: '/bang-xep-hang', label: 'Xếp hạng' },
   { href: '/kham-pha-nganh', label: 'Khám phá ngành' },
 ];
 const GUEST_ITEMS = [
+  { href: '/on-tap', label: 'Ôn tập' },
   { href: '/bang-xep-hang', label: 'Xếp hạng' },
   { href: '/kham-pha-nganh', label: 'Khám phá ngành' },
 ];

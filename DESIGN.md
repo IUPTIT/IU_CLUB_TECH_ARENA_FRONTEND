@@ -121,3 +121,11 @@ Số trong `<Stat>` chạy từ 0 lên; nút nhún khi bấm; hộp thoại bậ
 - Khu quản trị có tab Kết quả (`pages/staff/ResultsTab.tsx`): công bố bảng, cấp chứng nhận, trả lời khiếu nại, cấp mã Zalo thủ công, xuất CSV. Tab Đêm thi có nút Cộng 6 điểm theo Điều 4.
 - Tra cứu chứng nhận hỏi máy chủ; `?cert=<mã>` mở thẳng mục tra cứu (đích của mã QR). PDF vẽ bằng canvas trong `utils/certificatePdf.ts`, nền sáng để in, không cần thư viện PDF. Mã QR dùng gói `qrcode`.
 - Trang `/kham-pha-nganh` mở cho cả khách. Câu hỏi nằm ở `data/career.ts`; đáp án ở máy chủ phải giữ cùng thứ tự.
+
+## Bổ sung 19/12/2026
+
+- **Ôn tập** (`/on-tap`, FN-15): phiếu ghi nhớ UDU/AIoT và lượt đấu tập 30 phút (10 câu rút từ 20 câu, hết giờ tự nộp). Tiến độ chỉ lưu ở `localStorage` (`ript_tech_arena_practice_v1`), không tính điểm. Nội dung ở `src/arena/data/practice.ts`.
+- **Tab Hệ thống** trong `/quan-tri` (chỉ Quản trị Hệ thống): sức khỏe máy chủ, hàng đợi, sao lưu ngay, tính lại điểm một bài. Tự làm mới 15 giây.
+- **Minh chứng lan tỏa**: ảnh PNG/JPG/WebP tối đa 3 MB được tải lên máy chủ; Giám khảo xem ảnh trong hộp thoại; Điều phối có bộ lọc "Cần kiểm tra lần 2".
+- **Quên mật khẩu qua email**: `/dat-lai-mat-khau?token=…`.
+- `Modal` đóng bằng phím Esc ở mọi nơi (nghe trên `window`).
