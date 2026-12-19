@@ -103,6 +103,7 @@ export interface ServerRound {
   extraMinutes: number;
   gateLocked: boolean;
   usingBackup: boolean;
+  article4Bonus?: boolean;
   status: ServerRoundStatus;
 }
 
@@ -282,6 +283,32 @@ export interface ProofInput {
   imageName?: string;
 }
 
+export type BoardScope = 'ROUND_1' | 'ROUND_2' | 'ROUND_3' | 'SEASON' | 'SCHOOL';
+export interface Publication {
+  status: 'PROVISIONAL' | 'OFFICIAL';
+  versionNo: number;
+  publishedAt: string;
+  appealDeadlineAt: string | null;
+}
+export type PublicationState = Record<BoardScope, Publication | null>;
+
+export type AppealCategory = 'SCORE' | 'SHARE' | 'TECHNICAL' | 'DISCIPLINE';
+export interface ServerAppeal {
+  id: string;
+  roundNo: 1 | 2 | 3;
+  category: AppealCategory;
+  description: string;
+  status: 'OPEN' | 'RESOLVED' | 'REJECTED';
+  resolutionNote: string;
+  createdAt: string;
+  resolvedAt: string | null;
+}
+export interface ReviewAppeal extends ServerAppeal {
+  handledBy: string;
+  contestant: { code: string; nickname: string; schoolName: string } | null;
+}
+export type ExportKind = 'leaderboard' | 'outreach' | 'lucky-draw' | 'audit';
+
 export interface SubmitInput {
   problemId: string;
   mode: SubmitMode;
@@ -332,6 +359,11 @@ export const api = {
   solveCipher: (roundNo: number) => call<null>('POST', '/me/ciphers', { token: getSessionToken(), body: { roundNo } }),
   submitProof: (body: ProofInput) => call<{ proof: ServerProof }>('POST', '/outreach', { token: getSessionToken(), body }),
   myProofs: () => call<{ proofs: ServerProof[] }>('GET', '/outreach/mine', { token: getSessionToken() }),
+  publication: () =>
+    call<{ state: PublicationState; official: Partial<Record<BoardScope, BoardEntry[]>> }>('GET', '/leaderboards/publication'),
+  submitAppeal: (body: { roundNo: number; category: AppealCategory; description: string }) =>
+    call<{ appeal: ServerAppeal }>('POST', '/appeals', { token: getSessionToken(), body }),
+  myAppeals: () => call<{ appeals: ServerAppeal[] }>('GET', '/appeals/mine', { token: getSessionToken() }),
   leaderboardEntries: () => call<{ entries: BoardEntry[] }>('GET', '/leaderboards/entries'),
 };
 
@@ -371,6 +403,31 @@ export const adminApi = {
     staff<{ total: number; page: number; pageSize: number; proofs: ReviewProof[] }>('GET', `/admin/outreach${qs(params)}`),
   reviewOutreach: (id: string, action: 'APPROVE' | 'REJECT' | 'REVOKE_SECOND_CHECK', reason = '') =>
     staff<{ status: ProofStatus; pointsAwarded: number }>('POST', `/admin/outreach/${id}/review`, { action, reason }),
+  publish: (scope: BoardScope, status: 'PROVISIONAL' | 'OFFICIAL', reason: string) =>
+    staff<{ scope: BoardScope; publication: Publication }>('POST', `/admin/leaderboards/${scope}/publish`, { status, reason }),
+  appeals: (params: { status?: string; page?: number }) =>
+    staff<{ total: number; page: number; pageSize: number; appeals: ReviewAppeal[] }>('GET', `/admin/appeals${qs(params)}`),
+  resolveAppeal: (id: string, status: 'RESOLVED' | 'REJECTED', reason: string) =>
+    staff<{ appeal: ServerAppeal }>('POST', `/admin/appeals/${id}/resolve`, { status, reason }),
+  article4: (roundNo: number, reason: string) =>
+    staff<{ round: ServerRound }>('POST', `/admin/arena/${roundNo}/article4`, { reason }),
+  manualZaloCode: (phone: string, reason: string) =>
+    staff<{ code: string; expiresIn: number }>('POST', '/admin/zalo/manual-code', { phone, reason }),
+  /** Tải một tệp CSV về máy. Máy chủ ghi lại mỗi lần xuất vào nhật ký. */
+  exportCsv: async (kind: ExportKind) => {
+    const res = await fetch(`${BASE}/admin/exports/${kind}`, { headers: { authorization: `Bearer ${getStaffToken()}` } }).catch(() => null);
+    if (!res) throw new ApiError(0, 'NETWORK', 'Không kết nối được máy chủ. Bạn kiểm tra mạng rồi thử lại.');
+    if (!res.ok) {
+      const e = (await res.json().catch(() => null))?.error;
+      throw new ApiError(res.status, e?.code ?? 'UNKNOWN', e?.message ?? 'Không xuất được tệp.');
+    }
+    const url = URL.createObjectURL(await res.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `ript-tech-arena-${kind}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  },
   auditLogs: (params: { q?: string; action?: string; page?: number }) =>
     staff<{ total: number; page: number; pageSize: number; logs: AuditEntry[] }>('GET', `/admin/audit-logs${qs(params)}`),
 };

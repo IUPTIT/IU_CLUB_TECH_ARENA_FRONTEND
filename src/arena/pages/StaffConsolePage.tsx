@@ -44,6 +44,7 @@ import {
   type StaffRole,
 } from '../api/client';
 import { useArena } from '../context/ArenaContext';
+import { ResultsTab } from './staff/ResultsTab';
 import { ROUND_LIST, applyServerRounds, vnDateLabel, vnTimeLabel } from '../data/schedule';
 import {
   Badge,
@@ -77,7 +78,7 @@ const ROLE_LABEL: Record<StaffRole, string> = {
   sys_admin: 'Quản trị Hệ thống',
 };
 
-type TabKey = 'arena' | 'contestants' | 'outreach' | 'problems' | 'audit';
+type TabKey = 'arena' | 'contestants' | 'outreach' | 'results' | 'problems' | 'audit';
 const TABS: { key: TabKey; label: string; roles: StaffRole[] }[] = [
   {
     key: 'arena',
@@ -93,6 +94,11 @@ const TABS: { key: TabKey; label: string; roles: StaffRole[] }[] = [
     key: 'outreach',
     label: 'Minh chứng',
     roles: ['judge', 'coordinator', 'sys_admin'],
+  },
+  {
+    key: 'results',
+    label: 'Kết quả',
+    roles: ['coordinator', 'sys_admin'],
   },
   {
     key: 'problems',
@@ -159,6 +165,11 @@ const ACTION_LABEL: Record<string, string> = {
   REJECT_SHARE: 'Từ chối minh chứng',
   REVOKE_SHARE: 'Hủy điểm minh chứng',
   SESSION_KICK: 'Đá phiên cũ',
+  PUBLISH_BXH: 'Công bố bảng xếp hạng',
+  RESOLVE_APPEAL: 'Trả lời khiếu nại',
+  ARTICLE4_BONUS_6: 'Cộng 6 điểm theo Điều 4',
+  MANUAL_ZALO_VERIFY: 'Cấp mã Zalo thủ công',
+  EXPORT_DATA: 'Xuất tệp CSV',
 };
 
 const errorText = (err: unknown) =>
@@ -421,6 +432,7 @@ function ArenaTab({ rounds, canControl, ask }: { rounds: ServerRound[]; canContr
                   <Badge tone={round.usingBackup ? 'warn' : 'neutral'}>
                     {round.usingBackup ? 'Đang dùng đề dự phòng' : 'Đề chính'}
                   </Badge>
+                  {round.article4Bonus && <Badge tone="success">Đã cộng 6 điểm Điều 4</Badge>}
                 </div>
               </dl>
 
@@ -523,6 +535,26 @@ function ArenaTab({ rounds, canControl, ask }: { rounds: ServerRound[]; canContr
                     >
                       <Shuffle className="h-4 w-4" strokeWidth={1.75} />
                       Đề dự phòng
+                    </Button>
+                    <Button
+                      size="sm"
+                      disabled={Boolean(round.article4Bonus)}
+                      data-testid={`round-${round.roundNo}-article4`}
+                      onClick={() =>
+                        ask({
+                          title: `Cộng 6 điểm theo Điều 4 cho Vòng ${round.roundNo}?`,
+                          body: 'Dùng khi một bài bị lỗi do Ban Tổ chức. Mọi thí sinh đã nộp bài thi ở vòng này được cộng tròn 6 điểm, không tính phạt, tổng điểm Code của vòng không quá 100. Thao tác này không hoàn lại được.',
+                          confirmLabel: 'Cộng 6 điểm',
+                          danger: true,
+                          run: async (reason) => {
+                            await adminApi.article4(round.roundNo, reason);
+                            return `Đã cộng 6 điểm theo Điều 4 cho Vòng ${round.roundNo}.`;
+                          },
+                        })
+                      }
+                    >
+                      <Plus className="h-4 w-4" strokeWidth={1.75} />
+                      Cộng 6 điểm
                     </Button>
                     <Button
                       size="sm"
@@ -1847,16 +1879,11 @@ export const StaffConsolePage: React.FC = () => {
         />
       )}
 
-      {me?.role === 'judge' && (
-        <Notice tone="info" title="Hàng đợi duyệt minh chứng lan tỏa chưa mở">
-          Phần duyệt minh chứng của Giám khảo sẽ có khi thí sinh nộp được minh chứng lên máy chủ.
-        </Notice>
-      )}
-
       {me && active === 'arena' && <ArenaTab rounds={rounds} canControl={me.role === 'sys_admin'} ask={setPending} />}
       {me && active === 'contestants' && <ContestantsTab ask={setPending} version={version} />}
       {me && active === 'problems' && <ProblemsTab ask={setPending} version={version} onToast={setToast} me={me} />}
       {me && active === 'outreach' && <OutreachTab ask={setPending} version={version} onToast={setToast} me={me} />}
+      {me && active === 'results' && <ResultsTab ask={setPending} version={version} onToast={setToast} me={me} />}
       {me && active === 'audit' && <AuditTab version={version} />}
 
       <ReasonModal

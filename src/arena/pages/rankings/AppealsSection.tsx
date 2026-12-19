@@ -16,11 +16,21 @@ export const AppealsSection: React.FC = () => {
   const [appealCategory, setAppealCategory] = useState<AppealTicket['category']>('SCORE');
   const [appealReason, setAppealReason] = useState('');
   const [appealSent, setAppealSent] = useState(false);
+  const [appealError, setAppealError] = useState('');
+  const [sending, setSending] = useState(false);
 
-  const handleSubmitAppeal = (e: React.FormEvent) => {
+  const handleSubmitAppeal = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!appealReason.trim()) return;
-    submitAppeal(appealRound, appealCategory, appealReason.trim());
+    if (!appealReason.trim() || sending) return;
+    setSending(true);
+    setAppealError('');
+    setAppealSent(false);
+    const res = await submitAppeal(appealRound, appealCategory, appealReason.trim());
+    setSending(false);
+    if (!res.ok) {
+      setAppealError(res.error ?? 'Không gửi được khiếu nại.');
+      return;
+    }
     setAppealReason('');
     setAppealSent(true);
   };
@@ -82,13 +92,18 @@ export const AppealsSection: React.FC = () => {
             />
           </Field>
 
+          {appealError && (
+            <div data-testid="appeal-error">
+              <Notice tone="danger">{appealError}</Notice>
+            </div>
+          )}
           {appealSent && (
             <Notice tone="success">
               Đã nhận khiếu nại của bạn. Bạn theo dõi kết quả ở danh sách bên cạnh.
             </Notice>
           )}
 
-          <Button type="submit" variant="primary">
+          <Button type="submit" variant="primary" disabled={sending} data-testid="appeal-submit">
             Gửi khiếu nại
           </Button>
         </form>

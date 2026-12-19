@@ -25,6 +25,9 @@ import {
   apiEnabled,
   getSessionToken,
   type BoardEntry,
+  type BoardScope,
+  type PublicationState,
+  type ServerAppeal,
   type ServerProof,
   type ServerLanguage,
   type ServerStanding,
@@ -199,6 +202,18 @@ const fromProof = (p: ServerProof, profile: ContestantProfile): OutreachSubmissi
   reviewerNote: p.reviewNote || undefined,
 });
 
+const APPEAL_TO_SERVER = { SCORE: 'SCORE', OUTREACH: 'SHARE', TECHNICAL: 'TECHNICAL' } as const;
+const fromAppeal = (a: ServerAppeal, profile: ContestantProfile): AppealTicket => ({
+  id: `KN-${a.id.slice(-5).toUpperCase()}`,
+  contestantName: profile.fullName,
+  round: a.roundNo,
+  category: a.category === 'SHARE' ? 'OUTREACH' : a.category === 'SCORE' ? 'SCORE' : 'TECHNICAL',
+  reason: a.description,
+  createdAt: new Date(a.createdAt).toLocaleString('vi-VN'),
+  status: a.status === 'OPEN' ? 'OPEN' : 'RESOLVED',
+  response: a.status === 'OPEN' ? undefined : `${a.status === 'REJECTED' ? 'Không chấp nhận. ' : ''}${a.resolutionNote}`,
+});
+
 async function sha256Hex(file: File): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
   return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -290,7 +305,13 @@ export interface ArenaContextValue {
     action: 'APPROVE' | 'REJECT' | 'REVOKE_SECOND_CHECK',
     reason: string
   ) => void;
-  submitAppeal: (round: RoundNumber, category: AppealTicket['category'], reason: string) => void;
+  submitAppeal: (
+    round: RoundNumber,
+    category: AppealTicket['category'],
+    reason: string
+  ) => Promise<{ ok: boolean; error?: string }>;
+  /** Trạng thái công bố của từng bảng do máy chủ trả về; chưa có máy chủ thì rỗng. */
+  publication: Partial<PublicationState>;
   // Admin emergency SOP actions
   adminAddExtraTime: (minutes: number) => void;
   adminRejudgeRound: (round: RoundNumber) => void;
@@ -347,6 +368,8 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [serverNotice, setServerNotice] = useState<string | null>(null);
   const [submissionTick, setSubmissionTick] = useState(0);
   const [boardEntries, setBoardEntries] = useState<SeedContestant[]>([]);
+  const [publication, setPublication] = useState<Partial<PublicationState>>({});
+  const [officialBoards, setOfficialBoards] = useState<Partial<Record<BoardScope, SeedContestant[]>>>({});
   const dirtyDrafts = useRef(new Map<string, { kind: 'code' | 'blockly'; key: string; content: string }>());
   const online = () => apiEnabled && Boolean(getSessionToken());
 
@@ -355,6 +378,29 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     api
       .leaderboardEntries()
       .then(({ entries }) => setBoardEntries(entries.map(fromBoardEntry)))
+      .catch(() => undefined);
+    api
+      .publication()
+      .then(({ state: pub, official }) => {
+        setPublication(pub);
+        setOfficialBoards(
+          Object.fromEntries(Object.entries(official).map(([scope, list]) => [scope, (list ?? []).map(fromBoardEntry)])),
+        );
+      })
+      .catch(() => undefined);
+    // Điều 4: vòng nào được cộng 6 điểm thì máy chủ báo trong lịch vòng thi.
+    api
+      .rounds()
+      .then(({ rounds }) =>
+        setState((prev) => ({
+          ...prev,
+          article4AppliedRounds: {
+            1: Boolean(rounds.find((r) => r.roundNo === 1)?.article4Bonus),
+            2: Boolean(rounds.find((r) => r.roundNo === 2)?.article4Bonus),
+            3: Boolean(rounds.find((r) => r.roundNo === 3)?.article4Bonus),
+          },
+        })),
+      )
       .catch(() => undefined);
   }, []);
 
@@ -368,9 +414,18 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       .catch(() => undefined);
   }, []);
 
+  const pullAppeals = useCallback(() => {
+    if (!online()) return;
+    api
+      .myAppeals()
+      .then(({ appeals }) => setState((prev) => ({ ...prev, appeals: appeals.map((a) => fromAppeal(a, prev.profile)) })))
+      .catch(() => undefined);
+  }, []);
+
   const pullProgress = useCallback(() => {
     if (!online()) return;
     pullProofs();
+    pullAppeals();
     api
       .progress()
       .then((p) =>
@@ -390,7 +445,7 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           setState((prev) => ({ ...prev, singleSessionAlert: true }));
         }
       });
-  }, [pullProofs]);
+  }, [pullProofs, pullAppeals]);
 
   const flushDrafts = useCallback(() => {
     if (!online() || dirtyDrafts.current.size === 0) return;
@@ -508,7 +563,9 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     // Apply Article 4 (+6pt flat bonus capped at 100) if activated by Admin
     for (const r of [1, 2, 3] as RoundNumber[]) {
-      if (state.article4AppliedRounds[r]) {
+      // Chỉ người đã nộp bài thi ở vòng đó mới được cộng.
+      const joined = CONTEST_PROBLEMS.some((p) => p.round === r && state.contestProgress[p.id]);
+      if (state.article4AppliedRounds[r] && (joined || !apiEnabled)) {
         codeByRound[r] = Math.min(100, codeByRound[r] + 6);
       }
     }
@@ -604,7 +661,10 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     const localBoard = state.profile.isRegistered && hasResult ? [...adjustedSeeds, currentAsSeed] : adjustedSeeds;
     const allContestants = apiEnabled ? boardEntries : localBoard;
     // Bảng Vòng của máy chủ chỉ gồm người đã nộp bài thi ở vòng đó.
-    const inRound = (r: RoundNumber) => (apiEnabled ? allContestants.filter((c) => c.roundsParticipated.includes(r)) : allContestants);
+    const inRound = (r: RoundNumber) => {
+      const source = officialBoards[`ROUND_${r}` as BoardScope] ?? allContestants;
+      return apiEnabled ? source.filter((c) => c.roundsParticipated.includes(r)) : source;
+    };
     const myBoardId = apiEnabled ? state.profile.shareCode : state.profile.id;
 
     const roundRankings: Record<RoundNumber, ReturnType<typeof rankRoundLeaderboard>> = {
@@ -612,8 +672,9 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       2: rankRoundLeaderboard(inRound(2), 2, myBoardId),
       3: rankRoundLeaderboard(inRound(3), 3, myBoardId),
     };
-    const seasonRankings = rankSeasonLeaderboard(allContestants, myBoardId);
-    const schoolRankings = rankSchoolCollective(allContestants);
+    // Bảng đã công bố chính thức dùng dữ liệu máy chủ chốt lúc phê duyệt, không đổi theo bài nộp sau đó.
+    const seasonRankings = rankSeasonLeaderboard(officialBoards.SEASON ?? allContestants, myBoardId);
+    const schoolRankings = rankSchoolCollective(officialBoards.SCHOOL ?? allContestants);
 
     return {
       codeByRound,
@@ -629,9 +690,10 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       seasonRankings,
       schoolRankings,
     };
-  }, [state, boardEntries]);
+  }, [state, boardEntries, officialBoards]);
 
   const value: ArenaContextValue = {
+    publication,
     serverNotice,
     dismissServerNotice: () => setServerNotice(null),
     submissionTick,
@@ -737,7 +799,7 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         ...prev,
         // Có máy chủ thì tiến độ thuộc về tài khoản: đăng xuất là dọn khỏi máy này, để người đăng nhập sau không thấy bài của người trước.
         ...(apiEnabled
-          ? { contestProgress: {}, labAcceptedIds: [], solvedCiphers: [], xpPoints: 0, codeDrafts: {}, blocklyDrafts: {}, outreachQueue: [] }
+          ? { contestProgress: {}, labAcceptedIds: [], solvedCiphers: [], xpPoints: 0, codeDrafts: {}, blocklyDrafts: {}, outreachQueue: [], appeals: [] }
           : {}),
         profile: {
           ...DEFAULT_PROFILE,
@@ -1065,7 +1127,16 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       });
     },
 
-    submitAppeal: (round, category, reason) => {
+    submitAppeal: async (round, category, reason) => {
+      if (online()) {
+        try {
+          await api.submitAppeal({ roundNo: round, category: APPEAL_TO_SERVER[category], description: reason });
+          pullAppeals();
+          return { ok: true };
+        } catch (err) {
+          return { ok: false, error: err instanceof ApiError ? err.message : 'Không gửi được khiếu nại. Bạn thử lại.' };
+        }
+      }
       setState((prev) => {
         const ticket: AppealTicket = {
           id: `KN-${Date.now().toString().slice(-5)}`,
@@ -1088,6 +1159,7 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           ),
         };
       });
+      return { ok: true };
     },
 
     adminAddExtraTime: (minutes) => {
