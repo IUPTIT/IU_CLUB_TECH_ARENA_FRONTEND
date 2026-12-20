@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CareerScreen } from "@/arena/screens";
 
 const DESCRIPTION =
-  "Tìm hiểu hai nhánh UDU (Công nghệ thông tin định hướng ứng dụng) và AIoT (Trí tuệ nhân tạo kết hợp Internet vạn vật) của Viện RIPT – PTIT, kèm 5 câu hỏi nhanh.";
+  "Tìm hiểu hai nhánh UDU (Công nghệ thông tin định hướng ứng dụng) và AIoT (Trí tuệ nhân tạo vạn vật) của PTIT, kèm 5 câu hỏi nhanh.";
 
 export const metadata: Metadata = {
   title: "Khám phá ngành UDU & AIoT",

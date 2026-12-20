@@ -40,7 +40,7 @@ export const CareerExplorePage: React.FC = () => {
     <Page className="fx-rise">
       <PageHeader
         title="Khám phá ngành UDU & AIoT"
-        description="Hai nhánh kiến thức của cuộc thi cũng là hai hướng đào tạo tại Viện Khoa học Kỹ thuật Bưu điện (RIPT) – PTIT. Đọc qua rồi trả lời 5 câu hỏi để nhận 10 XP."
+        description="Hai nhánh kiến thức của cuộc thi cũng là hai chương trình đào tạo đại học của Học viện Công nghệ Bưu chính Viễn thông (PTIT). Đọc qua rồi trả lời 5 câu hỏi để nhận 10 XP."
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -64,8 +64,16 @@ export const CareerExplorePage: React.FC = () => {
                 </div>
               </div>
               <p className="text-sm leading-relaxed text-slate-700">{track.lead}</p>
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+                {track.facts.map((f) => (
+                  <div key={f.label} className="min-w-0">
+                    <dt className="text-xs font-semibold text-slate-500">{f.label}</dt>
+                    <dd className="mt-0.5 text-sm font-semibold text-[#0F2942]">{f.value}</dd>
+                  </div>
+                ))}
+              </dl>
               <div>
-                <p className="text-xs font-semibold text-slate-500">Bạn sẽ luyện gì</p>
+                <p className="text-xs font-semibold text-slate-500">Chương trình dạy gì</p>
                 <ul className="mt-2 space-y-1.5 text-sm leading-relaxed text-slate-700">
                   {track.points.map((p) => (
                     <li key={p} className="flex gap-2">
@@ -74,6 +82,10 @@ export const CareerExplorePage: React.FC = () => {
                     </li>
                   ))}
                 </ul>
+              </div>
+              <div>
+                <p className="text-xs font-semibold text-slate-500">Ra trường làm gì</p>
+                <p className="mt-1 text-sm leading-relaxed text-slate-700">{track.jobs.join(', ')}.</p>
               </div>
               <div>
                 <p className="text-xs font-semibold text-slate-500">Trong trường thông minh</p>
@@ -89,6 +101,12 @@ export const CareerExplorePage: React.FC = () => {
                   ))}
                 </div>
               </div>
+              <p className="text-xs text-slate-500">
+                Nguồn:{' '}
+                <a href={track.source} target="_blank" rel="noreferrer" className="font-semibold text-[#1D4ED8] underline underline-offset-2">
+                  Cổng thông tin Đào tạo PTIT
+                </a>
+              </p>
             </Card>
           );
         })}
