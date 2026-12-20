@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Compass, LogOut, Menu, User, X } from 'lucide-react';
 import { useArena } from '../context/ArenaContext';
-import { CompanionAvatar } from './CompanionAvatar';
+import { AccountMenu } from './AccountMenu';
 import { setStaffToken } from '../api/client';
 import { useSignedIn } from '../hooks/session';
 import { BrandMark } from '@/components/BrandMark';
@@ -87,10 +87,6 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenTour }) => {
 
         <div className="ml-auto flex shrink-0 items-center gap-2">
           <div className={cx("hidden items-center gap-2.5 pr-1 text-xs text-slate-600", signedIn && "xl:flex")}>
-            <CompanionAvatar companion={state.profile.companion} size={28} />
-            <span className="max-w-[120px] truncate text-sm font-semibold text-[#0F2942]">
-              {state.profile.nickname || state.profile.fullName}
-            </span>
             <span className="font-mono tabular-nums" title="Mảnh manh mối đã thu thập">
               {cluesCount}/15 mảnh
             </span>
@@ -133,15 +129,19 @@ export const TopBar: React.FC<TopBarProps> = ({ onOpenTour }) => {
                 Đăng nhập
               </Link>
             )}
-            <Link
-              href="/dang-ky"
-              data-testid="profile-link"
-              aria-current={pathname === '/dang-ky' ? 'page' : undefined}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 px-3 text-[13px] font-semibold whitespace-nowrap text-[#0F2942] hover:bg-slate-100"
-            >
-              <User className="h-4 w-4" strokeWidth={1.75} />
-              {signedIn ? 'Hồ sơ' : 'Đăng ký'}
-            </Link>
+            {signedIn ? (
+              <AccountMenu />
+            ) : (
+              <Link
+                href="/dang-ky"
+                data-testid="profile-link"
+                aria-current={pathname === '/dang-ky' ? 'page' : undefined}
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-slate-200 px-3 text-[13px] font-semibold whitespace-nowrap text-[#0F2942] hover:bg-slate-100"
+              >
+                <User className="h-4 w-4" strokeWidth={1.75} />
+                Đăng ký
+              </Link>
+            )}
             </>
           )}
 
