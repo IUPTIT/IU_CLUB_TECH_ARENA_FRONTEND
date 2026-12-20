@@ -1,6 +1,7 @@
 /**
  * Nội dung trang Khám phá Ngành. Thông tin hai chương trình lấy từ Cổng thông tin Đào tạo của PTIT (đường dẫn ở trường source),
  * đọc ngày 20/12/2026. Không tự thêm số liệu tuyển sinh ngoài hai trang đó.
+ * Đơn vị đào tạo là Viện Khoa học Kỹ thuật Bưu điện (RIPT), theo xác nhận của Ban Tổ chức.
  */
 
 export interface CareerTrack {
@@ -14,6 +15,8 @@ export interface CareerTrack {
   source: string;
 }
 
+const CAREER_UNIT = 'Viện Khoa học Kỹ thuật Bưu điện (RIPT)';
+
 export const CAREER_TRACKS: CareerTrack[] = [
   {
     key: 'UDU',
@@ -24,6 +27,7 @@ export const CAREER_TRACKS: CareerTrack[] = [
       { label: 'Thời gian học', value: '4 năm' },
       { label: 'Bằng cấp', value: 'Cử nhân' },
       { label: 'Cơ sở', value: 'Hà Nội' },
+      { label: 'Đơn vị đào tạo', value: CAREER_UNIT },
     ],
     points: [
       'Hai chuyên ngành: Công nghệ phần mềm và Hệ thống thông tin.',
@@ -50,6 +54,7 @@ export const CAREER_TRACKS: CareerTrack[] = [
       { label: 'Mã ngành', value: '7520207' },
       { label: 'Thời gian học', value: '4,5 năm' },
       { label: 'Cơ sở', value: 'Phía Bắc' },
+      { label: 'Đơn vị đào tạo', value: CAREER_UNIT },
     ],
     points: [
       'Nền tảng Kỹ thuật điện tử viễn thông, cộng kiến thức liên ngành về AI và IoT.',
@@ -78,7 +83,7 @@ export interface CareerQuestion {
 
 export const CAREER_QUIZ: CareerQuestion[] = [
   {
-    prompt: 'Trong cuộc thi, UDU là tên gọi tắt của chương trình nào ở PTIT?',
+    prompt: 'Trong cuộc thi, UDU là tên gọi tắt của chương trình nào ở Viện RIPT – PTIT?',
     options: [
       'Tên một ngôn ngữ lập trình',
       'Chương trình Công nghệ thông tin (định hướng ứng dụng)',
@@ -86,7 +91,7 @@ export const CAREER_QUIZ: CareerQuestion[] = [
       'Tên máy chủ chấm bài của cuộc thi',
     ],
     answer: 1,
-    explain: 'UDU là chương trình Công nghệ thông tin (định hướng ứng dụng) của PTIT, mã ngành 7480201, học 4 năm.',
+    explain: 'UDU là chương trình Công nghệ thông tin (định hướng ứng dụng) do Viện RIPT – PTIT đào tạo, mã ngành 7480201, học 4 năm.',
   },
   {
     prompt: 'AIoT là sự kết hợp của hai lĩnh vực nào?',
@@ -97,7 +102,7 @@ export const CAREER_QUIZ: CareerQuestion[] = [
       'Mạng xã hội và trò chơi điện tử',
     ],
     answer: 0,
-    explain: 'AIoT = AI (Trí tuệ nhân tạo) + IoT (Internet vạn vật). Tên chương trình ở PTIT là Trí tuệ nhân tạo vạn vật.',
+    explain: 'AIoT = AI (Trí tuệ nhân tạo) + IoT (Internet vạn vật). Tên chương trình ở Viện RIPT – PTIT là Trí tuệ nhân tạo vạn vật.',
   },
   {
     prompt: 'Việc nào dưới đây là một ví dụ của AIoT trong trường học?',
