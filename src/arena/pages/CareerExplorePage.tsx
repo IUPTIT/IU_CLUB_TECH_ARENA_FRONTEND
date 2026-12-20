@@ -40,7 +40,7 @@ export const CareerExplorePage: React.FC = () => {
     <Page className="fx-rise">
       <PageHeader
         title="Khám phá ngành UDU & AIoT"
-        description="Hai nhánh kiến thức của cuộc thi cũng là hai chương trình đào tạo đại học của Học viện Công nghệ Bưu chính Viễn thông (PTIT). Đọc qua rồi trả lời 5 câu hỏi để nhận 10 XP."
+        description="Hai nhánh kiến thức của cuộc thi cũng là hai chương trình đại học do Viện Khoa học Kỹ thuật Bưu điện (RIPT) thuộc Học viện Công nghệ Bưu chính Viễn thông (PTIT) đào tạo. Đọc qua rồi trả lời 5 câu hỏi để nhận 10 XP."
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
@@ -64,7 +64,7 @@ export const CareerExplorePage: React.FC = () => {
                 </div>
               </div>
               <p className="text-sm leading-relaxed text-slate-700">{track.lead}</p>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">
+              <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4 [&>div:last-child]:col-span-2 sm:[&>div:last-child]:col-span-4">
                 {track.facts.map((f) => (
                   <div key={f.label} className="min-w-0">
                     <dt className="text-xs font-semibold text-slate-500">{f.label}</dt>
