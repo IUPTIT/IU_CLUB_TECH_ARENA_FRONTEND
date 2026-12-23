@@ -5,7 +5,8 @@ import { FlaskConical, PenTool, RotateCcw, Swords } from 'lucide-react';
 import { SubmissionHistory } from '../components/SubmissionHistory';
 import { apiEnabled } from '../api/client';
 import { useArena } from '../context/ArenaContext';
-import { useConsentLocked } from '../hooks/session';
+import { useConsentLocked, useNow } from '../hooks/session';
+import { roundInfo } from '../data/schedule';
 import {
   CONTEST_PROBLEMS,
   getLabProblemsByRound,
@@ -164,7 +165,14 @@ export const Round3ArenaPage: React.FC = () => {
     }
   };
 
-  const displayTotalSeconds = remainingSeconds + state.arenaExtraMinutes * 60;
+  // Nối máy chủ: đồng hồ đếm theo giờ đóng thật của vòng (đã gồm bù giờ). Trước giờ mở thì hiện trọn thời lượng.
+  const clockNow = useNow();
+  const roundClock = roundInfo(3);
+  const serverSeconds =
+    apiEnabled && clockNow > 0
+      ? Math.max(0, Math.floor((roundClock.endMs - Math.max(clockNow, roundClock.startMs)) / 1000))
+      : null;
+  const displayTotalSeconds = serverSeconds ?? remainingSeconds + state.arenaExtraMinutes * 60;
   // Hết 90 phút (kể cả phút bù giờ) hoặc hết 5 giây nhận bài: khóa nút nộp.
   const timeUp = state.arenaWindowState === 'ACTIVE' && displayTotalSeconds === 0;
   const submitClosed =
@@ -187,7 +195,7 @@ export const Round3ArenaPage: React.FC = () => {
       return;
     }
 
-    const submitInfo = recordContestSubmission(activeProblem.id, res.allPassed, language, undefined, { code });
+    const submitInfo = recordContestSubmission(activeProblem.id, res.allPassed, language, undefined, { code, compileError: Boolean(res.compileError) });
     if (submitInfo.rateLimited) {
       setRateLimitWait(submitInfo.waitSeconds);
       return;

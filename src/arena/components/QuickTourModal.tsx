@@ -64,7 +64,7 @@ const TOUR_STEPS: {
     title: 'Xếp hạng và 92 giải thưởng',
     summary: 'Có bảng của từng vòng, bảng toàn mùa cộng điểm ba vòng, và bảng trường. Tổng giải thưởng 52.000.000 VNĐ.',
     bullets: [
-      'Bảng chỉ hiện họ tên, biệt danh, trường và khối lớp. Số điện thoại, email và ngày sinh không hiện.',
+      'Bảng chỉ hiện biệt danh (hoặc mã dự thi), trường và khối lớp. Họ tên, số điện thoại, email và ngày sinh không hiện.',
       'Bằng điểm thì ai có thời gian phạt ít hơn xếp trên.',
     ],
     href: '/bang-xep-hang',

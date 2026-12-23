@@ -581,7 +581,7 @@ function ArenaTab({ rounds, canControl, ask }: { rounds: ServerRound[]; canContr
         })}
       </div>
       <Notice tone="info" title="Chưa có trên máy chủ">
-        Chấm lại hàng loạt và cộng 6 điểm theo Điều 4 cần hệ thống chấm bài (cody.ript.vn) nối xong mới dùng được.
+        Chấm lại lời giải hàng loạt cần hệ thống chấm bài (cody.ript.vn) nối xong mới dùng được. Tính lại điểm từ lịch sử nộp có ở thẻ Hệ thống.
       </Notice>
     </div>
   );

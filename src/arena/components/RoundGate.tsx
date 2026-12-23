@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { CalendarClock, Lock } from 'lucide-react';
 import { Net3D } from '@/components/Net3D';
+import { apiEnabled } from '../api/client';
 import { useArena } from '../context/ArenaContext';
 import { type RoundNo, roundInfo, roundStatus, splitDuration, vnTimeLabel } from '../data/schedule';
 import { setRoundPreview, useNow, useRoundPreview, useSignedIn } from '../hooks/session';
@@ -94,6 +95,7 @@ export function RoundGate({ round, children }: { round: RoundNo; children: React
             Mở Bản đồ
           </Link>
         </div>
+        {!apiEnabled && (
         <button
           type="button"
           data-testid="round-preview-btn"
@@ -102,6 +104,7 @@ export function RoundGate({ round, children }: { round: RoundNo; children: React
         >
           Xem trước phòng thi với dữ liệu mẫu (bản dựng thử)
         </button>
+        )}
       </section>
     </Page>
   );

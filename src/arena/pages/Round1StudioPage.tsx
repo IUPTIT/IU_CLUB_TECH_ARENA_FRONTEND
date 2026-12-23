@@ -426,7 +426,7 @@ export const Round1StudioPage: React.FC = () => {
     if (mode === 'lab') {
       reportLabAttempt(activeLab.id, res.allPassed, codeLang, { code: textCode });
     } else {
-      recordContestSubmission(activeContestProblem.id, res.allPassed, codeLang, undefined, { code: textCode });
+      recordContestSubmission(activeContestProblem.id, res.allPassed, codeLang, undefined, { code: textCode, compileError: Boolean(res.compileError) });
     }
   };
 

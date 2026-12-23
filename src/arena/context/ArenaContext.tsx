@@ -146,6 +146,8 @@ function createInitialState(): ArenaPersistedState {
 export interface SubmitSource {
   code?: string;
   blockly?: string;
+  /** Chương trình không biên dịch được: máy chủ ghi CE và không cộng phút phạt. */
+  compileError?: boolean;
 }
 
 const SERVER_LANG: Record<CodeLanguage, ServerLanguage> = { python: 'PYTHON3', c: 'C', cpp: 'CPP17' };
@@ -886,9 +888,8 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           penaltyMinutes: 0,
         };
         const alreadyAccepted = existing.accepted;
-        const wrongAttempts = accepted
-          ? existing.wrongAttempts
-          : existing.wrongAttempts + 1;
+        const wrongAttempts =
+          accepted || source?.compileError ? existing.wrongAttempts : existing.wrongAttempts + 1;
         const elapsedMin = 14 + Object.keys(prev.contestProgress).length * 4;
         const penaltyMinutes = accepted
           ? alreadyAccepted
@@ -921,7 +922,7 @@ export const ArenaProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         sendSubmission({
           problemId,
           mode: 'CONTEST',
-          verdict: accepted ? 'AC' : 'WA',
+          verdict: accepted ? 'AC' : source?.compileError ? 'CE' : 'WA',
           accuracyPercent: accuracy,
           ...submitPayload(language, source),
         });
