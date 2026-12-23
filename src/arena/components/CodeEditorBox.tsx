@@ -897,7 +897,7 @@ export function ContestStats({
         ? {
             label: 'Đang thu bài',
             value: formatClock(graceSeconds),
-            hint: 'Hết giờ lúc 21:30, nhận thêm 5 giây',
+            hint: 'Hết giờ theo lịch của vòng, nhận thêm 5 giây',
           }
         : {
             label: 'Thời gian còn lại',
@@ -905,7 +905,7 @@ export function ContestStats({
             hint:
               extraMinutes > 0
                 ? `Đã cộng ${extraMinutes} phút bù giờ`
-                : 'Đồng hồ chung cả nước, hết giờ lúc 21:30',
+                : 'Đồng hồ chung cả nước, theo giờ máy chủ',
           };
 
   return (

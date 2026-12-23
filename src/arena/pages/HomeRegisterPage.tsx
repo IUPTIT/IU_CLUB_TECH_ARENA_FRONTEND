@@ -543,7 +543,7 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
               <Field
                 label="Biệt danh"
                 htmlFor={id('nick')}
-                hint="Tên hiện trên bảng xếp hạng. Để trống thì dùng tên của bạn."
+                hint={apiEnabled ? 'Tên hiện trên bảng xếp hạng. Để trống thì bảng hiện mã dự thi của bạn.' : 'Tên hiện trên bảng xếp hạng. Để trống thì dùng tên của bạn.'}
               >
                 <input
                   id={id('nick')}
@@ -979,7 +979,7 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
                 </Field>
                 {apiEnabled ? (
                   <p className="text-xs text-slate-500">
-                    Số đã có hồ sơ thì nhập mã xong sẽ vào thẳng hồ sơ đó.
+                    Số đã có hồ sơ thì không đăng ký lại được: bạn bấm Đăng nhập ở đầu trang.
                   </p>
                 ) : (
                   <p className="text-xs text-slate-500">
@@ -1156,6 +1156,8 @@ const RegisterForm: React.FC<{ onAccountLoaded: () => void }> = ({ onAccountLoad
               <StatusRow label="Quyền vào thi">
                 {waitingParent || (!apiEnabled && profile.ageStatus === 'PENDING_PARENT_CONSENT') ? (
                   <Badge tone="danger">Chờ phụ huynh xác nhận</Badge>
+                ) : apiEnabled && profile.consentStatus === 'rejected' ? (
+                  <Badge tone="danger">Phiếu phụ huynh bị từ chối</Badge>
                 ) : (
                   <Badge tone="success">Được vào thi</Badge>
                 )}

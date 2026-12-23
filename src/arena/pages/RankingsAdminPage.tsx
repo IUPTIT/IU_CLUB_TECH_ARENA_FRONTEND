@@ -25,7 +25,7 @@ export const RankingsAdminPage: React.FC = () => {
     <Page className="fx-rise">
       <PageHeader
         title="Bảng xếp hạng"
-        description="Bảng Vòng tính lại từ đầu sau mỗi vòng, Bảng Toàn mùa cộng điểm Code của cả ba đêm thi. Bảng chỉ hiện họ tên, biệt danh, trường và khối lớp; không hiện số điện thoại, email hay ngày sinh."
+        description="Bảng Vòng tính lại từ đầu sau mỗi vòng, Bảng Toàn mùa cộng điểm Code của cả ba đêm thi. Bảng chỉ hiện biệt danh (hoặc mã dự thi), trường và khối lớp; không hiện họ tên, số điện thoại, email hay ngày sinh."
         // Lối sang khu quản trị chỉ hiện khi đang đăng nhập bằng tài khoản Ban Tổ chức.
         actions={
           isAdmin ? (
