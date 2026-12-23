@@ -165,7 +165,7 @@ export const MazeStage: React.FC<MazeStageProps> = ({
                     <XCircle className="w-3.5 h-3.5 text-red-400 shrink-0" strokeWidth={2} />
                   ))}
               </div>
-              <div className={`text-[11px] truncate mt-0.5 ${isSelected ? 'text-slate-200' : 'text-slate-500'}`}>
+              <div className={`text-[11px] truncate mt-0.5 ${isSelected ? 'opacity-70' : 'text-slate-500'}`}>
                 {m.name.split(':')[1]?.trim() ?? m.name}
               </div>
             </button>
