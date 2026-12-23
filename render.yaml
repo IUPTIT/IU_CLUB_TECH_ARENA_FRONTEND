@@ -1,0 +1,23 @@
+# Bản demo trên Render (gói miễn phí):  Dashboard > New > Blueprint > chọn repo này, nhánh development.
+# Tạo dịch vụ API (repo backend) trước để có địa chỉ điền vào NEXT_PUBLIC_API_URL.
+services:
+  - type: web
+    name: ript-tech-arena
+    runtime: node
+    plan: free
+    region: singapore
+    branch: development
+    buildCommand: npm ci && npm run build
+    startCommand: npm run start
+    healthCheckPath: /
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      # Địa chỉ API kèm /api, ví dụ https://ript-tech-arena-api.onrender.com/api
+      # Giá trị này được đóng vào bản build: đổi xong phải deploy lại.
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
+      # Địa chỉ công khai của chính trang này, không có dấu / ở cuối.
+      - key: NEXT_PUBLIC_SITE_URL
+        sync: false
